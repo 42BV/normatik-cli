@@ -551,9 +551,16 @@ func addGroupsWrites(c *cobra.Command) {
 
 // ---- page-types ----
 
+// pageTypesScopeHelp explains which page types a page type may use as parent or allowed child type.
+// It must not promise that a global type can refer to a local one directly.
+const pageTypesScopeHelp = "A global page type can only use global page types as parent and in allowedChildTypeIds; a page type local to a space can also use those of its own space (else DEFINITION_OUT_OF_SCOPE). To allow a page type of one space under a global type, give it a global parent type that is allowed."
+
+// pageTypesCreateFileHelp is the per-command -f usage for page-types create.
+const pageTypesCreateFileHelp = "JSON file with PageTypeForm (required). " + pageTypesScopeHelp
+
 // pageTypesUpdateFileHelp is the per-command -f usage for page-types update.
 // It must not be copied onto the shared idFormFileWriteURL string.
-const pageTypesUpdateFileHelp = "JSON file with PageTypeForm; full replace via PUT — omitted templateContent, titleTemplate, allowedChildTypeIds and abstractType are cleared; omitted publishingWorkflowEnabled is unchanged (keeps the existing own opt-in; exception to omit=clear); parentId must be the current parent — change via page-types move. Templates do not inherit (set them on each concrete type). allowedChildTypes order is not a contract. titleTemplate supports only {{currentday}}"
+const pageTypesUpdateFileHelp = "JSON file with PageTypeForm; full replace via PUT — omitted templateContent, titleTemplate, allowedChildTypeIds and abstractType are cleared; omitted publishingWorkflowEnabled is unchanged (keeps the existing own opt-in; exception to omit=clear); parentId must be the current parent — change via page-types move. Templates do not inherit (set them on each concrete type). allowedChildTypes order is not a contract. titleTemplate supports only {{currentday}}. " + pageTypesScopeHelp
 
 func addPageTypesWrites(c *cobra.Command) {
 	var createSpace string
@@ -568,6 +575,9 @@ func addPageTypesWrites(c *cobra.Command) {
 			}
 			return d.Client.CreateSpacePageType(ctx, sp.Id, f)
 		}, func(body []byte) string { return pageTypeURL(responseID(body), body) })
+	if f := create.Flags().Lookup("file"); f != nil {
+		f.Usage = pageTypesCreateFileHelp
+	}
 	create.Flags().StringVar(&createSpace, "space", "", "create the definition local to this space (key): the space is its origin and the only space that may use it; without --space it is global")
 	update := idFormFileWriteURL[api.PageTypeForm]("update <id>", "Update a page type (-f form.json)", "normatik page-types update", "Page type updated.",
 		func(d *command.Deps, ctx context.Context, id int64, f api.PageTypeForm) ([]byte, *client.APIError) {

@@ -24,6 +24,7 @@ import (
 
 	"github.com/42BV/normatik-cli/internal/api"
 	"github.com/42BV/normatik-cli/internal/client"
+	"github.com/42BV/normatik-cli/internal/render"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
@@ -299,7 +300,8 @@ func writableDataType(dt api.PropertyDescriptorResultDataType) bool {
 		api.PropertyDescriptorResultDataTypeNUMBER,
 		api.PropertyDescriptorResultDataTypePAGEOUTGOING,
 		api.PropertyDescriptorResultDataTypePAGETYPE,
-		api.PropertyDescriptorResultDataTypeUSERLIST:
+		api.PropertyDescriptorResultDataTypeUSERLIST,
+		api.PropertyDescriptorResultDataTypeENUMLIST:
 		return true
 	case api.PropertyDescriptorResultDataTypeCALCULATED,
 		api.PropertyDescriptorResultDataTypeCONDITIONALENUM,
@@ -326,6 +328,12 @@ func lookupHint(desc api.PropertyDescriptorResult) string {
 			return "enum display value (enum: " + *desc.DomainEnumName + ")"
 		}
 		return "enum display value"
+	case api.PropertyDescriptorResultDataTypeENUMLIST:
+		hint := "enum display value or id:<n>, comma-separated (replaces the whole list)"
+		if desc.DomainEnumName != nil {
+			hint += " (enum: " + *desc.DomainEnumName + ")"
+		}
+		return hint
 	case api.PropertyDescriptorResultDataTypeDATE:
 		return "YYYY-MM-DD"
 	case api.PropertyDescriptorResultDataTypeDATETIME:
@@ -386,7 +394,7 @@ func decimalsSuffix(desc api.PropertyDescriptorResult) string {
 // with a permission/transport error — the caller still shows the enum name from
 // the hint. A decoded 429 is returned so describe-properties cannot swallow it.
 func describeEnumValues(ctx context.Context, lookup propertyLookup, desc api.PropertyDescriptorResult) ([]string, error) {
-	if desc.DataType != api.PropertyDescriptorResultDataTypeENUM || desc.DomainEnumId == nil {
+	if (desc.DataType != api.PropertyDescriptorResultDataTypeENUM && desc.DataType != api.PropertyDescriptorResultDataTypeENUMLIST) || desc.DomainEnumId == nil {
 		return nil, nil
 	}
 	values, err := lookup.EnumValues(ctx, *desc.DomainEnumId)
@@ -408,8 +416,8 @@ func describeEnumValues(ctx context.Context, lookup propertyLookup, desc api.Pro
 // table cells, so the values must live in the hint string).
 func describeHint(desc api.PropertyDescriptorResult, enumValues []string) string {
 	hint := lookupHint(desc)
-	if len(enumValues) > 0 && desc.DataType == api.PropertyDescriptorResultDataTypeENUM {
-		hint += "; values: " + strings.Join(enumValues, ", ")
+	if len(enumValues) > 0 && (desc.DataType == api.PropertyDescriptorResultDataTypeENUM || desc.DataType == api.PropertyDescriptorResultDataTypeENUMLIST) {
+		hint += "; values: " + render.JoinNames(enumValues)
 	}
 	return hint
 }
@@ -429,6 +437,15 @@ func describeExample(desc api.PropertyDescriptorResult, enumValues []string) str
 			return name + "=" + enumValues[0]
 		}
 		return name + "=<enum value>"
+	case api.PropertyDescriptorResultDataTypeENUMLIST:
+		switch len(enumValues) {
+		case 0:
+			return name + "=id:1,id:2"
+		case 1:
+			return name + "=" + enumValues[0]
+		default:
+			return name + "=" + enumValues[0] + "," + enumValues[1]
+		}
 	case api.PropertyDescriptorResultDataTypeDATE:
 		return name + "=2026-07-01"
 	case api.PropertyDescriptorResultDataTypeDATETIME:
@@ -486,6 +503,8 @@ func (pd propertyDispatcher) build(ctx context.Context, desc api.PropertyDescrip
 		form.TextValue = &v
 	case api.PropertyDescriptorResultDataTypeENUM:
 		return pd.buildEnum(ctx, desc, name, rawValue, form)
+	case api.PropertyDescriptorResultDataTypeENUMLIST:
+		return pd.buildEnumList(ctx, desc, name, rawValue, form)
 	case api.PropertyDescriptorResultDataTypeDATE:
 		return pd.buildDate(name, rawValue, form)
 	case api.PropertyDescriptorResultDataTypeDATETIME:
@@ -538,14 +557,137 @@ func (pd propertyDispatcher) buildEnum(ctx context.Context, desc api.PropertyDes
 		}
 	}
 	allowed := make([]string, 0, len(values))
+	shown := make([]string, 0, len(values))
 	for _, v := range values {
 		allowed = append(allowed, v.value)
+		shown = append(shown, validValueLabel(v))
 	}
-	extra := []string{fmt.Sprintf("valid values for '%s': %s", name, strings.Join(allowed, ", "))}
+	extra := []string{fmt.Sprintf("valid values for '%s': %s", name, strings.Join(shown, ", "))}
 	if dym := closestName(rest, allowed); dym != "" {
 		extra = append([]string{fmt.Sprintf("did you mean '%s'?", dym)}, extra...)
 	}
 	return form, invalidRequest(fmt.Sprintf("property '%s' has no enum value %q", name, rest), extra...)
+}
+
+func (pd propertyDispatcher) buildEnumList(ctx context.Context, desc api.PropertyDescriptorResult, name, rawValue string, form api.PropertyValueForm) (api.PropertyValueForm, *propFlagError) {
+	tokens := splitMulti(rawValue)
+	if tryRawValueFirst(tokens) {
+		return pd.buildEnumListRawFirst(ctx, desc, name, rawValue, tokens, form)
+	}
+	ids, err := pd.resolveEnumListTokens(ctx, desc, name, tokens)
+	if err != nil {
+		return form, err
+	}
+	form.EnumValueIds = &ids
+	return form, nil
+}
+
+func (pd propertyDispatcher) buildEnumListRawFirst(ctx context.Context, desc api.PropertyDescriptorResult, name, rawValue string, tokens []string, form api.PropertyValueForm) (api.PropertyValueForm, *propFlagError) {
+	whole := strings.TrimSpace(rawValue)
+	values, loadErr := pd.loadEnumValues(ctx, desc, name)
+	if loadErr != nil {
+		return form, loadErr
+	}
+	exactWhole := filterExact(enumRefs(values), whole)
+	tokenIDs, tokenErr := pd.resolveEnumListTokens(ctx, desc, name, tokens)
+	switch {
+	case len(exactWhole) == 1 && tokenErr == nil && len(tokenIDs) > 1:
+		return form, ambiguousWholeAndParts(name, whole, exactWhole[0].id)
+	case len(exactWhole) == 1:
+		if decodedLookupProblem(tokenErr) {
+			return form, tokenErr
+		}
+		ids := []int64{exactWhole[0].id}
+		form.EnumValueIds = &ids
+		return form, nil
+	case len(exactWhole) > 1:
+		return form, ambiguous(name, whole, exactWhole)
+	default:
+		if tokenErr != nil {
+			return form, tokenErr
+		}
+		form.EnumValueIds = &tokenIDs
+		return form, nil
+	}
+}
+
+func (pd propertyDispatcher) resolveEnumListTokens(ctx context.Context, desc api.PropertyDescriptorResult, name string, tokens []string) ([]int64, *propFlagError) {
+	ids := make([]int64, 0, len(tokens))
+	var values []enumValue
+	loaded := false
+	for _, tok := range tokens {
+		prefix, rest := splitPrefix(tok)
+		if prefix == "id" {
+			id, err := strconv.ParseInt(rest, 10, 64)
+			if err != nil {
+				return nil, invalidRequest(fmt.Sprintf("property '%s' id:%s is not a numeric enum value id", name, rest))
+			}
+			ids = append(ids, id)
+			continue
+		}
+		if !loaded {
+			var err *propFlagError
+			values, err = pd.loadEnumValues(ctx, desc, name)
+			if err != nil {
+				return nil, err
+			}
+			loaded = true
+		}
+		exact := filterExact(enumRefs(values), rest)
+		switch len(exact) {
+		case 1:
+			ids = append(ids, exact[0].id)
+		case 0:
+			return nil, unknownEnumListValue(name, rest, values)
+		default:
+			return nil, ambiguous(name, rest, exact)
+		}
+	}
+	return ids, nil
+}
+
+func (pd propertyDispatcher) loadEnumValues(ctx context.Context, desc api.PropertyDescriptorResult, name string) ([]enumValue, *propFlagError) {
+	if desc.DomainEnumId == nil {
+		return nil, invalidRequest(fmt.Sprintf("property '%s' has no domain enum in the metadata", name))
+	}
+	values, err := pd.lookup.EnumValues(ctx, *desc.DomainEnumId)
+	if err != nil {
+		return nil, lookupFailed(name, err)
+	}
+	return values, nil
+}
+
+// validValueLabel shows an enum value in a "valid values" line. A label with a comma is
+// quoted and carries its id: inside a list it can only be entered as id:n (D9; NORM-60,
+// PO 2026-12-07).
+func validValueLabel(v enumValue) string {
+	if strings.Contains(v.value, ",") {
+		return fmt.Sprintf(`"%s" (id:%d)`, v.value, v.id)
+	}
+	return v.value
+}
+
+func enumRefs(values []enumValue) []namedRef {
+	out := make([]namedRef, 0, len(values))
+	for _, v := range values {
+		out = append(out, namedRef{id: v.id, name: v.value})
+	}
+	return out
+}
+
+func unknownEnumListValue(name, value string, values []enumValue) *propFlagError {
+	allowed := make([]string, 0, len(values))
+	shown := make([]string, 0, len(values))
+	for _, v := range values {
+		allowed = append(allowed, v.value)
+		shown = append(shown, validValueLabel(v))
+	}
+	extra := []string{fmt.Sprintf("valid values for '%s': %s", name, strings.Join(shown, ", "))}
+	if dym := closestName(value, allowed); dym != "" {
+		extra = append([]string{fmt.Sprintf("did you mean '%s'?", dym)}, extra...)
+	}
+	extra = append(extra, "use id:<n> to reference an enumeration value by id")
+	return invalidRequest(fmt.Sprintf("property '%s' has no enum value %q", name, value), extra...)
 }
 
 func (pd propertyDispatcher) buildDate(name, rawValue string, form api.PropertyValueForm) (api.PropertyValueForm, *propFlagError) {
@@ -928,6 +1070,7 @@ func toEditForm(pv api.PropertyValueForm) api.PropertyValueEditForm {
 		DateTimeValue:             pv.DateTimeValue,
 		NumericValue:              pv.NumericValue,
 		PageReferenceIds:          pv.PageReferenceIds,
+		EnumValueIds:              pv.EnumValueIds,
 		SelectedPageTypeId:        pv.SelectedPageTypeId,
 		UserLinks:                 pv.UserLinks,
 		DisplayColumns:            pv.DisplayColumns,
@@ -1088,11 +1231,35 @@ func removeID(ids []int64, id int64) []int64 {
 	return out
 }
 
-// closestName returns the candidate with the smallest edit distance (<=3) to
-// target, case-insensitively; "" when nothing is close.
+// closestName suggests a candidate for a mistyped name, case-insensitively (NORM-60,
+// PO 2026-12-07). First a candidate that starts with the input, then one that contains
+// it; within a step the shortest wins, then candidate order; a one-character input skips
+// this step. Otherwise the smallest edit distance, at most one edit per three characters
+// of the input, rounded up, between 1 and 3. Otherwise "".
 func closestName(target string, candidates []string) string {
 	target = strings.ToLower(strings.TrimSpace(target))
-	best, bestD := "", 4
+	if target == "" {
+		return ""
+	}
+	length := len([]rune(target))
+	if length > 1 {
+		for _, matches := range []func(string) bool{
+			func(c string) bool { return strings.HasPrefix(c, target) },
+			func(c string) bool { return strings.Contains(c, target) },
+		} {
+			best := ""
+			for _, c := range candidates {
+				if matches(strings.ToLower(c)) && (best == "" || len([]rune(c)) < len([]rune(best))) {
+					best = c
+				}
+			}
+			if best != "" {
+				return best
+			}
+		}
+	}
+	limit := min(max((length+2)/3, 1), 3)
+	best, bestD := "", limit+1
 	for _, c := range candidates {
 		if d := levenshtein(target, strings.ToLower(c)); d < bestD {
 			best, bestD = c, d

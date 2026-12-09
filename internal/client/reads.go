@@ -125,9 +125,10 @@ func (c *Client) GetPropertyDescriptorVisibilityOverride(ctx context.Context, pa
 
 // ---- Work item types ----
 
-func (c *Client) ListWorkItemTypes(ctx context.Context, page, size int, sort []string) ([]byte, *APIError) {
+// ListWorkItemTypes lists the work item types; with a space key only the global types plus the types local to it.
+func (c *Client) ListWorkItemTypes(ctx context.Context, space string, page, size int, sort []string) ([]byte, *APIError) {
 	return c.DoRaw(func() (*http.Response, error) {
-		return c.api.ListWorkItemTypes(ctx, &api.ListWorkItemTypesParams{}, pageableEditor(page, size, sort))
+		return c.api.ListWorkItemTypes(ctx, &api.ListWorkItemTypesParams{Space: spaceParam(space)}, pageableEditor(page, size, sort))
 	})
 }
 
@@ -235,17 +236,19 @@ func (c *Client) GetEnvironmentSeedReadiness(ctx context.Context) ([]byte, *APIE
 	return c.DoRaw(func() (*http.Response, error) { return c.api.GetEnvironmentSeedReadiness(ctx) })
 }
 
-func (c *Client) ListTrash(ctx context.Context, page, size int, sort []string) ([]byte, *APIError) {
+// ListTrash — GET /public/v1/admin/trash. With a space key only that space's trash is listed (administrator
+// account or administrator of that space); without it the trash of all spaces (administrator account only).
+func (c *Client) ListTrash(ctx context.Context, space string, page, size int, sort []string) ([]byte, *APIError) {
 	return c.DoRaw(func() (*http.Response, error) {
-		return c.api.ListTrash(ctx, &api.ListTrashParams{}, pageableEditor(page, size, sort))
+		return c.api.ListTrash(ctx, &api.ListTrashParams{Space: spaceParam(space)}, pageableEditor(page, size, sort))
 	})
 }
 
 // ListArchive — GET /public/v1/admin/archive: the archived-pages overview
-// (admin). Paged exactly like ListTrash; every row carries the archive reason.
-func (c *Client) ListArchive(ctx context.Context, page, size int, sort []string) ([]byte, *APIError) {
+// (admin). Paged and space-scoped exactly like ListTrash; every row carries the archive reason.
+func (c *Client) ListArchive(ctx context.Context, space string, page, size int, sort []string) ([]byte, *APIError) {
 	return c.DoRaw(func() (*http.Response, error) {
-		return c.api.ListArchive(ctx, &api.ListArchiveParams{}, pageableEditor(page, size, sort))
+		return c.api.ListArchive(ctx, &api.ListArchiveParams{Space: spaceParam(space)}, pageableEditor(page, size, sort))
 	})
 }
 

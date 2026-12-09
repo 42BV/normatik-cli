@@ -436,7 +436,7 @@ func addWorkItemTypesWrites(c *cobra.Command) {
 			if err != nil {
 				return err
 			}
-			space, serr := requireDefinitionSpace(cmd, d)
+			space, serr := requireDefinitionSpace(cmd, d, definitionSpaceRequiredHint)
 			if serr != nil {
 				return serr
 			}
@@ -465,7 +465,7 @@ func addWorkItemTypesWrites(c *cobra.Command) {
 			if err != nil {
 				return err
 			}
-			space, serr := requireDefinitionSpace(cmd, d)
+			space, serr := requireDefinitionSpace(cmd, d, definitionSpaceRequiredHint)
 			if serr != nil {
 				return serr
 			}
@@ -495,7 +495,7 @@ func addWorkItemTypesWrites(c *cobra.Command) {
 			if err != nil {
 				return err
 			}
-			space, serr := requireDefinitionSpace(cmd, d)
+			space, serr := requireDefinitionSpace(cmd, d, definitionSpaceRequiredHint)
 			if serr != nil {
 				return serr
 			}
@@ -525,7 +525,7 @@ func addWorkItemTypesWrites(c *cobra.Command) {
 			if err != nil {
 				return err
 			}
-			space, serr := requireDefinitionSpace(cmd, d)
+			space, serr := requireDefinitionSpace(cmd, d, definitionSpaceRequiredHint)
 			if serr != nil {
 				return serr
 			}
@@ -555,7 +555,7 @@ func addWorkItemTypesWrites(c *cobra.Command) {
 			if err != nil {
 				return err
 			}
-			space, serr := requireDefinitionSpace(cmd, d)
+			space, serr := requireDefinitionSpace(cmd, d, definitionSpaceRequiredHint)
 			if serr != nil {
 				return serr
 			}

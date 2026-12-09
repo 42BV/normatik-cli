@@ -342,6 +342,18 @@ var synth = map[string]synthFunc{
 		if sawUnknownDirective {
 			return "normatik macros docs   # list all enabled macros and their syntax"
 		}
+		// An unknown LEAF carries no UNKNOWN_DIRECTIVE: the backend reports it
+		// once, as MALFORMED_DIRECTIVE_LINE ("... Did you mean '::y'?", test-locked
+		// in ContentValidationControllerTest). Only a '::name' suggestion counts;
+		// other malformed-line messages keep their own diagnostics as the output.
+		for _, d := range p.Diagnostics {
+			if d.Code != "MALFORMED_DIRECTIVE_LINE" {
+				continue
+			}
+			if name, ok := strings.CutPrefix(didYouMean(d.Message), "::"); ok && name != "" {
+				return fmt.Sprintf("normatik macros docs %s   # syntax and attributes for this macro", name)
+			}
+		}
 		for _, d := range p.Diagnostics {
 			if d.Code == "UNSUPPORTED_MARKDOWN_TABLE" {
 				return "normatik macros docs table   # :::table syntax"
@@ -377,9 +389,11 @@ func dash(s string) string {
 	return s
 }
 
-// didYouMean extracts the suggested directive name from a backend
-// UNKNOWN_DIRECTIVE diagnostic message ("Unknown directive 'x'. Did you mean
-// 'y'? ..."). Defensive: returns "" when the marker or closing quote is absent.
+// didYouMean extracts the suggested directive name from a backend diagnostic
+// message: UNKNOWN_DIRECTIVE ("Unknown directive 'x'. Did you mean 'y'? ...")
+// or the unknown-leaf MALFORMED_DIRECTIVE_LINE ("... Did you mean '::y'?", the
+// '::' is returned as written). Defensive: returns "" when the marker or
+// closing quote is absent.
 func didYouMean(message string) string {
 	const marker = "Did you mean '"
 	i := strings.Index(message, marker)

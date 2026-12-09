@@ -128,7 +128,7 @@ func renderPageRich(m map[string]any, values map[int64][]map[string]any) string 
 	}
 	for _, it := range garr(m, "propertyValues") {
 		if pm, ok := it.(map[string]any); ok {
-			detail = append(detail, []string{firstStr(pm, "propertyDescriptorName", "descriptorName", "name"), propValue(pm)})
+			detail = append(detail, []string{firstStr(pm, "propertyDescriptorName", "descriptorName", "name"), richPropValue(pm, idx)})
 		}
 	}
 	if len(detail) > 0 {
@@ -143,6 +143,28 @@ func renderPageRich(m map[string]any, values map[int64][]map[string]any) string 
 	b.WriteString(renderNodes(root.kids, idx, 78))
 	b.WriteString("\n")
 	return b.String()
+}
+
+// richPropValue is propValue for the rich renderer: a MARKDOWN value goes
+// through the inline renderer line by line, so the table shows the text the
+// web shows instead of the stored markdown ("09\\:00", "**_x_**").
+func richPropValue(pm map[string]any, idx *macroIndex) string {
+	text := gtext(pm, "textValue")
+	if gstr(pm, "dataType") != "MARKDOWN" || text == "" {
+		return propValue(pm)
+	}
+	var lines []string
+	for _, line := range strings.Split(text, "\n") {
+		if strings.TrimSpace(line) == "" {
+			continue
+		}
+		if m := listItemRe.FindStringSubmatch(line); m != nil {
+			lines = append(lines, m[1]+"- "+renderInline(m[2], idx))
+			continue
+		}
+		lines = append(lines, renderInline(line, idx))
+	}
+	return strings.Join(lines, "\n")
 }
 
 // --- rendering --------------------------------------------------------------

@@ -20,6 +20,7 @@ var knownDataTypes = []string{
 	string(api.PropertyDescriptorResultDataTypeDATE),
 	string(api.PropertyDescriptorResultDataTypeDATETIME),
 	string(api.PropertyDescriptorResultDataTypeENUM),
+	string(api.PropertyDescriptorResultDataTypeENUMLIST),
 	string(api.PropertyDescriptorResultDataTypeMARKDOWN),
 	string(api.PropertyDescriptorResultDataTypeNUMBER),
 	string(api.PropertyDescriptorResultDataTypePAGEINCOMING),

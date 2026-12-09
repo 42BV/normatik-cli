@@ -296,8 +296,8 @@ func propValue(pm map[string]any) string {
 			return terminalLine(s)
 		}
 	}
-	// reference-type values: arrays of {name/displayName}.
-	if names := nameList(pm, "pageReferences", "userLinks"); names != "" {
+	// reference-type values: arrays of {name/displayName}, or ENUM_LIST {value}.
+	if names := nameList(pm, "pageReferences", "userLinks", "enumValues"); names != "" {
 		return names
 	}
 	// generic fallbacks (displayValue/value/values) for non-Normatik shapes/tests.
@@ -358,8 +358,22 @@ func formatNumeric(value float64, numberFormat string, decimals int, hasDecimals
 	return strconv.FormatFloat(cleaned, 'f', -1, 64) + suffix
 }
 
-// nameList joins the name/displayName of each object in the first non-empty of
-// the given array keys (used for page-reference and user-link property values).
+// nameList joins the name/displayName/title/value of each object in the first
+// non-empty of the given array keys (page references, user links, ENUM_LIST).
+// JoinNames joins display names with ", " for text output; a name that itself contains a
+// comma is put in double quotes so the list stays unambiguous (NORM-60, PO 2026-12-07).
+// JSON output never goes through here.
+func JoinNames(names []string) string {
+	out := make([]string, len(names))
+	for i, n := range names {
+		if strings.Contains(n, ",") {
+			n = `"` + n + `"`
+		}
+		out[i] = n
+	}
+	return strings.Join(out, ", ")
+}
+
 func nameList(pm map[string]any, keys ...string) string {
 	for _, k := range keys {
 		items := garr(pm, k)
@@ -369,13 +383,13 @@ func nameList(pm map[string]any, keys ...string) string {
 		var names []string
 		for _, it := range items {
 			if im, ok := it.(map[string]any); ok {
-				if n := firstStr(im, "name", "displayName", "title"); n != "" {
+				if n := firstStr(im, "name", "displayName", "title", "value"); n != "" {
 					names = append(names, n)
 				}
 			}
 		}
 		if len(names) > 0 {
-			return strings.Join(names, ", ")
+			return JoinNames(names)
 		}
 	}
 	return ""

@@ -309,11 +309,12 @@ func newWorkItemTypesCmd() *cobra.Command {
 		Use: "list", Short: "List work item types",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runListURL(cmd, "normatik work-item-types list", weburl.AdminWorkItemTypes(), func(d *command.Deps) ([]byte, *client.APIError) {
-				return d.Client.ListWorkItemTypes(cmd.Context(), pg.page, pg.size, pg.sort)
+				return d.Client.ListWorkItemTypes(cmd.Context(), spaceOf(cmd), pg.page, pg.size, pg.sort)
 			}, "id", "slug", "name", "domainEnumName", "originSpaceKey")
 		},
 	}
 	addPaging(list, &pg)
+	list.Flags().String(spaceFlagName, "", "space key: list only the global types plus the types local to this space (default: all)")
 	command.URLFlag(list)
 	get := &cobra.Command{
 		Use: "get <slug> --space <key>", Short: "Get a work item type (by slug, in the global types plus those of --space)", Args: cobra.ExactArgs(1),
@@ -322,12 +323,14 @@ func newWorkItemTypesCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			space, err := requireDefinitionSpace(cmd, d)
+			space, err := requireDefinitionSpace(cmd, d, workItemTypeSlugHint)
 			if err != nil {
 				return err
 			}
 			return runObjectURLFor(cmd, "normatik work-item-types get", func(_ *command.Deps, body []byte) string { return workItemTypeURL(args[0], body) }, func(d *command.Deps) ([]byte, *client.APIError) {
-				return d.Client.GetWorkItemType(cmd.Context(), args[0], space)
+				body, apiErr := d.Client.GetWorkItemType(cmd.Context(), args[0], space)
+				explainUnknownWorkItemTypeSlug(apiErr)
+				return body, apiErr
 			}, "slug", "name")
 		},
 	}
@@ -456,9 +459,19 @@ func newWorkflowRolesCmd() *cobra.Command {
 	get := &cobra.Command{
 		Use: "get", Short: "Get the workflow roles of a space (--space, --include available|groups|users)",
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			return runObjectURL(cmd, "normatik workflow-roles get", weburl.AdminWorkflowRoles(), func(d *command.Deps) ([]byte, *client.APIError) {
-				return d.Client.GetWorkflowRoles(cmd.Context(), space, include)
-			})
+			d, err := command.Build(cmd)
+			if err != nil {
+				return err
+			}
+			body, apiErr := d.Client.GetWorkflowRoles(cmd.Context(), space, include)
+			if apiErr != nil {
+				return command.RenderError(d.Printer, apiErr, "normatik workflow-roles get")
+			}
+			if command.PrintURL(d, cmd, weburl.AdminWorkflowRoles()) {
+				return nil
+			}
+			d.Printer.WorkflowRoles(body)
+			return nil
 		},
 	}
 	get.Flags().StringVar(&include, "include", "", "extra sections: available|groups|users")
@@ -532,11 +545,11 @@ func newTrashCmd() *cobra.Command {
 	c := parent("trash", "Trash (list, show, restore, purge, cascade-*)")
 	var pg paging
 	list := &cobra.Command{
-		Use: "list", Short: "List deleted pages (admin)",
+		Use: "list", Short: "List deleted pages (admin; space administrator with --space)",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runListURL(cmd, "normatik trash list", weburl.AdminTrash(), func(d *command.Deps) ([]byte, *client.APIError) {
-				return d.Client.ListTrash(cmd.Context(), pg.page, pg.size, pg.sort)
-			})
+				return d.Client.ListTrash(cmd.Context(), spaceOf(cmd), pg.page, pg.size, pg.sort)
+			}, "id", "name", "space", "pageTypeName", "deletedAt")
 		},
 	}
 	addPaging(list, &pg)
@@ -578,14 +591,14 @@ func newArchiveCmd() *cobra.Command {
 	c := parent("archive", "Archive (list, show, restore, delete, cascade-*)")
 	var pg paging
 	list := &cobra.Command{
-		Use: "list", Short: "List archived pages (admin)",
+		Use: "list", Short: "List archived pages (admin; space administrator with --space)",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			// Explicit columns: the archive reason is the whole point of the
 			// overview, and deriveFields caps at 6 columns in map order, so it
 			// must not be left to derivation.
 			return runListURL(cmd, "normatik archive list", weburl.AdminArchive(), func(d *command.Deps) ([]byte, *client.APIError) {
-				return d.Client.ListArchive(cmd.Context(), pg.page, pg.size, pg.sort)
-			}, "id", "name", "pageTypeName", "reason", "archivedAt")
+				return d.Client.ListArchive(cmd.Context(), spaceOf(cmd), pg.page, pg.size, pg.sort)
+			}, "id", "name", "space", "pageTypeName", "reason", "archivedAt")
 		},
 	}
 	addPaging(list, &pg)

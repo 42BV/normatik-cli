@@ -131,7 +131,7 @@ func referenceColumnValue(idx *macroIndex, pageID int64, columnName string) stri
 	if pv == nil {
 		return "—"
 	}
-	return propValue(pv)
+	return richPropValue(pv, idx)
 }
 
 // lookupPropertyValue returns the first property row on pageID whose

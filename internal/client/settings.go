@@ -7,6 +7,7 @@ import (
 	"github.com/42BV/normatik-cli/internal/api"
 )
 
+// #nosec G101 -- this is the name of an HTTP header, not a credential.
 const SettingsTokenHeader = "X-Normatik-Settings-Token"
 
 // SettingsSnapshot binds a read body to the server's conditional-write token.

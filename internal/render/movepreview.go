@@ -58,13 +58,14 @@ func (p *Printer) PageTypeMoveImpact(body []byte) {
 }
 
 // atRiskValues picks the counter that describes what the move really touches
-// for this at-risk descriptor (NORM-hrodzcmr): PAGE_OUTGOING (page_link) and
-// USER_LIST (revision_user_link) report linksAffected; every other datatype lives in revision_property_value
+// for this at-risk descriptor (NORM-hrodzcmr): PAGE_OUTGOING (page_link),
+// USER_LIST (revision_user_link) and ENUM_LIST (revision_enum_value_link)
+// report linksAffected; every other datatype lives in revision_property_value
 // (revisionValuesAffected). valuesAffected (page-level property_value) is a legacy
 // counter that is 0 for almost everything and is deliberately not shown.
 func atRiskValues(im map[string]any) string {
 	switch firstStr(im, "type") {
-	case "PAGE_OUTGOING", "USER_LIST":
+	case "PAGE_OUTGOING", "USER_LIST", "ENUM_LIST":
 		return firstNumStr(im, "linksAffected", "valuesAffected")
 	default:
 		return firstNumStr(im, "revisionValuesAffected", "valuesAffected")

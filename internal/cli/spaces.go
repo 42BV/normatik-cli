@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
+	"os"
 	"strconv"
 	"strings"
 
@@ -70,7 +72,7 @@ func withSpace(cmd *cobra.Command, invocation string, args []string, fn func(*co
 }
 
 func newSpacesCmd() *cobra.Command {
-	c := parent("spaces", "Spaces (list, get, create, update, access, hidden, default, delete, purge, landing, definitions)")
+	c := parent("spaces", "Spaces (list, get, create, update, access, hidden, default, delete, purge, landing, definitions, image)")
 
 	var all bool
 	list := &cobra.Command{
@@ -98,7 +100,7 @@ func newSpacesCmd() *cobra.Command {
 	c.AddCommand(list, get)
 	addWriteCommands(c, newSpacesCreateCmd(), newSpacesUpdateCmd(), newSpacesHiddenCmd(), newSpacesDefaultCmd(),
 		newSpacesDeleteCmd(), newSpacesPurgeCmd())
-	c.AddCommand(newSpacesAccessCmd(), newSpacesLandingCmd(), newSpacesDefinitionsCmd())
+	c.AddCommand(newSpacesAccessCmd(), newSpacesLandingCmd(), newSpacesDefinitionsCmd(), newSpacesImageCmd())
 	return c
 }
 
@@ -119,9 +121,21 @@ func newSpacesCreateCmd() *cobra.Command {
 				Color:            changedStr(cmd, "color", color),
 				InitialsOverride: changedStr(cmd, "initials", initials),
 			}
-			return runWrite(cmd, "normatik spaces create", "Space created.", func(d *command.Deps) ([]byte, *client.APIError) {
-				return d.Client.CreateSpace(cmd.Context(), f)
-			}, spaceFields...)
+			d, err := command.Build(cmd)
+			if err != nil {
+				return err
+			}
+			body, apiErr := d.Client.CreateSpace(cmd.Context(), f)
+			if apiErr != nil {
+				return command.RenderError(d.Printer, apiErr, "normatik spaces create")
+			}
+			writeResult(d, body, "Space created.", spaceFields...)
+			// The next step goes to stderr, so the -o json body on stdout stays pure JSON.
+			d.Printer.Message("Space created. You administer it.\n"+
+				"Access alone does not give a publishing role. A user needs Read & write access to the space and Contributor or higher before they can create pages:\n"+
+				"  normatik spaces access get %s    (check access; 'spaces access set' replaces the complete lists)\n"+
+				"  normatik workflow-roles set-user <userId> --workflow-role CONTRIBUTOR --space %s", f.Key, f.Key)
+			return nil
 		},
 	}
 	cmd.Flags().StringVar(&key, "key", "", "space key: 2-20 ASCII letters or digits (lowercased, immutable)")
@@ -241,6 +255,85 @@ func newSpacesPurgeCmd() *cobra.Command {
 	return cmd
 }
 
+// ---- image ----
+
+var spaceImageFields = []string{"filename", "contentType", "size", "contentHash"}
+
+// newSpacesImageCmd manages the image a space shows instead of its initials. It is
+// separate from `spaces update`, which resends name, colour and initials only and
+// therefore never touches the image.
+func newSpacesImageCmd() *cobra.Command {
+	c := parent("image", "Image of a space, shown instead of its initials (info, download, set, remove)")
+
+	info := &cobra.Command{
+		Use: "info <key>", Short: "Get the filename, content type, size and hash of the image of a space", Args: cobra.ExactArgs(1),
+		Example: "  normatik spaces image info home -o json",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return runObject(cmd, "normatik spaces image info", withSpace(cmd, "normatik spaces image info", args,
+				func(d *command.Deps, sp api.SpaceResult) ([]byte, *client.APIError) {
+					return d.Client.GetSpaceImageInfo(cmd.Context(), sp.Id)
+				}), spaceImageFields...)
+		},
+	}
+
+	var out, inm string
+	download := &cobra.Command{
+		Use: "download <key>", Short: "Download the image of a space (binary)", Args: cobra.ExactArgs(1),
+		Example: "  normatik spaces image download home --output-file logo.png",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return writeBinary(cmd, "normatik spaces image download", out, func(d *command.Deps) (io.ReadCloser, bool, *client.APIError) {
+				sp, apiErr := spaceByKey(cmd.Context(), d, args[0])
+				if apiErr != nil {
+					return nil, false, apiErr
+				}
+				return d.Client.DownloadSpaceImage(cmd.Context(), sp.Id, inm)
+			})
+		},
+	}
+	download.Flags().StringVar(&out, "output-file", "", "write to file (otherwise stdout)")
+	download.Flags().StringVar(&inm, "if-none-match", "", "ETag for a conditional download")
+
+	var imageContentType string
+	set := &cobra.Command{
+		Use:     "set <key> <file>",
+		Short:   "Set or replace the image of a space (PNG or JPEG, at most 1,000,000 bytes; administrators of that space)",
+		Args:    cobra.ExactArgs(2),
+		Example: "  normatik spaces image set home logo.png",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if imageContentType != "" && imageContentType != "image/png" && imageContentType != "image/jpeg" {
+				return cmdUsageError(cmd, "content type must be image/png or image/jpeg")
+			}
+			// Same early refusal as the page uploads: a symlink, FIFO, device or directory never reaches the network.
+			if fi, statErr := os.Lstat(args[1]); statErr != nil || !fi.Mode().IsRegular() {
+				return cmdUsageError(cmd, fmt.Sprintf("file %q not found, or not a regular file (symlinks and special files are refused)", args[1]))
+			}
+			return runWrite(cmd, "normatik spaces image set", "Space image set.", withSpace(cmd, "normatik spaces image set", args,
+				func(d *command.Deps, sp api.SpaceResult) ([]byte, *client.APIError) {
+					return d.Client.SetSpaceImage(cmd.Context(), sp.Id, args[1], imageContentType)
+				}), append(spaceFields, "imageHash")...)
+		},
+	}
+
+	set.Flags().StringVar(&imageContentType, "content-type", "", "file media type (image/png or image/jpeg; inferred from filename when omitted)")
+
+	remove := &cobra.Command{
+		Use:     "remove <key>",
+		Short:   "Remove the image of a space, so it shows its colour and initials again (administrators of that space)",
+		Args:    cobra.ExactArgs(1),
+		Example: "  normatik spaces image remove home",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return runWrite(cmd, "normatik spaces image remove", "Space image removed.", withSpace(cmd, "normatik spaces image remove", args,
+				func(d *command.Deps, sp api.SpaceResult) ([]byte, *client.APIError) {
+					return d.Client.RemoveSpaceImage(cmd.Context(), sp.Id)
+				}), append(spaceFields, "imageHash")...)
+		},
+	}
+
+	c.AddCommand(info, download)
+	addWriteCommands(c, set, remove)
+	return c
+}
+
 // ---- access ----
 
 func newSpacesAccessCmd() *cobra.Command {
@@ -249,10 +342,21 @@ func newSpacesAccessCmd() *cobra.Command {
 	get := &cobra.Command{
 		Use: "get <key>", Short: "Get the access mode and grants of a space", Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runObject(cmd, "normatik spaces access get", withSpace(cmd, "normatik spaces access get", args,
+			// Own render (not runObject): the human output must include the grant lists,
+			// which the generic scalar printer drops. JSON unchanged.
+			d, err := command.Build(cmd)
+			if err != nil {
+				return err
+			}
+			body, apiErr := withSpace(cmd, "normatik spaces access get", args,
 				func(d *command.Deps, sp api.SpaceResult) ([]byte, *client.APIError) {
 					return d.Client.GetSpaceAccess(cmd.Context(), sp.Id)
-				}))
+				})(d)
+			if apiErr != nil {
+				return command.RenderError(d.Printer, apiErr, "normatik spaces access get")
+			}
+			d.Printer.SpaceAccess(body)
+			return nil
 		},
 	}
 
@@ -367,7 +471,7 @@ func parseGrant(v string) (int64, string, error) {
 // ---- landing ----
 
 func newSpacesLandingCmd() *cobra.Command {
-	c := parent("landing", "Landing page settings of a space by key (get, set)")
+	c := parent("landing", "Landing page settings of a space by key (get, set, validate)")
 	get := &cobra.Command{
 		Use: "get <key>", Short: "Get the landing page settings of a space, also of a hidden or deleted one", Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -399,7 +503,29 @@ func newSpacesLandingCmd() *cobra.Command {
 	}
 	set.Flags().BoolVar(&active, "active", false, "landing page active (omitted: keep the current value)")
 	set.Flags().StringVar(&content, "content", "", "markdown content of the landing page (omitted: keep the current content; '' clears it)")
-	c.AddCommand(get)
+	var file string
+	validate := &cobra.Command{
+		Use: "validate <key> -f <file>", Short: "Validate landing page markdown for a space before saving it (dry-run, READ_ONLY-safe)", Args: cobra.ExactArgs(1),
+		Example: "  normatik spaces landing validate privacy -f landing.md",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			d, err := command.Build(cmd)
+			if err != nil {
+				return err
+			}
+			body, rerr := validateBody(d, "", file)
+			if rerr != nil {
+				return rerr
+			}
+			// The landing context is fixed: this command never validates as page content.
+			landing := api.PublicContentValidationFormTargetContextLANDINGPAGE
+			f := validateForm(body, nil, nil, strings.ToLower(strings.TrimSpace(args[0])))
+			f.TargetContext = &landing
+			return validateFormAndRender(cmd, d, f, "normatik spaces landing validate", true)
+		},
+	}
+	validate.Flags().StringVarP(&file, "file", "f", "", "file with the landing page markdown")
+	_ = validate.MarkFlagRequired("file")
+	c.AddCommand(get, validate)
 	addWriteCommands(c, set)
 	return c
 }

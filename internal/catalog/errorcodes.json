@@ -73,7 +73,7 @@
     "userMessage": "This API key is read-only and cannot be used for write operations.",
     "hintKind": "STATIC",
     "exitCode": 5,
-    "staticHint": "This key is read-only. Use a FULL-access API key for write operations."
+    "staticHint": "This key is read-only. Create a key with Full access in the Normatik UI under API keys, or run normatik login again and choose Full access on the approval page."
   },
   {
     "name": "AUDIT_LOG_ENTRY_NOT_FOUND",
@@ -193,7 +193,7 @@
     "status": 409,
     "title": "Definition not available here",
     "userMessage": "A shared definition can only use shared definitions. A definition of a space can use shared definitions and those of its own space.",
-    "hintKind": "NO_HINT",
+    "hintKind": "DYNAMIC",
     "exitCode": 7
   },
   {
@@ -618,6 +618,14 @@
     "exitCode": 1
   },
   {
+    "name": "JIRA_CREDENTIAL_REQUIRED",
+    "status": 400,
+    "title": "Jira credential required",
+    "userMessage": "Enter the credential again when changing the Jira host.",
+    "hintKind": "NO_HINT",
+    "exitCode": 3
+  },
+  {
     "name": "JIRA_DECRYPT_FAILED",
     "status": 500,
     "title": "Jira secret decryption failed",
@@ -1027,6 +1035,14 @@
     "exitCode": 3
   },
   {
+    "name": "PASSWORD_UNCHANGED",
+    "status": 400,
+    "title": "Password unchanged",
+    "userMessage": "New password must differ from your current password.",
+    "hintKind": "NO_HINT",
+    "exitCode": 3
+  },
+  {
     "name": "PROPERTY_CREATE_PLAN_NOT_FEASIBLE",
     "status": 409,
     "title": "Page could not be created",
@@ -1209,6 +1225,30 @@
     "staticHint": "Rate limit reached. Wait the number of seconds given in retryAfterSeconds (also in the Retry-After header) before retrying."
   },
   {
+    "name": "REAUTHENTICATION_FAILED",
+    "status": 400,
+    "title": "Re-authentication failed",
+    "userMessage": "Current password or verification code is incorrect.",
+    "hintKind": "NO_HINT",
+    "exitCode": 3
+  },
+  {
+    "name": "REAUTHENTICATION_RATE_LIMITED",
+    "status": 429,
+    "title": "Too many verification attempts",
+    "userMessage": "Too many verification attempts. Please wait before trying again.",
+    "hintKind": "NO_HINT",
+    "exitCode": 75
+  },
+  {
+    "name": "REAUTHENTICATION_SESSION_ENDED",
+    "status": 401,
+    "title": "Session ended",
+    "userMessage": "Too many incorrect passwords. Please sign in again.",
+    "hintKind": "NO_HINT",
+    "exitCode": 4
+  },
+  {
     "name": "RELEASE_NOTE_NOT_FOUND",
     "status": 404,
     "title": "Release note not found",
@@ -1343,6 +1383,14 @@
     "exitCode": 7
   },
   {
+    "name": "SPACE_IMAGE_INVALID",
+    "status": 400,
+    "title": "Invalid space image",
+    "userMessage": "The image could not be used. Choose a JPG or PNG image of at most 1 MB.",
+    "hintKind": "NO_HINT",
+    "exitCode": 3
+  },
+  {
     "name": "SPACE_KEY_INVALID",
     "status": 400,
     "title": "Invalid space key",
@@ -1390,6 +1438,14 @@
     "hintKind": "STATIC",
     "exitCode": 3,
     "staticHint": "Workflow roles are per space. Add the space key as query parameter, for example PUT /public/v1/workflow-roles/{userId}?space=home."
+  },
+  {
+    "name": "SPACE_WORKFLOW_ROLES_READ_DENIED",
+    "status": 403,
+    "title": "Space administrator required",
+    "userMessage": "You must be an administrator of this space to view its workflow roles.",
+    "hintKind": "NO_HINT",
+    "exitCode": 5
   },
   {
     "name": "SPACES_DEFAULT_REQUIRED",

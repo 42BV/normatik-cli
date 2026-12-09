@@ -28,7 +28,44 @@ var (
 	italicRe      = regexp.MustCompile(`\*([^*]+)\*`)
 	mdLinkRe      = regexp.MustCompile(`\[([^\]]*)\]\(([^)]*)\)`)
 	sgrResetRe    = regexp.MustCompile("\x1b\\[0?m")
+	// A backslash before ASCII punctuation is a markdown escape: the editor
+	// stores "09\:00" and "\:::tab" so the text does not read back as a macro.
+	mdEscapeRe = regexp.MustCompile("\\\\([!-/:-@\\[-`{-~])")
+	// _x_ is emphasis only when the underscores do not sit inside a word
+	// (snake_case stays literal). The editor writes bold+italic as **_x_**.
+	underscoreEmRe = regexp.MustCompile(`(^|[^\pL\pN_])_([^_\s][^_]*)_($|[^\pL\pN_])`)
 )
+
+// stashEscapes swaps every markdown escape for a placeholder, so the escaped
+// character cannot start emphasis or a link. restoreEscapes puts the bare
+// character back.
+func stashEscapes(s string) (string, []string) {
+	var escaped []string
+	s = mdEscapeRe.ReplaceAllStringFunc(s, func(m string) string {
+		escaped = append(escaped, m[1:])
+		return "\x01" + strconv.Itoa(len(escaped)-1) + "\x01"
+	})
+	return s, escaped
+}
+
+func restoreEscapes(s string, escaped []string) string {
+	for i, ch := range escaped {
+		s = strings.Replace(s, "\x01"+strconv.Itoa(i)+"\x01", ch, 1)
+	}
+	return s
+}
+
+// replaceUnderscoreEmphasis rewrites each _x_ span through wrap. It loops
+// because two spans can share one boundary character ("_a_ _b_").
+func replaceUnderscoreEmphasis(s string, wrap func(inner string) string) string {
+	for underscoreEmRe.MatchString(s) {
+		s = underscoreEmRe.ReplaceAllStringFunc(s, func(m string) string {
+			mm := underscoreEmRe.FindStringSubmatch(m)
+			return mm[1] + wrap(mm[2]) + mm[3]
+		})
+	}
+	return s
+}
 
 func renderInline(s string, idx *macroIndex) string {
 	// Inline code spans are verbatim leaves (InlineCodeMacroDataResolver: "it
@@ -71,6 +108,12 @@ func renderInline(s string, idx *macroIndex) string {
 		mm := inlineColorRe.FindStringSubmatch(m)
 		return colorLabel(mm[1], parseAttrs(mm[2])["color"])
 	})
+	// Escapes go after the macro passes (attribute values have their own
+	// escape rules) and before emphasis, so "5\*3" starts no italic span.
+	s, escaped := stashEscapes(s)
+	s = replaceUnderscoreEmphasis(s, func(inner string) string {
+		return lipgloss.NewStyle().Italic(true).Render(inner)
+	})
 	s = boldRe.ReplaceAllStringFunc(s, func(m string) string {
 		return lipgloss.NewStyle().Bold(true).Render(boldRe.FindStringSubmatch(m)[1])
 	})
@@ -86,6 +129,7 @@ func renderInline(s string, idx *macroIndex) string {
 		inner := sgrResetRe.ReplaceAllString(strikeRe.FindStringSubmatch(m)[1], "${0}\x1b[9m")
 		return "\x1b[9m" + inner + "\x1b[29m"
 	})
+	s = restoreEscapes(s, escaped)
 	// Unknown inline :name sequences stay literal (same norm as the UI).
 	codeStyle := lipgloss.NewStyle().Faint(true)
 	for i, span := range codeSpans {

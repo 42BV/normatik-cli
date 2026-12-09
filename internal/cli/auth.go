@@ -50,25 +50,25 @@ func newLoginCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "login",
 		Short: "Log in to a Normatik environment (interactive wizard, or scripted via flags)",
-		Long: "On a terminal, a bare `normatik login` is a wizard: it asks for the environment URL and then\n" +
+		Long: "Log in through a browser on this computer, or with a key (`--paste` or `--key-stdin`), and keep the key in the keychain.\n\n" +
+			"On a terminal, a bare `normatik login` is a wizard: it asks for the environment URL and then\n" +
 			"shows a menu to pick how you authenticate — paste an existing API key, or create a key in\n" +
 			"your browser. On a real terminal use the arrow keys (or 1/2) and Enter to choose, with the\n" +
-			"browser flow preselected; non-interactively the browser flow is the scriptable default.\n\n" +
+			"browser flow preselected. Without a TTY, use --key-stdin.\n\n" +
 			"Browser flow: the CLI starts a login on the server, you approve it in the browser, and the CLI\n" +
 			"receives a fresh API key (never shown on screen). Paste flow: you supply an existing key via a\n" +
 			"hidden prompt, or via --key-stdin in a pipeline. Both paths validate via GET /api/public/v1/users/me\n" +
 			"and store the site URL in config.toml + the key in\n" +
-			"the OS keychain. With --no-browser (or a browserless environment: no TTY, SSH, CI) only the\n" +
-			"approval URL is printed; polling continues either way.\n\n" +
+			"the OS keychain. The CLI waits on 127.0.0.1 for approval. Without a TTY, over SSH, or in CI,\n" +
+			"browser login does not start and prints no URL; use --paste or --key-stdin.\n\n" +
 			"Method precedence: an explicit method flag (--browser / --paste / --key-stdin) wins and skips\n" +
-			"the menu (--key-stdin implies --paste); otherwise the interactive menu decides; non-interactively\n" +
-			"(--no-input, no TTY, CI) there is no menu and the scriptable default is the browser flow.\n\n" +
+			"the menu (--key-stdin implies --paste); otherwise the interactive menu decides. Without a TTY, use --key-stdin.\n\n" +
 			"Environment URL: without --url the CLI asks for it on a terminal (prefilled with the current\n" +
 			"environment when a profile/NORMATIK_BASE_URL is known, so pressing enter confirms it). There is\n" +
 			"no localhost default: non-interactively (--no-input, no TTY, CI) you must pass --url or set\n" +
 			"NORMATIK_BASE_URL.",
 		Example: "  normatik login\n" +
-			"  normatik login --url https://wiki.example/ --browser --read-only\n" +
+			"  normatik login --url https://wiki.example/ --browser\n" +
 			"  normatik login --url https://wiki.example/ --no-browser\n" +
 			"  normatik login --url https://wiki.example/ --paste\n" +
 			"  printf '%s\\n' \"$KEY\" | normatik login --url https://wiki.example/ --key-stdin --no-input",
@@ -116,8 +116,8 @@ func newLoginCmd() *cobra.Command {
 	cmd.Flags().BoolVar(&browserFlag, "browser", false, "force the browser flow (skip the interactive method menu)")
 	cmd.Flags().BoolVar(&pasteFlag, "paste", false, "force pasting a key through a hidden terminal prompt (skip the method menu)")
 	cmd.Flags().BoolVar(&keyStdin, "key-stdin", false, "read one API-key line from non-interactive stdin; implies --paste")
-	cmd.Flags().BoolVar(&readOnly, "read-only", false, "browser flow: suggest a read-only key on the approval page")
-	cmd.Flags().BoolVar(&noBrowser, "no-browser", false, "browser flow: do not open a browser, only print the approval URL")
+	cmd.Flags().BoolVar(&readOnly, "read-only", false, "browser flow: no effect; the approval page always starts with read-only access")
+	cmd.Flags().BoolVar(&noBrowser, "no-browser", false, "Do not open the browser; open the URL in a browser on this computer yourself")
 	// --browser is the opposite of paste/key-stdin; reject contradictory combos
 	// up front rather than silently picking one.
 	cmd.MarkFlagsMutuallyExclusive("browser", "paste")

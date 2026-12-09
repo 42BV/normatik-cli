@@ -2,6 +2,7 @@ package render
 
 import (
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/charmbracelet/x/ansi"
@@ -92,7 +93,7 @@ var (
 	leafDirectiveRe      = regexp.MustCompile(`^::([a-zA-Z][\w-]*)`)
 	textDirectiveRe      = regexp.MustCompile(`:([a-zA-Z][\w-]*)(\[[^\]]*\])?(\{[^}]*\})?`)
 	linkRe               = regexp.MustCompile(`\[([^\]]*)\]\(([^)]*)\)`)
-	emphasisRe           = regexp.MustCompile(`(\*\*|__|\*|_|` + "`" + `)`)
+	emphasisRe           = regexp.MustCompile(`(\*\*|\*|` + "`" + `)`)
 )
 
 // inlineToASCII flattens inline markdown: links become "text (url)", known
@@ -100,6 +101,14 @@ var (
 // emphasis/code markers are stripped. The name is matched in full so a
 // prefix of a known name (enumeration, colorful, pagelinks) stays literal.
 func inlineToASCII(s string) string {
+	// Code spans are verbatim (a backslash in code is no escape) and escaped
+	// characters are literal text: keep both out of every pass below.
+	var codeSpans []string
+	s = inlineCodeRe.ReplaceAllStringFunc(s, func(m string) string {
+		codeSpans = append(codeSpans, inlineCodeRe.FindStringSubmatch(m)[1])
+		return "\x00" + strconv.Itoa(len(codeSpans)-1) + "\x00"
+	})
+	s, escaped := stashEscapes(s)
 	s = linkRe.ReplaceAllString(s, "$1 ($2)")
 	s = textDirectiveRe.ReplaceAllStringFunc(s, func(m string) string {
 		name := textDirectiveRe.FindStringSubmatch(m)[1]
@@ -108,7 +117,12 @@ func inlineToASCII(s string) string {
 		}
 		return m
 	})
+	s = replaceUnderscoreEmphasis(s, func(inner string) string { return inner })
 	s = emphasisRe.ReplaceAllString(s, "")
+	s = restoreEscapes(s, escaped)
+	for i, span := range codeSpans {
+		s = strings.Replace(s, "\x00"+strconv.Itoa(i)+"\x00", span, 1)
+	}
 	return s
 }
 

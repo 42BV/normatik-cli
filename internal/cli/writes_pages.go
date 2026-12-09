@@ -133,7 +133,7 @@ func addPagesWrites(parent *cobra.Command) {
 	update.Flags().StringVar(&content, "content", "", "new markdown content")
 	update.Flags().Int64Var(&version, "version", 0, "required for a real update: the lockVersion read from `pages tree` or `pages get` (optimistic locking; missing → 428, stale → 409)")
 	update.Flags().StringVarP(&file, "file", "f", "", "JSON file with PageEditForm (incl. propertyValues); PUT merge — omitted/null fields are kept, empty string is an explicit write. Use --property/--unset-property for PATCH (unset removes a property)")
-	update.Flags().StringArrayVar(&props, "property", nil, "set a property: \"name=value\" (repeatable; routes via PATCH; see `pages describe-properties`)")
+	update.Flags().StringArrayVar(&props, "property", nil, "set a property: \"name=value\" (repeatable; ENUM_LIST is comma-separated names or id:<n>; routes via PATCH; see `pages describe-properties`)")
 	update.Flags().StringArrayVar(&unsets, "unset-property", nil, "clear a property by name (repeatable; routes via PATCH)")
 	update.Flags().StringVar(&timezone, "timezone", "", "IANA zone for DATE_TIME properties (default: host local zone)")
 	update.Flags().BoolVar(&dryRun, "dry-run", false, "preview without saving: validate --content via /content/validate and/or print the resolved --property PATCH payload")
@@ -480,7 +480,7 @@ func currentPropertyDisplayByName(source []api.PropertyValueResult, name string)
 
 // currentPropertyDisplay renders a property value's current human display for the
 // --dry-run diff: the first non-empty text-ish field, then numeric, then linked
-// page/user names, else "-".
+// page/user names or ENUM_LIST values, else "-".
 func currentPropertyDisplay(pv api.PropertyValueResult) string {
 	for _, s := range []*string{pv.TextValue, pv.EnumValueDisplay, pv.SelectedPageTypeName, pv.DateTimeValue} {
 		if s != nil && *s != "" {
@@ -494,13 +494,14 @@ func currentPropertyDisplay(pv api.PropertyValueResult) string {
 		return fmt.Sprintf("%v", *pv.NumericValue)
 	}
 	if names := linkedRefNames(pv); len(names) > 0 {
-		return strings.Join(names, ", ")
+		return render.JoinNames(names)
 	}
 	return "-"
 }
 
-// linkedRefNames collects the display names of a property's linked pages or users
-// (whichever is populated) for the --dry-run diff.
+// linkedRefNames collects the display names of a property's linked pages, users
+// or ENUM_LIST values (whichever is populated) for the --dry-run diff. ENUM_LIST
+// keeps enumValues order and joins the same way nameList does.
 func linkedRefNames(pv api.PropertyValueResult) []string {
 	var names []string
 	for _, ref := range pv.PageReferences {
@@ -511,6 +512,11 @@ func linkedRefNames(pv api.PropertyValueResult) []string {
 	for _, ul := range pv.UserLinks {
 		if ul.DisplayName != "" {
 			names = append(names, ul.DisplayName)
+		}
+	}
+	for _, ev := range pv.EnumValues {
+		if ev.Value != "" {
+			names = append(names, ev.Value)
 		}
 	}
 	return names
@@ -832,28 +838,22 @@ func newContentCmd() *cobra.Command {
 	c := &cobra.Command{Use: "content", Short: "Content tools (validate)", RunE: command.UnknownSub}
 	var content, file string
 	var targetPageID, targetPageTypeID int64
-	var targetSpace string
+	var targetSpace, targetContextFlag string
 	validate := &cobra.Command{
 		Use: "validate", Short: "Validate markdown content (dry-run, READ_ONLY-safe)",
-		Example: "  normatik content validate --content '::children{depth=1}' --target-page-type-id 199",
+		Example: "  normatik content validate --content '::children{depth=1}' --target-page-type-id 199\n  normatik content validate -f landing.md --target-context landing --target-space privacy",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			d, err := command.Build(cmd)
 			if err != nil {
 				return err
 			}
-			body := content
-			if file != "" {
-				// NORMATIK-21: no-follow, regular-file-only, size-bounded read via localfile.
-				data, ferr := localfile.ReadBounded(file, maxFormFileBytes)
-				if ferr != nil {
-					d.Printer.Message("Error [FORM]: could not read -f %q: %v", file, ferr)
-					return command.Handled(2)
-				}
-				body = string(data)
+			body, rerr := validateBody(d, content, file)
+			if rerr != nil {
+				return rerr
 			}
-			if body == "" {
-				d.Printer.Message("Error [USAGE]: provide --content or -f <file>")
-				return command.Handled(2)
+			targetContext, cerr := parseTargetContext(d, cmd.Flags().Changed("target-context"), targetContextFlag)
+			if cerr != nil {
+				return cerr
 			}
 			var tp, tpt *int64
 			if cmd.Flags().Changed("target-page-id") {
@@ -862,7 +862,9 @@ func newContentCmd() *cobra.Command {
 			if cmd.Flags().Changed("target-page-type-id") {
 				tpt = i64Ptr(targetPageTypeID)
 			}
-			return validateContent(cmd, d, body, tp, tpt, strings.ToLower(strings.TrimSpace(targetSpace)), true)
+			f := validateForm(body, tp, tpt, strings.ToLower(strings.TrimSpace(targetSpace)))
+			f.TargetContext = targetContext
+			return validateFormAndRender(cmd, d, f, "normatik content validate", true)
 		},
 	}
 	validate.Flags().StringVar(&content, "content", "", "markdown content")
@@ -870,8 +872,46 @@ func newContentCmd() *cobra.Command {
 	validate.Flags().Int64Var(&targetPageID, "target-page-id", 0, "validate in the context of an existing page")
 	validate.Flags().Int64Var(&targetPageTypeID, "target-page-type-id", 0, "validate in the context of a page type")
 	validate.Flags().StringVar(&targetSpace, "target-space", "", "space key the content is meant for: a page type name in a macro means the global type or the one local to that space. With --target-page-id the space of that page applies. Without a space only global definitions are recognised and a local name is reported as unknown in this context")
+	validate.Flags().StringVar(&targetContextFlag, "target-context", "", "render context to validate for: page (default) or landing. landing runs the validation of saving the landing page of a space, so a context error such as ::children shows before 'spaces landing set'; pass the space with --target-space and do not combine it with --target-page-id or --target-page-type-id")
 	c.AddCommand(validate)
 	return c
+}
+
+// validateBody returns the markdown to validate from --content or -f <file>.
+func validateBody(d *command.Deps, content, file string) (string, error) {
+	body := content
+	if file != "" {
+		// NORMATIK-21: no-follow, regular-file-only, size-bounded read via localfile.
+		data, ferr := localfile.ReadBounded(file, maxFormFileBytes)
+		if ferr != nil {
+			d.Printer.Message("Error [FORM]: could not read -f %q: %v", file, ferr)
+			return "", command.Handled(2)
+		}
+		body = string(data)
+	}
+	if body == "" {
+		d.Printer.Message("Error [USAGE]: provide --content or -f <file>")
+		return "", command.Handled(2)
+	}
+	return body, nil
+}
+
+// parseTargetContext maps --target-context to the API value; unset keeps the default (page content).
+func parseTargetContext(d *command.Deps, set bool, value string) (*api.PublicContentValidationFormTargetContext, error) {
+	if !set {
+		return nil, nil
+	}
+	var tc api.PublicContentValidationFormTargetContext
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "page", "page_content", "page-content":
+		tc = api.PublicContentValidationFormTargetContextPAGECONTENT
+	case "landing", "landing_page", "landing-page":
+		tc = api.PublicContentValidationFormTargetContextLANDINGPAGE
+	default:
+		d.Printer.Message("Error [USAGE]: --target-context must be page or landing")
+		return nil, command.Handled(2)
+	}
+	return &tc, nil
 }
 
 // validateContent calls /content/validate and renders the diagnostics. When
@@ -882,13 +922,24 @@ func newContentCmd() *cobra.Command {
 // announce=false to keep its preview semantics (diagnostics shown, exit 0).
 // JSON output stays verbatim so `... -o json | jq` is unaffected.
 func validateContent(cmd *cobra.Command, d *command.Deps, content string, targetPageID, targetPageTypeID *int64, targetSpace string, announce bool) error {
+	return validateFormAndRender(cmd, d, validateForm(content, targetPageID, targetPageTypeID, targetSpace), "normatik content validate", announce)
+}
+
+// validateForm builds the validate request body from the page, page-type and space targets.
+func validateForm(content string, targetPageID, targetPageTypeID *int64, targetSpace string) api.PublicContentValidationForm {
 	f := api.PublicContentValidationForm{Content: content, TargetPageId: targetPageID, TargetPageTypeId: targetPageTypeID}
 	if targetSpace != "" {
 		f.TargetSpace = &targetSpace
 	}
+	return f
+}
+
+// validateFormAndRender posts a prepared form to /content/validate and renders the outcome as validateContent does;
+// invocation names the command in error output.
+func validateFormAndRender(cmd *cobra.Command, d *command.Deps, f api.PublicContentValidationForm, invocation string, announce bool) error {
 	body, apiErr := d.Client.ValidateContent(cmd.Context(), f)
 	if apiErr != nil {
-		return command.RenderError(d.Printer, apiErr, "normatik content validate")
+		return command.RenderError(d.Printer, apiErr, invocation)
 	}
 	d.Printer.Raw(body) // JSON mode: verbatim body (diagnostics[] included, pipe-clean)
 	if !announce {

@@ -3,7 +3,6 @@ package render
 import (
 	"encoding/json"
 	"fmt"
-	"strings"
 	"text/tabwriter"
 )
 
@@ -50,5 +49,5 @@ func domainEnumValues(m map[string]any) string {
 	if len(names) == 0 {
 		return "—"
 	}
-	return strings.Join(names, ", ")
+	return JoinNames(names)
 }

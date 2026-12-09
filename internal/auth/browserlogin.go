@@ -10,7 +10,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
+	"net/url"
+	"strconv"
+	"sync"
 	"time"
 
 	"github.com/42BV/normatik-cli/internal/httpx"
@@ -26,49 +30,60 @@ func decodeAuthResponse(r io.Reader, v any) error {
 }
 
 // The /cli-auth endpoints live below the fixed /api context path, next to
-// /public/v1. The generated transport does not cover this device-flow contract.
+// /public/v1. The generated transport does not cover this loopback contract.
 
 var browserLoginRandom = io.Reader(rand.Reader)
 
 // ErrBrowserLoginUnsupported signals a backend without the /cli-auth endpoints
-// (404/405 on start): an older server that only supports the paste path.
+// (404/405 on authorize or token).
 var ErrBrowserLoginUnsupported = errors.New("server does not support browser login (no /cli-auth endpoints)")
 
-// ErrRateLimited signals a 429 on start or poll.
+// ErrRateLimited signals a 429 on authorize or token.
 var ErrRateLimited = errors.New("rate limited (429)")
 
-// ErrNonceInvalid signals a 410 on poll for a user-code that is unknown, expired, or
-// was never approved (denied). The backend reports errorCode
-// CLI_AUTH_NONCE_INVALID for these; no server-side key exists.
+// ErrNonceInvalid signals a 410 for a code that is unknown, expired, or was
+// never approved. The backend reports errorCode CLI_AUTH_NONCE_INVALID.
 var ErrNonceInvalid = errors.New("approval expired, denied or already used (410)")
 
-// ErrKeyAlreadyDelivered signals a 410 on poll whose body carries errorCode
-// CLI_AUTH_KEY_ALREADY_DELIVERED: the flow WAS approved and its key was already
-// handed out once. This is the transport-drop case: a later explicit poll receives
-// this 410, so a usable key exists server-side and cannot be re-fetched. Terminal:
-// caller must warn about a dangling key rather than report a plain expiry.
+// ErrKeyAlreadyDelivered signals a 410 whose body carries errorCode
+// CLI_AUTH_KEY_ALREADY_DELIVERED: the code was already exchanged once.
 var ErrKeyAlreadyDelivered = errors.New("approval succeeded but the key was already delivered (410)")
 
-// ErrKeyDeliveredUnreadable signals a 200 on poll whose body could not be
-// decoded into a usable key (truncated/corrupt response, or missing apiKey).
-// The backend consumes the nonce and wipes the raw key in the SAME transaction
-// as the 200, so the key is already minted-and-spent: retrying only yields a
-// 410. This is terminal, NOT transient — the caller must warn that a dangling
-// key exists server-side rather than silently retry into an "expired" message.
+// ErrKeyDeliveredUnreadable signals a 200 whose body could not be decoded into
+// a usable key. The backend consumes the code in the same transaction as the
+// 200, so the key cannot be fetched again.
 var ErrKeyDeliveredUnreadable = errors.New("approval succeeded but the key response could not be read (200)")
 
-// BrowserLoginStart is the decoded /cli-auth/start response plus the canonical
-// site URL used by start and poll.
-type BrowserLoginStart struct {
-	BaseURL         string
-	UserCode        string
-	BrowserURL      string
-	IntervalSeconds int
-	deviceVerifier  string
+// ErrTokenTransport signals that POST /cli-auth/token failed in transit. The
+// server may already have consumed the code.
+var ErrTokenTransport = errors.New("token request failed in transit")
+
+const callbackCompleteHTML = "<!doctype html><p>Login complete. You can close this tab.</p>"
+const callbackFailedMessage = "Login failed. Run `normatik login` again."
+
+// BrowserLogin is an in-flight loopback login: the CLI listens on 127.0.0.1
+// and exchanges the one-time code when the browser hits /callback.
+type BrowserLogin struct {
+	BaseURL        string
+	BrowserURL     string
+	deviceVerifier string
+	state          string
+	hc             *http.Client
+	server         *http.Server
+	done           chan tokenResult
+	mu             sync.Mutex
+	exchanged      bool
 }
 
-// StartBrowserLogin POSTs to the fixed /api/cli-auth/start endpoint.
-func StartBrowserLogin(ctx context.Context, site, keyNameSuggestion string, readOnly bool, hc *http.Client) (*BrowserLoginStart, error) {
+type tokenResult struct {
+	key string
+	err error
+}
+
+// StartBrowserLogin listens on 127.0.0.1:0, then GETs /cli-auth/authorize
+// without following the redirect. The Location header is the page to open.
+// The callback server is already serving before that GET returns.
+func StartBrowserLogin(ctx context.Context, site string, hc *http.Client) (*BrowserLogin, error) {
 	site = httpx.CanonicalSiteURL(site)
 	if err := httpx.ValidateBaseURL(site); err != nil {
 		return nil, err
@@ -80,112 +95,131 @@ func StartBrowserLogin(ctx context.Context, site, keyNameSuggestion string, read
 	if _, err := io.ReadFull(browserLoginRandom, verifierBytes); err != nil {
 		return nil, fmt.Errorf("generate device verifier: %w", err)
 	}
+	stateBytes := make([]byte, 32)
+	if _, err := io.ReadFull(browserLoginRandom, stateBytes); err != nil {
+		return nil, fmt.Errorf("generate login state: %w", err)
+	}
 	deviceVerifier := base64.RawURLEncoding.EncodeToString(verifierBytes)
+	state := base64.RawURLEncoding.EncodeToString(stateBytes)
 	challengeDigest := sha256.Sum256([]byte(deviceVerifier))
 	codeChallenge := base64.RawURLEncoding.EncodeToString(challengeDigest[:])
-	body, err := json.Marshal(map[string]any{
-		"codeChallenge":     codeChallenge,
-		"keyNameSuggestion": keyNameSuggestion,
-		"readOnly":          readOnly,
-	})
+
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return nil, err
 	}
-	endpoint := httpx.APIBaseURL(site) + "/cli-auth/start"
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
-	if err != nil {
+	port := ln.Addr().(*net.TCPAddr).Port
+	flow := &BrowserLogin{
+		BaseURL:        site,
+		deviceVerifier: deviceVerifier,
+		state:          state,
+		hc:             hc,
+		done:           make(chan tokenResult, 1),
+	}
+	mux := http.NewServeMux()
+	mux.HandleFunc("/callback", flow.serveCallback)
+	flow.server = &http.Server{Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	go func() { _ = flow.server.Serve(ln) }()
+
+	fail := func(err error) (*BrowserLogin, error) {
+		_ = flow.server.Close()
 		return nil, err
 	}
-	req.Header.Set("Content-Type", "application/json")
-	resp, err := hc.Do(req)
-	if err != nil {
-		return nil, err
+
+	noFollow := *hc
+	noFollow.CheckRedirect = func(*http.Request, []*http.Request) error {
+		return http.ErrUseLastResponse
 	}
+	query := url.Values{}
+	query.Set("port", strconv.Itoa(port))
+	query.Set("state", state)
+	query.Set("challenge", codeChallenge)
+	endpoint := httpx.APIBaseURL(site) + "/cli-auth/authorize?" + query.Encode()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return fail(err)
+	}
+	resp, err := noFollow.Do(req)
+	if err != nil {
+		return fail(err)
+	}
+	defer func() { _ = resp.Body.Close() }()
 	switch resp.StatusCode {
-	case http.StatusOK:
-		var out struct {
-			UserCode        string `json:"userCode"`
-			BrowserURL      string `json:"browserUrl"`
-			IntervalSeconds int    `json:"intervalSeconds"`
+	case http.StatusFound:
+		location := resp.Header.Get("Location")
+		if location == "" {
+			return fail(fmt.Errorf("unexpected /cli-auth/authorize response from %s", site))
 		}
-		decodeErr := decodeAuthResponse(resp.Body, &out)
-		_ = resp.Body.Close()
-		if decodeErr != nil || out.UserCode == "" || out.BrowserURL == "" {
-			return nil, fmt.Errorf("unexpected /cli-auth/start response from %s", site)
-		}
-		return &BrowserLoginStart{
-			BaseURL:         site,
-			UserCode:        out.UserCode,
-			BrowserURL:      out.BrowserURL,
-			IntervalSeconds: out.IntervalSeconds,
-			deviceVerifier:  deviceVerifier,
-		}, nil
+		flow.BrowserURL = location
+		return flow, nil
 	case http.StatusNotFound, http.StatusMethodNotAllowed:
-		_ = resp.Body.Close()
-		return nil, ErrBrowserLoginUnsupported
+		return fail(ErrBrowserLoginUnsupported)
 	case http.StatusTooManyRequests:
-		_ = resp.Body.Close()
-		return nil, ErrRateLimited
+		return fail(ErrRateLimited)
 	default:
-		_ = resp.Body.Close()
-		return nil, fmt.Errorf("unexpected status %d from %s", resp.StatusCode, endpoint)
+		return fail(fmt.Errorf("unexpected status %d from %s", resp.StatusCode, endpoint))
 	}
 }
 
-// PollBrowserLogin POSTs the public user-code and private verifier to the base
-// that start resolved.
-// Returns ("", nil) while pending (202), the API key exactly once when approved
-// (200) and ErrRateLimited on 429. A 410 maps by its errorCode:
-// CLI_AUTH_KEY_ALREADY_DELIVERED -> ErrKeyAlreadyDelivered (a dangling key
-// exists), anything else (or an absent/unparseable body) -> ErrNonceInvalid.
-func PollBrowserLogin(ctx context.Context, start *BrowserLoginStart, hc *http.Client) (string, error) {
-	if err := httpx.ValidateBaseURL(start.BaseURL); err != nil {
-		return "", err
+func (b *BrowserLogin) serveCallback(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Query().Get("state") != b.state {
+		http.Error(w, callbackFailedMessage, http.StatusBadRequest)
+		return
 	}
-	if hc == nil {
-		hc = httpx.NewClient(10 * time.Second)
+	b.mu.Lock()
+	if b.exchanged {
+		b.mu.Unlock()
+		http.Error(w, callbackFailedMessage, http.StatusBadRequest)
+		return
 	}
+	b.exchanged = true
+	b.mu.Unlock()
+
+	key, err := b.exchange(r.Context(), r.URL.Query().Get("code"))
+	if err != nil {
+		http.Error(w, callbackFailedMessage, http.StatusBadRequest)
+	} else {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = io.WriteString(w, callbackCompleteHTML)
+	}
+	if flusher, ok := w.(http.Flusher); ok {
+		flusher.Flush()
+	}
+	select {
+	case b.done <- tokenResult{key: key, err: err}:
+	default:
+	}
+}
+
+func (b *BrowserLogin) exchange(ctx context.Context, code string) (string, error) {
 	body, err := json.Marshal(map[string]string{
-		"userCode":       start.UserCode,
-		"deviceVerifier": start.deviceVerifier,
+		"code":     code,
+		"verifier": b.deviceVerifier,
 	})
 	if err != nil {
 		return "", err
 	}
-	endpoint := httpx.APIBaseURL(start.BaseURL) + "/cli-auth/poll"
+	endpoint := httpx.APIBaseURL(b.BaseURL) + "/cli-auth/token"
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
 	if err != nil {
 		return "", err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	resp, err := hc.Do(req)
+	resp, err := b.hc.Do(req)
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("%w: %w", ErrTokenTransport, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 	switch resp.StatusCode {
 	case http.StatusOK:
 		var out struct {
-			Status string `json:"status"`
 			APIKey string `json:"apiKey"`
 		}
-		// A 200 means the backend already consumed the flow and handed out the
-		// key. Anything other than a clean APPROVED body with a key (decode error,
-		// wrong status, empty key — or a spurious 200 from a proxy) means that key
-		// is unusable/lost. Terminal, not transient (see ErrKeyDeliveredUnreadable).
-		if err := decodeAuthResponse(resp.Body, &out); err != nil || out.Status != "APPROVED" || out.APIKey == "" {
+		if err := decodeAuthResponse(resp.Body, &out); err != nil || out.APIKey == "" {
 			return "", ErrKeyDeliveredUnreadable
 		}
 		return out.APIKey, nil
-	case http.StatusAccepted:
-		return "", nil
 	case http.StatusGone:
-		// Two distinct 410s. CLI_AUTH_KEY_ALREADY_DELIVERED means the flow was
-		// approved and its key already handed out once (a delivering 200 we
-		// missed before this explicit follow-up poll) — a
-		// dangling key exists. Anything else (expired/denied/unknown) is a plain
-		// CLI_AUTH_NONCE_INVALID. An absent or unparseable body defaults to the
-		// safe ErrNonceInvalid: never raise a false dangling-key warning.
 		var out struct {
 			ErrorCode string `json:"errorCode"`
 		}
@@ -193,9 +227,29 @@ func PollBrowserLogin(ctx context.Context, start *BrowserLoginStart, hc *http.Cl
 			return "", ErrKeyAlreadyDelivered
 		}
 		return "", ErrNonceInvalid
+	case http.StatusNotFound, http.StatusMethodNotAllowed:
+		return "", ErrBrowserLoginUnsupported
 	case http.StatusTooManyRequests:
 		return "", ErrRateLimited
 	default:
 		return "", fmt.Errorf("unexpected status %d from %s", resp.StatusCode, endpoint)
+	}
+}
+
+// Wait blocks until the browser callback exchanges the code, or until ctx ends.
+// A completed callback shuts the loopback server down after the response is
+// written. Cancel and timeout close it immediately.
+func (b *BrowserLogin) Wait(ctx context.Context) (string, error) {
+	select {
+	case <-ctx.Done():
+		_ = b.server.Close()
+		return "", ctx.Err()
+	case res := <-b.done:
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		if err := b.server.Shutdown(shutdownCtx); err != nil {
+			_ = b.server.Close()
+		}
+		return res.key, res.err
 	}
 }

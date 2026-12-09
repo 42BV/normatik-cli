@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"strconv"
 	"strings"
 	"unicode"
@@ -25,11 +26,17 @@ import (
 //     default space. Workflow roles are the exception: their API always needs a
 //     concrete space, so the CLI translates the default into its explicit key.
 //   - The module state could not be read: that is an error, never "disabled".
+//     The one exception is HTTP 404 on GET /public/v1/modules: that server
+//     predates Spaces (before 1.16.0). It behaves as the CLI before Spaces did:
+//     no --space needed, no default-space lookup, and an explicit --space is
+//     refused because the server cannot honour it.
 //   - A given --space is a scope, never a move: it must equal the real space of
 //     every page or parent the command addresses, else the action is refused.
 //
 // The explicit move/restore contracts (pages move-to-space, trash/archive
 // restore) keep their own source/target choice and are not scoped by --space.
+// trash list and archive list take --space as an optional filter: without it they
+// list all spaces (administrator account only), also while Spaces is enabled.
 
 // spaceScopeEnforced is the test seam of the middleware (same pattern as
 // stdinIsTTY): the pre-existing command suites mock one endpoint and would not
@@ -44,6 +51,20 @@ const (
 
 	spaceRequiredDetail = "--space is required while the Spaces module is enabled."
 	spaceRequiredHint   = "Spaces is enabled. Specify --space <key>. Use normatik spaces list to find available spaces."
+
+	spacesUnsupportedDetail = "This Normatik server does not support spaces (before 1.16.0)."
+	spacesUnsupportedHint   = "Leave out --space, or use a server running Normatik 1.16.0 or later."
+)
+
+// moduleState is what the module lookup learned about Spaces.
+type moduleState int
+
+const (
+	spacesOff moduleState = iota
+	spacesOn
+	// spacesUnsupported: the server has no modules endpoint (HTTP 404), so it
+	// predates Spaces.
+	spacesUnsupported
 )
 
 // scopeMode says what a scoped command does with --space.
@@ -61,6 +82,10 @@ const (
 	// scopeFlagOnly is for commands whose ID is not a page (image, attachment):
 	// the flag is required with the module on, there is nothing to compare it to.
 	scopeFlagOnly
+	// scopeOptional passes the key to the API as ?space= like scopeApply, but the flag is never required: without it
+	// the command keeps its unscoped meaning (the trash and archive overviews list all spaces, administrator account
+	// only). A space administrator reads the overview of their own space by naming it.
+	scopeOptional
 )
 
 // spaceScope declares, per command path, how --space applies and where the
@@ -78,6 +103,7 @@ type spaceScope struct {
 func applySpace() spaceScope    { return spaceScope{mode: scopeApply} }
 func roleSpace() spaceScope     { return spaceScope{mode: scopeRole} }
 func flagOnlySpace() spaceScope { return spaceScope{mode: scopeFlagOnly} }
+func optionalSpace() spaceScope { return spaceScope{mode: scopeOptional} }
 func pageArg() spaceScope       { return spaceScope{mode: scopeVerify, args: []int{0}} }
 func pageFlag(names ...string) spaceScope {
 	return spaceScope{mode: scopeVerify, flags: names}
@@ -143,6 +169,10 @@ var spaceScopes = map[string]spaceScope{
 	"work-items comment":     pageFlag("page-id"),
 	"work-items transition":  pageFlag("page-id"),
 
+	// The trash and archive overviews: all spaces without the flag (administrator account), one space with it.
+	"trash list":   optionalSpace(),
+	"archive list": optionalSpace(),
+
 	"landing-settings get":    applySpace(),
 	"landing-settings update": applySpace(),
 
@@ -159,14 +189,12 @@ var spaceBoundGroups = []string{"pages", "attachments", "work-items", "landing-s
 var spaceScopeExempt = map[string]string{
 	"pages move-to-space": "explicit move contract: --target-space names the destination, the source is the page itself",
 
-	"trash list":                     "administrator lifecycle: lists the trash of all spaces",
 	"trash show":                     "administrator lifecycle by page ID",
 	"trash restore":                  "administrator restore contract: --target-space only while the original space was deleted",
 	"trash purge":                    "administrator lifecycle by page ID",
 	"trash cascade-impact":           "administrator lifecycle by page ID",
 	"trash cascade-restore":          "administrator restore contract: --target-space only while the original space was deleted",
 	"trash cascade-permanent-delete": "administrator lifecycle by page ID",
-	"archive list":                   "administrator lifecycle: lists the archive of all spaces",
 	"archive show":                   "administrator lifecycle by page ID",
 	"archive restore":                "administrator restore contract: --target-space only while the original space was deleted",
 	"archive delete":                 "administrator lifecycle by page ID",
@@ -196,6 +224,9 @@ func applySpaceScope(root *cobra.Command) {
 }
 
 func spaceFlagUsage(spec spaceScope) string {
+	if spec.mode == scopeOptional {
+		return "space key: list only this space (needs an administrator account or an administrator of the space); without it all spaces are listed (administrator account only)"
+	}
 	if spec.mode == scopeVerify || len(spec.flags) > 0 {
 		return "space key (required while the Spaces module is enabled; must match the space of the pages it addresses)"
 	}
@@ -243,17 +274,25 @@ func spaceOf(cmd *cobra.Command) string {
 // resolveSpaceScope enforces the contract for one invocation. It renders its own
 // errors and returns a Handled error; nil means the command may run.
 func resolveSpaceScope(cmd *cobra.Command, args []string, spec spaceScope) error {
+	space := spaceOf(cmd)
+	if spec.mode == scopeOptional && space == "" {
+		// Unscoped overviews also work on older servers; an explicit space needs the compatibility check below.
+		return nil
+	}
 	d, err := command.Build(cmd)
 	if err != nil {
 		return err
 	}
 	invocation := cmd.CommandPath()
-	enabled, err := spacesModuleEnabled(cmd.Context(), d, invocation)
+	state, err := spacesModuleState(cmd.Context(), d, invocation)
 	if err != nil {
 		return err
 	}
-	space := spaceOf(cmd)
-	if space == "" && enabled {
+	if space != "" && state == spacesUnsupported {
+		d.Printer.LocalError("SPACES_NOT_SUPPORTED", spacesUnsupportedDetail, spacesUnsupportedHint, 2)
+		return command.Handled(2)
+	}
+	if space == "" && state == spacesOn {
 		d.Printer.LocalError("USAGE", spaceRequiredDetail, spaceRequiredHint, 2)
 		return command.Handled(2)
 	}
@@ -261,7 +300,7 @@ func resolveSpaceScope(cmd *cobra.Command, args []string, spec spaceScope) error
 		// Normalise: the API takes the lowercase key, ISMS and isms are one space.
 		_ = cmd.Flags().Set(spaceFlagName, space)
 	}
-	if space == "" && spec.mode == scopeRole {
+	if space == "" && spec.mode == scopeRole && state != spacesUnsupported {
 		key, err := defaultSpaceKey(cmd.Context(), d, invocation)
 		if err != nil {
 			return err
@@ -269,17 +308,25 @@ func resolveSpaceScope(cmd *cobra.Command, args []string, spec spaceScope) error
 		_ = cmd.Flags().Set(spaceFlagName, key)
 	}
 	if space == "" {
-		return nil // module off, default space: nothing to compare with
+		return nil // module off or no Spaces: default space, nothing to compare with
 	}
 	return verifyPageSpaces(cmd, args, spec, d, space)
 }
 
-// spacesModuleEnabled reads the Spaces module state. Any failure to learn it is
-// an error: an unreadable state must never be treated as "module off".
-func spacesModuleEnabled(ctx context.Context, d *command.Deps, invocation string) (bool, error) {
+// spacesModuleState reads the Spaces module state. Any failure to learn it is
+// an error: an unreadable state must never be treated as "module off". Only an
+// HTTP 404 on the modules endpoint means "server without Spaces"; 403 and 5xx
+// are MODULE_STATE_UNKNOWN, other failures (401, transport) render as the API error.
+func spacesModuleState(ctx context.Context, d *command.Deps, invocation string) (moduleState, error) {
 	body, apiErr := d.Client.ListModules(ctx)
 	if apiErr != nil {
-		return false, command.RenderError(d.Printer, apiErr, invocation)
+		if apiErr.Transport == nil && apiErr.Status == http.StatusNotFound {
+			return spacesUnsupported, nil
+		}
+		if apiErr.Transport == nil && (apiErr.Status == http.StatusForbidden || apiErr.Status >= http.StatusInternalServerError) {
+			return spacesOff, moduleStateUnknown(d)
+		}
+		return spacesOff, command.RenderError(d.Printer, apiErr, invocation)
 	}
 	// enabled must be an explicit boolean: a missing or null value is an unknown state, not "off".
 	var modules []struct {
@@ -287,17 +334,20 @@ func spacesModuleEnabled(ctx context.Context, d *command.Deps, invocation string
 		Enabled *bool  `json:"enabled"`
 	}
 	if err := json.Unmarshal(body, &modules); err != nil {
-		return false, moduleStateUnknown(d)
+		return spacesOff, moduleStateUnknown(d)
 	}
 	for _, m := range modules {
 		if strings.EqualFold(m.Name, moduleSpaces) {
 			if m.Enabled == nil {
-				return false, moduleStateUnknown(d)
+				return spacesOff, moduleStateUnknown(d)
 			}
-			return *m.Enabled, nil
+			if *m.Enabled {
+				return spacesOn, nil
+			}
+			return spacesOff, nil
 		}
 	}
-	return false, moduleStateUnknown(d)
+	return spacesOff, moduleStateUnknown(d)
 }
 
 func moduleStateUnknown(d *command.Deps) error {

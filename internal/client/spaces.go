@@ -1,8 +1,10 @@
 package client
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"strings"
 
@@ -81,6 +83,39 @@ func (c *Client) UpdateSpaceLanding(ctx context.Context, id int64, f api.Landing
 	return c.DoRaw(func() (*http.Response, error) {
 		return c.api.UpdateSpaceLanding(ctx, id, nil, f, withSettingsToken(token))
 	})
+}
+
+// ---- Image of a space ----
+
+// SetSpaceImage sets or replaces the image of a space — PUT /public/v1/spaces/{id}/image
+// (multipart field "file"). Name, colour and initials stay as they are.
+func (c *Client) SetSpaceImage(ctx context.Context, id int64, filePath, imageContentType string) ([]byte, *APIError) {
+	payload, contentType, err := multipartFileWithContentType(filePath, imageContentType)
+	if err != nil {
+		return nil, &APIError{Transport: err}
+	}
+	return c.DoRaw(func() (*http.Response, error) {
+		return c.api.SetSpaceImageWithBody(ctx, id, contentType, bytes.NewReader(payload))
+	})
+}
+
+// RemoveSpaceImage removes the image; the space shows its colour and initials again.
+func (c *Client) RemoveSpaceImage(ctx context.Context, id int64) ([]byte, *APIError) {
+	return c.DoRaw(func() (*http.Response, error) { return c.api.RemoveSpaceImage(ctx, id) })
+}
+
+// GetSpaceImageInfo reads the filename, content type, size and hash of the image.
+func (c *Client) GetSpaceImageInfo(ctx context.Context, id int64) ([]byte, *APIError) {
+	return c.DoRaw(func() (*http.Response, error) { return c.api.GetSpaceImageInfo(ctx, id) })
+}
+
+// DownloadSpaceImage streams the image bytes (ETag/304 like the page images).
+func (c *Client) DownloadSpaceImage(ctx context.Context, id int64, ifNoneMatch string) (io.ReadCloser, bool, *APIError) {
+	params := &api.DownloadSpaceImageParams{}
+	if ifNoneMatch != "" {
+		params.IfNoneMatch = &ifNoneMatch
+	}
+	return c.DoDownload(func() (*http.Response, error) { return c.api.DownloadSpaceImage(ctx, id, params) })
 }
 
 // ---- Definitions of a space ----

@@ -365,6 +365,7 @@ const (
 	DisplayColumnResultDataTypeDATE            DisplayColumnResultDataType = "DATE"
 	DisplayColumnResultDataTypeDATETIME        DisplayColumnResultDataType = "DATE_TIME"
 	DisplayColumnResultDataTypeENUM            DisplayColumnResultDataType = "ENUM"
+	DisplayColumnResultDataTypeENUMLIST        DisplayColumnResultDataType = "ENUM_LIST"
 	DisplayColumnResultDataTypeMARKDOWN        DisplayColumnResultDataType = "MARKDOWN"
 	DisplayColumnResultDataTypeNUMBER          DisplayColumnResultDataType = "NUMBER"
 	DisplayColumnResultDataTypePAGEINCOMING    DisplayColumnResultDataType = "PAGE_INCOMING"
@@ -389,6 +390,8 @@ func (e DisplayColumnResultDataType) Valid() bool {
 	case DisplayColumnResultDataTypeDATETIME:
 		return true
 	case DisplayColumnResultDataTypeENUM:
+		return true
+	case DisplayColumnResultDataTypeENUMLIST:
 		return true
 	case DisplayColumnResultDataTypeMARKDOWN:
 		return true
@@ -974,6 +977,7 @@ const (
 	PropertyDescriptorFormDataTypeDATE            PropertyDescriptorFormDataType = "DATE"
 	PropertyDescriptorFormDataTypeDATETIME        PropertyDescriptorFormDataType = "DATE_TIME"
 	PropertyDescriptorFormDataTypeENUM            PropertyDescriptorFormDataType = "ENUM"
+	PropertyDescriptorFormDataTypeENUMLIST        PropertyDescriptorFormDataType = "ENUM_LIST"
 	PropertyDescriptorFormDataTypeMARKDOWN        PropertyDescriptorFormDataType = "MARKDOWN"
 	PropertyDescriptorFormDataTypeNUMBER          PropertyDescriptorFormDataType = "NUMBER"
 	PropertyDescriptorFormDataTypePAGEINCOMING    PropertyDescriptorFormDataType = "PAGE_INCOMING"
@@ -998,6 +1002,8 @@ func (e PropertyDescriptorFormDataType) Valid() bool {
 	case PropertyDescriptorFormDataTypeDATETIME:
 		return true
 	case PropertyDescriptorFormDataTypeENUM:
+		return true
+	case PropertyDescriptorFormDataTypeENUMLIST:
 		return true
 	case PropertyDescriptorFormDataTypeMARKDOWN:
 		return true
@@ -1085,6 +1091,7 @@ const (
 	PropertyDescriptorResultDataTypeDATE            PropertyDescriptorResultDataType = "DATE"
 	PropertyDescriptorResultDataTypeDATETIME        PropertyDescriptorResultDataType = "DATE_TIME"
 	PropertyDescriptorResultDataTypeENUM            PropertyDescriptorResultDataType = "ENUM"
+	PropertyDescriptorResultDataTypeENUMLIST        PropertyDescriptorResultDataType = "ENUM_LIST"
 	PropertyDescriptorResultDataTypeMARKDOWN        PropertyDescriptorResultDataType = "MARKDOWN"
 	PropertyDescriptorResultDataTypeNUMBER          PropertyDescriptorResultDataType = "NUMBER"
 	PropertyDescriptorResultDataTypePAGEINCOMING    PropertyDescriptorResultDataType = "PAGE_INCOMING"
@@ -1109,6 +1116,8 @@ func (e PropertyDescriptorResultDataType) Valid() bool {
 	case PropertyDescriptorResultDataTypeDATETIME:
 		return true
 	case PropertyDescriptorResultDataTypeENUM:
+		return true
+	case PropertyDescriptorResultDataTypeENUMLIST:
 		return true
 	case PropertyDescriptorResultDataTypeMARKDOWN:
 		return true
@@ -1220,6 +1229,7 @@ const (
 	PropertyValueResultDataTypeDATE            PropertyValueResultDataType = "DATE"
 	PropertyValueResultDataTypeDATETIME        PropertyValueResultDataType = "DATE_TIME"
 	PropertyValueResultDataTypeENUM            PropertyValueResultDataType = "ENUM"
+	PropertyValueResultDataTypeENUMLIST        PropertyValueResultDataType = "ENUM_LIST"
 	PropertyValueResultDataTypeMARKDOWN        PropertyValueResultDataType = "MARKDOWN"
 	PropertyValueResultDataTypeNUMBER          PropertyValueResultDataType = "NUMBER"
 	PropertyValueResultDataTypePAGEINCOMING    PropertyValueResultDataType = "PAGE_INCOMING"
@@ -1244,6 +1254,8 @@ func (e PropertyValueResultDataType) Valid() bool {
 	case PropertyValueResultDataTypeDATETIME:
 		return true
 	case PropertyValueResultDataTypeENUM:
+		return true
+	case PropertyValueResultDataTypeENUMLIST:
 		return true
 	case PropertyValueResultDataTypeMARKDOWN:
 		return true
@@ -1282,6 +1294,24 @@ func (e PropertyValueResultNumberFormat) Valid() bool {
 	case NUMBER:
 		return true
 	case PERCENTAGE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublicContentValidationFormTargetContext.
+const (
+	PublicContentValidationFormTargetContextLANDINGPAGE PublicContentValidationFormTargetContext = "LANDING_PAGE"
+	PublicContentValidationFormTargetContextPAGECONTENT PublicContentValidationFormTargetContext = "PAGE_CONTENT"
+)
+
+// Valid indicates whether the value is a known member of the PublicContentValidationFormTargetContext enum.
+func (e PublicContentValidationFormTargetContext) Valid() bool {
+	switch e {
+	case PublicContentValidationFormTargetContextLANDINGPAGE:
+		return true
+	case PublicContentValidationFormTargetContextPAGECONTENT:
 		return true
 	default:
 		return false
@@ -2088,22 +2118,22 @@ func (e WorkflowRoleResultWorkflowRole) Valid() bool {
 
 // Defines values for ListContentMacrosParamsContext.
 const (
-	LANDINGPAGE     ListContentMacrosParamsContext = "LANDING_PAGE"
-	PAGECONTENT     ListContentMacrosParamsContext = "PAGE_CONTENT"
-	PAGEPROPERTY    ListContentMacrosParamsContext = "PAGE_PROPERTY"
-	TASKDESCRIPTION ListContentMacrosParamsContext = "TASK_DESCRIPTION"
+	ListContentMacrosParamsContextLANDINGPAGE     ListContentMacrosParamsContext = "LANDING_PAGE"
+	ListContentMacrosParamsContextPAGECONTENT     ListContentMacrosParamsContext = "PAGE_CONTENT"
+	ListContentMacrosParamsContextPAGEPROPERTY    ListContentMacrosParamsContext = "PAGE_PROPERTY"
+	ListContentMacrosParamsContextTASKDESCRIPTION ListContentMacrosParamsContext = "TASK_DESCRIPTION"
 )
 
 // Valid indicates whether the value is a known member of the ListContentMacrosParamsContext enum.
 func (e ListContentMacrosParamsContext) Valid() bool {
 	switch e {
-	case LANDINGPAGE:
+	case ListContentMacrosParamsContextLANDINGPAGE:
 		return true
-	case PAGECONTENT:
+	case ListContentMacrosParamsContextPAGECONTENT:
 		return true
-	case PAGEPROPERTY:
+	case ListContentMacrosParamsContextPAGEPROPERTY:
 		return true
-	case TASKDESCRIPTION:
+	case ListContentMacrosParamsContextTASKDESCRIPTION:
 		return true
 	default:
 		return false
@@ -2408,6 +2438,7 @@ type ArchivedWithBreadcrumbResult struct {
 	Name         string            `json:"name"`
 	PageTypeName *string           `json:"pageTypeName"`
 	Reason       string            `json:"reason"`
+	Space        string            `json:"space"`
 }
 
 // AssetAttributeMetadata defines model for AssetAttributeMetadata.
@@ -2674,6 +2705,7 @@ type ContentValidationResult struct {
 type DefaultValuePayload struct {
 	DateValue          *string  `json:"dateValue,omitempty"`
 	EnumValueId        *int64   `json:"enumValueId,omitempty"`
+	EnumValueIds       *[]int64 `json:"enumValueIds,omitempty"`
 	NumericValue       *float32 `json:"numericValue,omitempty"`
 	PageIds            *[]int64 `json:"pageIds,omitempty"`
 	SelectedPageTypeId *int64   `json:"selectedPageTypeId,omitempty"`
@@ -2684,8 +2716,11 @@ type DefaultValuePayload struct {
 
 // DefaultValueSetForm defines model for DefaultValueSetForm.
 type DefaultValueSetForm struct {
-	DateValue          *string  `json:"dateValue,omitempty"`
-	EnumValueId        *int64   `json:"enumValueId,omitempty"`
+	DateValue   *string `json:"dateValue,omitempty"`
+	EnumValueId *int64  `json:"enumValueId,omitempty"`
+
+	// EnumValueIds Enumeration value ids for an ENUM_LIST default.
+	EnumValueIds       *[]int64 `json:"enumValueIds,omitempty"`
 	NumericValue       *float32 `json:"numericValue,omitempty"`
 	PageIds            *[]int64 `json:"pageIds,omitempty"`
 	SelectedPageTypeId *int64   `json:"selectedPageTypeId,omitempty"`
@@ -2815,6 +2850,13 @@ type EnumValueCount struct {
 	Count      int64   `json:"count"`
 	IsSuccess  bool    `json:"isSuccess"`
 	Value      string  `json:"value"`
+}
+
+// EnumValueResult defines model for EnumValueResult.
+type EnumValueResult struct {
+	Color *string `json:"color"`
+	Id    int64   `json:"id"`
+	Value string  `json:"value"`
 }
 
 // EnvironmentSeedReadinessResult defines model for EnvironmentSeedReadinessResult.
@@ -3138,6 +3180,7 @@ type MandatoryMergeResult struct {
 	Compatible             bool   `json:"compatible"`
 	DescriptorName         string `json:"descriptorName"`
 	FromType               string `json:"fromType"`
+	LinksAffected          int32  `json:"linksAffected"`
 	RevisionValuesAffected int32  `json:"revisionValuesAffected"`
 	ToType                 string `json:"toType"`
 	ValuesAffected         int32  `json:"valuesAffected"`
@@ -3611,12 +3654,16 @@ type PageTreeNodeResultWorkingRevisionStatus string
 
 // PageTypeForm defines model for PageTypeForm.
 type PageTypeForm struct {
-	AbstractType                  *bool                      `json:"abstractType,omitempty"`
+	AbstractType *bool `json:"abstractType,omitempty"`
+
+	// AllowedChildTypeIds Page types allowed as child. A global page type can only allow global page types; a page type local to a space can also allow those of its own space. Otherwise 409 DEFINITION_OUT_OF_SCOPE. To allow a page type of one space under a global type, give it a global parent type that is allowed: it then counts as a descendant of that allowed type.
 	AllowedChildTypeIds           *[]int64                   `json:"allowedChildTypeIds,omitempty"`
 	ChildTypeMode                 *PageTypeFormChildTypeMode `json:"childTypeMode,omitempty"`
 	ChildTypePropertyDescriptorId *int64                     `json:"childTypePropertyDescriptorId,omitempty"`
 	Name                          string                     `json:"name"`
-	ParentId                      *int64                     `json:"parentId,omitempty"`
+
+	// ParentId Parent page type. A global page type can only have a global parent; a page type local to a space can have a global parent or one of its own space. Otherwise 409 DEFINITION_OUT_OF_SCOPE. To use a page type of one space under a global type, give it a global parent type instead.
+	ParentId *int64 `json:"parentId,omitempty"`
 
 	// PublishingWorkflowEnabled Own publishing-workflow opt-in. Null or omitted: on create, no own opt-in (column false); on update, keep the existing own flag. Explicit false is rejected with 409 PAGE_TYPE_WORKFLOW_INHERITED when a workflow ancestor is present.
 	PublishingWorkflowEnabled *bool   `json:"publishingWorkflowEnabled,omitempty"`
@@ -4175,35 +4222,41 @@ type PropertyTypeDefaultResultState string
 
 // PropertyValueEditForm defines model for PropertyValueEditForm.
 type PropertyValueEditForm struct {
-	DateTimeValue             *string               `json:"dateTimeValue,omitempty"`
-	DateValue                 *openapi_types.Date   `json:"dateValue,omitempty"`
-	DisplayColumns            *[]DisplayColumnInput `json:"displayColumns,omitempty"`
-	EnumValueId               *int64                `json:"enumValueId,omitempty"`
-	Id                        *int64                `json:"id,omitempty"`
-	NameColumnWidthPercentage *int32                `json:"nameColumnWidthPercentage,omitempty"`
-	NumericValue              *float32              `json:"numericValue,omitempty"`
-	PageReferenceIds          *[]int64              `json:"pageReferenceIds,omitempty"`
-	PropertyDescriptorId      int64                 `json:"propertyDescriptorId"`
-	SelectedPageTypeId        *int64                `json:"selectedPageTypeId,omitempty"`
-	TextValue                 *string               `json:"textValue,omitempty"`
-	UserLinks                 *[]UserLinkForm       `json:"userLinks,omitempty"`
-	Version                   *int64                `json:"version,omitempty"`
+	DateTimeValue  *string               `json:"dateTimeValue,omitempty"`
+	DateValue      *openapi_types.Date   `json:"dateValue,omitempty"`
+	DisplayColumns *[]DisplayColumnInput `json:"displayColumns,omitempty"`
+	EnumValueId    *int64                `json:"enumValueId,omitempty"`
+
+	// EnumValueIds Enumeration value ids for an ENUM_LIST property. An empty list clears the values.
+	EnumValueIds              *[]int64        `json:"enumValueIds,omitempty"`
+	Id                        *int64          `json:"id,omitempty"`
+	NameColumnWidthPercentage *int32          `json:"nameColumnWidthPercentage,omitempty"`
+	NumericValue              *float32        `json:"numericValue,omitempty"`
+	PageReferenceIds          *[]int64        `json:"pageReferenceIds,omitempty"`
+	PropertyDescriptorId      int64           `json:"propertyDescriptorId"`
+	SelectedPageTypeId        *int64          `json:"selectedPageTypeId,omitempty"`
+	TextValue                 *string         `json:"textValue,omitempty"`
+	UserLinks                 *[]UserLinkForm `json:"userLinks,omitempty"`
+	Version                   *int64          `json:"version,omitempty"`
 }
 
 // PropertyValueForm defines model for PropertyValueForm.
 type PropertyValueForm struct {
-	DateTimeValue             *string               `json:"dateTimeValue,omitempty"`
-	DateValue                 *openapi_types.Date   `json:"dateValue,omitempty"`
-	DisplayColumns            *[]DisplayColumnInput `json:"displayColumns,omitempty"`
-	EnumValueId               *int64                `json:"enumValueId,omitempty"`
-	NameColumnWidthPercentage *int32                `json:"nameColumnWidthPercentage,omitempty"`
-	NumericValue              *float32              `json:"numericValue,omitempty"`
-	PageReferenceIds          *[]int64              `json:"pageReferenceIds,omitempty"`
-	PropertyDescriptorId      int64                 `json:"propertyDescriptorId"`
-	SelectedPageTypeId        *int64                `json:"selectedPageTypeId,omitempty"`
-	TextValue                 *string               `json:"textValue,omitempty"`
-	UserLinks                 *[]UserLinkForm       `json:"userLinks,omitempty"`
-	Version                   *int64                `json:"version,omitempty"`
+	DateTimeValue  *string               `json:"dateTimeValue,omitempty"`
+	DateValue      *openapi_types.Date   `json:"dateValue,omitempty"`
+	DisplayColumns *[]DisplayColumnInput `json:"displayColumns,omitempty"`
+	EnumValueId    *int64                `json:"enumValueId,omitempty"`
+
+	// EnumValueIds Enumeration value ids for an ENUM_LIST property. An empty list clears the values.
+	EnumValueIds              *[]int64        `json:"enumValueIds,omitempty"`
+	NameColumnWidthPercentage *int32          `json:"nameColumnWidthPercentage,omitempty"`
+	NumericValue              *float32        `json:"numericValue,omitempty"`
+	PageReferenceIds          *[]int64        `json:"pageReferenceIds,omitempty"`
+	PropertyDescriptorId      int64           `json:"propertyDescriptorId"`
+	SelectedPageTypeId        *int64          `json:"selectedPageTypeId,omitempty"`
+	TextValue                 *string         `json:"textValue,omitempty"`
+	UserLinks                 *[]UserLinkForm `json:"userLinks,omitempty"`
+	Version                   *int64          `json:"version,omitempty"`
 }
 
 // PropertyValueResult defines model for PropertyValueResult.
@@ -4218,6 +4271,7 @@ type PropertyValueResult struct {
 	EnumValueColor            *string                          `json:"enumValueColor"`
 	EnumValueDisplay          *string                          `json:"enumValueDisplay"`
 	EnumValueId               *int64                           `json:"enumValueId"`
+	EnumValues                []EnumValueResult                `json:"enumValues"`
 	Id                        *int64                           `json:"id"`
 	MacroData                 MacroData                        `json:"macroData"`
 	NameColumnWidthPercentage *int32                           `json:"nameColumnWidthPercentage"`
@@ -4285,11 +4339,15 @@ type PublicContentValidationForm struct {
 	BothTargetsSupplied *bool `json:"bothTargetsSupplied,omitempty"`
 
 	// Content Normatik markdown: CommonMark, GFM strikethrough and autolink literals, and Normatik directives. GFM pipe tables, footnotes and task lists are rejected (UNSUPPORTED_MARKDOWN_TABLE, UNSUPPORTED_MARKDOWN_FOOTNOTE, UNSUPPORTED_MARKDOWN_TASK_LIST); use the :::table macro for tables. See GET /public/v1/content-macros/docs.
-	Content          string  `json:"content"`
-	TargetPageId     *int64  `json:"targetPageId,omitempty"`
-	TargetPageTypeId *int64  `json:"targetPageTypeId,omitempty"`
-	TargetSpace      *string `json:"targetSpace,omitempty"`
+	Content          string                                    `json:"content"`
+	TargetContext    *PublicContentValidationFormTargetContext `json:"targetContext,omitempty"`
+	TargetPageId     *int64                                    `json:"targetPageId,omitempty"`
+	TargetPageTypeId *int64                                    `json:"targetPageTypeId,omitempty"`
+	TargetSpace      *string                                   `json:"targetSpace,omitempty"`
 }
+
+// PublicContentValidationFormTargetContext defines model for PublicContentValidationForm.TargetContext.
+type PublicContentValidationFormTargetContext string
 
 // PublicInternalUserCreatedResult defines model for PublicInternalUserCreatedResult.
 type PublicInternalUserCreatedResult struct {
@@ -4657,6 +4715,14 @@ type SpaceHiddenForm struct {
 	Hidden *bool `json:"hidden,omitempty"`
 }
 
+// SpaceImageResult defines model for SpaceImageResult.
+type SpaceImageResult struct {
+	ContentHash string  `json:"contentHash"`
+	ContentType string  `json:"contentType"`
+	Filename    *string `json:"filename"`
+	Size        int64   `json:"size"`
+}
+
 // SpacePageTypeResult defines model for SpacePageTypeResult.
 type SpacePageTypeResult struct {
 	AbstractType bool   `json:"abstractType"`
@@ -4691,6 +4757,7 @@ type SpaceResult struct {
 	DeletedAt        *time.Time            `json:"deletedAt,omitempty"`
 	Hidden           bool                  `json:"hidden"`
 	Id               int64                 `json:"id"`
+	ImageHash        *string               `json:"imageHash"`
 	Initials         string                `json:"initials"`
 	InitialsOverride *string               `json:"initialsOverride"`
 	IsDefault        bool                  `json:"isDefault"`
@@ -4773,6 +4840,7 @@ type TrashWithBreadcrumbResult struct {
 	Id           int64             `json:"id"`
 	Name         string            `json:"name"`
 	PageTypeName *string           `json:"pageTypeName"`
+	Space        string            `json:"space"`
 }
 
 // TrashedPageViewResult defines model for TrashedPageViewResult.
@@ -5051,6 +5119,9 @@ type bearerContextKey string
 
 // ListArchiveParams defines parameters for ListArchive.
 type ListArchiveParams struct {
+	// Space Key of the space whose archive to list. Needs an administrator account or an administrator of that space. Without it all spaces are listed (administrator account only).
+	Space *string `form:"space,omitempty" json:"space,omitempty"`
+
 	// Page Zero-based page index (0..N)
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
 
@@ -5078,6 +5149,9 @@ type ListAuditLogParams struct {
 
 // ListTrashParams defines parameters for ListTrash.
 type ListTrashParams struct {
+	// Space Key of the space whose trash to list. Needs an administrator account or an administrator of that space. Without it all spaces are listed (administrator account only).
+	Space *string `form:"space,omitempty" json:"space,omitempty"`
+
 	// Page Zero-based page index (0..N)
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
 
@@ -5336,6 +5410,16 @@ type PreviewSpaceAccessImpactParams struct {
 // PreviewSpaceAccessImpactParamsAccessMode defines parameters for PreviewSpaceAccessImpact.
 type PreviewSpaceAccessImpactParamsAccessMode string
 
+// DownloadSpaceImageParams defines parameters for DownloadSpaceImage.
+type DownloadSpaceImageParams struct {
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
+}
+
+// SetSpaceImageMultipartBody defines parameters for SetSpaceImage.
+type SetSpaceImageMultipartBody struct {
+	File openapi_types.File `json:"file"`
+}
+
 // UpdateSpaceLandingParams defines parameters for UpdateSpaceLanding.
 type UpdateSpaceLandingParams struct {
 	XNormatikSettingsToken *string `json:"X-Normatik-Settings-Token,omitempty"`
@@ -5388,6 +5472,9 @@ type GetUserParamsExpand string
 
 // ListWorkItemTypesParams defines parameters for ListWorkItemTypes.
 type ListWorkItemTypesParams struct {
+	// Space Key of the space to list for: the global work item types plus those local to this space. Optional; without it the types of all spaces are listed.
+	Space *string `form:"space,omitempty" json:"space,omitempty"`
+
 	// Page Zero-based page index (0..N)
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
 
@@ -5662,6 +5749,9 @@ type CreateSpaceEnumJSONRequestBody = DomainEnumForm
 
 // SetSpaceHiddenJSONRequestBody defines body for SetSpaceHidden for application/json ContentType.
 type SetSpaceHiddenJSONRequestBody = SpaceHiddenForm
+
+// SetSpaceImageMultipartRequestBody defines body for SetSpaceImage for multipart/form-data ContentType.
+type SetSpaceImageMultipartRequestBody SetSpaceImageMultipartBody
 
 // UpdateSpaceLandingJSONRequestBody defines body for UpdateSpaceLanding for application/json ContentType.
 type UpdateSpaceLandingJSONRequestBody = LandingSettingsForm
@@ -6286,6 +6376,18 @@ type ClientInterface interface {
 	SetSpaceHiddenWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	SetSpaceHidden(ctx context.Context, id int64, body SetSpaceHiddenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RemoveSpaceImage request
+	RemoveSpaceImage(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DownloadSpaceImage request
+	DownloadSpaceImage(ctx context.Context, id int64, params *DownloadSpaceImageParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetSpaceImageWithBody request with any body
+	SetSpaceImageWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetSpaceImageInfo request
+	GetSpaceImageInfo(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetSpaceLanding request
 	GetSpaceLanding(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -8675,6 +8777,54 @@ func (c *Client) SetSpaceHidden(ctx context.Context, id int64, body SetSpaceHidd
 	return c.Client.Do(req)
 }
 
+func (c *Client) RemoveSpaceImage(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemoveSpaceImageRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DownloadSpaceImage(ctx context.Context, id int64, params *DownloadSpaceImageParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDownloadSpaceImageRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SetSpaceImageWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetSpaceImageRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetSpaceImageInfo(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSpaceImageInfoRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) GetSpaceLanding(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetSpaceLandingRequest(c.Server, id)
 	if err != nil {
@@ -9279,6 +9429,18 @@ func NewListArchiveRequest(server string, params *ListArchiveParams) (*http.Requ
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
 
+		if params.Space != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "space", *params.Space, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Page != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
@@ -9454,6 +9616,18 @@ func NewListTrashRequest(server string, params *ListTrashParams) (*http.Request,
 		// styled parameters, preserving literal commas as delimiters
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
+
+		if params.Space != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "space", *params.Space, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
 
 		if params.Page != nil {
 
@@ -15619,6 +15793,159 @@ func NewSetSpaceHiddenRequestWithBody(server string, id int64, contentType strin
 	return req, nil
 }
 
+// NewRemoveSpaceImageRequest generates requests for RemoveSpaceImage
+func NewRemoveSpaceImageRequest(server string, id int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/spaces/%s/image", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDownloadSpaceImageRequest generates requests for DownloadSpaceImage
+func NewDownloadSpaceImageRequest(server string, id int64, params *DownloadSpaceImageParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/spaces/%s/image", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.IfNoneMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-None-Match", *params.IfNoneMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-None-Match", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewSetSpaceImageRequestWithBody generates requests for SetSpaceImage with any type of body
+func NewSetSpaceImageRequestWithBody(server string, id int64, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/spaces/%s/image", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetSpaceImageInfoRequest generates requests for GetSpaceImageInfo
+func NewGetSpaceImageInfoRequest(server string, id int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/spaces/%s/image/info", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetSpaceLandingRequest generates requests for GetSpaceLanding
 func NewGetSpaceLandingRequest(server string, id int64) (*http.Request, error) {
 	var err error
@@ -16596,6 +16923,18 @@ func NewListWorkItemTypesRequest(server string, params *ListWorkItemTypesParams)
 		// styled parameters, preserving literal commas as delimiters
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
+
+		if params.Space != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "space", *params.Space, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
 
 		if params.Page != nil {
 
@@ -18228,6 +18567,18 @@ type ClientWithResponsesInterface interface {
 	SetSpaceHiddenWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetSpaceHiddenResponse, error)
 
 	SetSpaceHiddenWithResponse(ctx context.Context, id int64, body SetSpaceHiddenJSONRequestBody, reqEditors ...RequestEditorFn) (*SetSpaceHiddenResponse, error)
+
+	// RemoveSpaceImageWithResponse request
+	RemoveSpaceImageWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*RemoveSpaceImageResponse, error)
+
+	// DownloadSpaceImageWithResponse request
+	DownloadSpaceImageWithResponse(ctx context.Context, id int64, params *DownloadSpaceImageParams, reqEditors ...RequestEditorFn) (*DownloadSpaceImageResponse, error)
+
+	// SetSpaceImageWithBodyWithResponse request with any body
+	SetSpaceImageWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetSpaceImageResponse, error)
+
+	// GetSpaceImageInfoWithResponse request
+	GetSpaceImageInfoWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*GetSpaceImageInfoResponse, error)
 
 	// GetSpaceLandingWithResponse request
 	GetSpaceLandingWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*GetSpaceLandingResponse, error)
@@ -22879,6 +23230,138 @@ func (r SetSpaceHiddenResponse) ContentType() string {
 	return ""
 }
 
+type RemoveSpaceImageResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r RemoveSpaceImageResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RemoveSpaceImageResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RemoveSpaceImageResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DownloadSpaceImageResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r DownloadSpaceImageResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DownloadSpaceImageResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DownloadSpaceImageResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetSpaceImageResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r SetSpaceImageResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetSpaceImageResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetSpaceImageResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetSpaceImageInfoResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r GetSpaceImageInfoResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetSpaceImageInfoResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetSpaceImageInfoResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetSpaceLandingResponse struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
@@ -25675,6 +26158,42 @@ func (c *ClientWithResponses) SetSpaceHiddenWithResponse(ctx context.Context, id
 		return nil, err
 	}
 	return ParseSetSpaceHiddenResponse(rsp)
+}
+
+// RemoveSpaceImageWithResponse request returning *RemoveSpaceImageResponse
+func (c *ClientWithResponses) RemoveSpaceImageWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*RemoveSpaceImageResponse, error) {
+	rsp, err := c.RemoveSpaceImage(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRemoveSpaceImageResponse(rsp)
+}
+
+// DownloadSpaceImageWithResponse request returning *DownloadSpaceImageResponse
+func (c *ClientWithResponses) DownloadSpaceImageWithResponse(ctx context.Context, id int64, params *DownloadSpaceImageParams, reqEditors ...RequestEditorFn) (*DownloadSpaceImageResponse, error) {
+	rsp, err := c.DownloadSpaceImage(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDownloadSpaceImageResponse(rsp)
+}
+
+// SetSpaceImageWithBodyWithResponse request with arbitrary body returning *SetSpaceImageResponse
+func (c *ClientWithResponses) SetSpaceImageWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetSpaceImageResponse, error) {
+	rsp, err := c.SetSpaceImageWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetSpaceImageResponse(rsp)
+}
+
+// GetSpaceImageInfoWithResponse request returning *GetSpaceImageInfoResponse
+func (c *ClientWithResponses) GetSpaceImageInfoWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*GetSpaceImageInfoResponse, error) {
+	rsp, err := c.GetSpaceImageInfo(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetSpaceImageInfoResponse(rsp)
 }
 
 // GetSpaceLandingWithResponse request returning *GetSpaceLandingResponse
@@ -32665,6 +33184,194 @@ func ParseSetSpaceHiddenResponse(rsp *http.Response) (*SetSpaceHiddenResponse, e
 		}
 		response.ApplicationproblemJSON400 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRemoveSpaceImageResponse parses an HTTP response from a RemoveSpaceImageWithResponse call
+func ParseRemoveSpaceImageResponse(rsp *http.Response) (*RemoveSpaceImageResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RemoveSpaceImageResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDownloadSpaceImageResponse parses an HTTP response from a DownloadSpaceImageWithResponse call
+func ParseDownloadSpaceImageResponse(rsp *http.Response) (*DownloadSpaceImageResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DownloadSpaceImageResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetSpaceImageResponse parses an HTTP response from a SetSpaceImageWithResponse call
+func ParseSetSpaceImageResponse(rsp *http.Response) (*SetSpaceImageResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetSpaceImageResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetSpaceImageInfoResponse parses an HTTP response from a GetSpaceImageInfoWithResponse call
+func ParseGetSpaceImageInfoResponse(rsp *http.Response) (*GetSpaceImageInfoResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetSpaceImageInfoResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest ProblemDetail
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {

@@ -375,7 +375,7 @@ func newPagesCreateCmd() *cobra.Command {
 	cmd.Flags().Int64Var(&parentID, "parent", 0, "parent page id (optional)")
 	cmd.Flags().StringVar(&content, "content", "", "markdown content (optional)")
 	cmd.Flags().StringVarP(&file, "file", "f", "", "PageCreateForm JSON file (incl. propertyValues[])")
-	cmd.Flags().StringArrayVar(&props, "property", nil, "set a property: \"name=value\" (repeatable; see `pages describe-properties`)")
+	cmd.Flags().StringArrayVar(&props, "property", nil, "set a property: \"name=value\" (repeatable; ENUM_LIST is comma-separated names or id:<n>; see `pages describe-properties`)")
 	cmd.Flags().StringArrayVar(&unsets, "unset-property", nil, "remove a property by name (repeatable)")
 	cmd.Flags().StringVar(&timezone, "timezone", "", "IANA zone for DATE_TIME properties (default: host local zone)")
 	cmd.Flags().Bool("dry-run", false, "preview without saving: validate --content via /content/validate and/or print the resolved --property payload")

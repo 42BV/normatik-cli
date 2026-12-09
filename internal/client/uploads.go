@@ -53,6 +53,12 @@ const maxUploadBytes int64 = 50 << 20
 // regular file on the OPENED descriptor (localfile.Open closes the check/open TOCTOU
 // window), size-capped BEFORE any bytes are read, then copied into the multipart buffer.
 func multipartFile(path string) ([]byte, string, error) {
+	return multipartFileWithContentType(path, "")
+}
+
+// multipartFileWithContentType preserves an explicitly supplied media type
+// during a transfer; an empty value keeps the existing extension inference.
+func multipartFileWithContentType(path, contentType string) ([]byte, string, error) {
 	f, info, err := localfile.Open(path)
 	if err != nil {
 		return nil, "", err
@@ -73,7 +79,10 @@ func multipartFile(path string) ([]byte, string, error) {
 	// UNSUPPORTED_TYPE (NORM-knxilyrm). ParseMediaType strips it down to the
 	// bare media type; an unknown extension (empty ct, ParseMediaType errors
 	// on "") falls through to the existing application/octet-stream default.
-	ct := mime.TypeByExtension(filepath.Ext(path))
+	ct := contentType
+	if ct == "" {
+		ct = mime.TypeByExtension(filepath.Ext(path))
+	}
 	if mediaType, _, err := mime.ParseMediaType(ct); err == nil {
 		ct = mediaType
 	}

@@ -30,6 +30,8 @@ normatik whoami
 normatik pages list
 ```
 
+The approval page starts with read-only access; choose Full access there if the key needs to write.
+
 For automation, provide both values explicitly:
 
 ```bash
@@ -41,6 +43,14 @@ normatik pages list --output json
 The CLI stores an interactively entered key in the operating-system keychain;
 it never writes API keys to `config.toml`. HTTPS is required except for an
 explicit localhost-only development opt-in.
+
+## Server compatibility
+
+CLI 1.11.0 requires Normatik 1.16.0 or later, because the space-bound commands
+read the state of the Spaces module. Against an older server use CLI 1.10.1, or
+CLI 1.11.1 or later: when the server has no Spaces (HTTP 404 on
+`/public/v1/modules`), it behaves as CLI 1.10.1 did. Release notes per version
+are on the GitHub Releases page.
 
 ## Build from source
 
