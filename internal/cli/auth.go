@@ -60,7 +60,8 @@ func newLoginCmd() *cobra.Command {
 			"hidden prompt, or via --key-stdin in a pipeline. Both paths validate via GET /api/public/v1/users/me\n" +
 			"and store the site URL in config.toml + the key in\n" +
 			"the OS keychain. The CLI waits on 127.0.0.1 for approval. Without a TTY, over SSH, or in CI,\n" +
-			"browser login does not start and prints no URL; use --paste or --key-stdin.\n\n" +
+			"browser login does not start and prints no URL; use --paste or --key-stdin. On a Normatik server\n" +
+			"before 1.17.0 the CLI uses the older browser login and says so.\n\n" +
 			"Method precedence: an explicit method flag (--browser / --paste / --key-stdin) wins and skips\n" +
 			"the menu (--key-stdin implies --paste); otherwise the interactive menu decides. Without a TTY, use --key-stdin.\n\n" +
 			"Environment URL: without --url the CLI asks for it on a terminal (prefilled with the current\n" +
@@ -116,7 +117,7 @@ func newLoginCmd() *cobra.Command {
 	cmd.Flags().BoolVar(&browserFlag, "browser", false, "force the browser flow (skip the interactive method menu)")
 	cmd.Flags().BoolVar(&pasteFlag, "paste", false, "force pasting a key through a hidden terminal prompt (skip the method menu)")
 	cmd.Flags().BoolVar(&keyStdin, "key-stdin", false, "read one API-key line from non-interactive stdin; implies --paste")
-	cmd.Flags().BoolVar(&readOnly, "read-only", false, "browser flow: no effect; the approval page always starts with read-only access")
+	cmd.Flags().BoolVar(&readOnly, "read-only", false, "browser flow: no effect; the approval page always starts with read-only access, also on a server before 1.17.0 (older browser login)")
 	cmd.Flags().BoolVar(&noBrowser, "no-browser", false, "Do not open the browser; open the URL in a browser on this computer yourself")
 	// --browser is the opposite of paste/key-stdin; reject contradictory combos
 	// up front rather than silently picking one.

@@ -5,11 +5,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"strconv"
 	"strings"
 
 	"github.com/42BV/normatik-cli/internal/api"
+	"github.com/42BV/normatik-cli/internal/auth"
 	"github.com/42BV/normatik-cli/internal/client"
 	"github.com/42BV/normatik-cli/internal/command"
 	"github.com/42BV/normatik-cli/internal/problem"
@@ -40,6 +42,31 @@ func spaceNotFoundErr(key string) *client.APIError {
 		ErrorCode: "SPACE_NOT_FOUND",
 		Detail:    fmt.Sprintf("No space with key %q.", key),
 		Hint:      "Use normatik spaces list to find available spaces.",
+	}}
+}
+
+// spacesListNotFound turns a 404 on spaces list or modules list into the Spaces
+// message (D4): with the version for a recognized server before 1.16.0, without
+// it when the version is unknown. A recognized server from 1.16.0 has Spaces, so
+// its 404 keeps the server's own answer.
+func spacesListNotFound(ctx context.Context, d *command.Deps, apiErr *client.APIError) *client.APIError {
+	if apiErr == nil || apiErr.Transport != nil || apiErr.Status != http.StatusNotFound {
+		return apiErr
+	}
+	detail := spacesUnsupportedDetail
+	version := auth.ServerVersion(ctx, d.BaseURL, nil)
+	switch {
+	case version == "":
+	case auth.VersionBefore(version, "1.16.0"):
+		detail = strings.Replace(detail, "This Normatik server", "This Normatik server ("+version+")", 1)
+	default:
+		return apiErr
+	}
+	return &client.APIError{Status: 404, Problem: &problem.Problem{
+		Status:    404,
+		Title:     "Spaces not supported",
+		ErrorCode: "SPACES_NOT_SUPPORTED",
+		Detail:    detail,
 	}}
 }
 
@@ -81,7 +108,8 @@ func newSpacesCmd() *cobra.Command {
 		Example: "  normatik spaces list\n  normatik spaces list --all -o json",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runList(cmd, "normatik spaces list", func(d *command.Deps) ([]byte, *client.APIError) {
-				return d.Client.ListSpaces(cmd.Context(), all)
+				body, apiErr := d.Client.ListSpaces(cmd.Context(), all)
+				return body, spacesListNotFound(cmd.Context(), d, apiErr)
 			}, spaceFields...)
 		},
 	}
@@ -599,7 +627,8 @@ func newModulesCmd() *cobra.Command {
 		Use: "list", Short: "List the modules and whether each is enabled",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runList(cmd, "normatik modules list", func(d *command.Deps) ([]byte, *client.APIError) {
-				return d.Client.ListModules(cmd.Context())
+				body, apiErr := d.Client.ListModules(cmd.Context())
+				return body, spacesListNotFound(cmd.Context(), d, apiErr)
 			}, "name", "enabled")
 		},
 	}

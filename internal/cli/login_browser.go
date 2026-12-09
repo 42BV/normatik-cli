@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"errors"
+	"net/http"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -88,13 +89,32 @@ func runBrowserLogin(cmd *cobra.Command, p *render.Printer, profile, site string
 	ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	// The server version picks the method: a recognized version before 1.17.0
+	// uses the legacy start/poll login, everything else (also an unknown
+	// version) only the loopback login.
+	version := auth.ServerVersion(ctx, site, nil)
+	if ctx.Err() != nil {
+		p.Message("Login cancelled — nothing was stored.")
+		return command.Handled(130)
+	}
+	if auth.UsesLegacyBrowserLogin(version) {
+		return runLegacyBrowserLogin(ctx, cmd, p, profile, site, version, noBrowser)
+	}
+
 	start, err := auth.StartBrowserLogin(ctx, site, nil)
 	if err != nil {
 		if errors.Is(err, context.Canceled) {
 			p.Message("Login cancelled — nothing was stored.")
 			return command.Handled(130)
 		}
-		return browserLoginStartError(p, site, err)
+		var statusErr *auth.UnexpectedStatusError
+		unauthorized := errors.As(err, &statusErr) && statusErr.Status == http.StatusUnauthorized
+		if version == "" && (unauthorized || errors.Is(err, auth.ErrBrowserLoginUnsupported)) {
+			p.Message("Error [LOGIN_FAILED]: could not determine the version of this Normatik server, and it does not accept this browser login. Browser login needs Normatik 1.17.0 or later; an older server needs its version readable at /api/actuator/info.")
+			p.Message("  Try:  normatik login --url %s --paste  (paste an existing API key securely)", site)
+			return command.Handled(4)
+		}
+		return browserLoginStartError(p, site, version, err)
 	}
 
 	waitCtx, cancel := context.WithTimeout(ctx, browserLoginTimeout)
@@ -130,9 +150,9 @@ func runBrowserLogin(cmd *cobra.Command, p *render.Printer, profile, site string
 		p.Message("%s", danglingKeyNote)
 		return command.Handled(4)
 	case errors.Is(err, auth.ErrBrowserLoginUnsupported):
-		return browserLoginStartError(p, site, err)
+		return browserLoginStartError(p, site, version, err)
 	case errors.Is(err, auth.ErrRateLimited):
-		return browserLoginStartError(p, site, err)
+		return browserLoginStartError(p, site, version, err)
 	case errors.Is(err, auth.ErrTokenTransport):
 		p.Message("Error [LOGIN_FAILED]: the connection dropped while confirming the login.")
 		p.Message("%s", danglingKeyNote)
@@ -150,7 +170,9 @@ func runBrowserLogin(cmd *cobra.Command, p *render.Printer, profile, site string
 	}
 }
 
-func browserLoginStartError(p *render.Printer, site string, err error) error {
+// browserLoginStartError renders a failed start. version is the recognized
+// server version, or "" when unknown.
+func browserLoginStartError(p *render.Printer, site, version string, err error) error {
 	switch {
 	case errors.Is(err, auth.ErrBrowserLoginUnsupported):
 		p.Message("Error [LOGIN_FAILED]: this server does not support browser login yet.")
@@ -159,6 +181,10 @@ func browserLoginStartError(p *render.Printer, site string, err error) error {
 	case errors.Is(err, auth.ErrRateLimited):
 		p.Message("Error [RATE_LIMIT_EXCEEDED]: too many login attempts — wait a moment and try again.")
 		return command.Handled(75)
+	case version != "" && errors.As(err, new(*auth.UnexpectedStatusError)):
+		p.Message("Error [LOGIN_FAILED]: %v (server %s)", err, version)
+		p.Message("  Hint: use an https:// environment URL and check whether the backend is reachable.")
+		return command.Handled(4)
 	default:
 		p.Message("Error [LOGIN_FAILED]: %v", err)
 		p.Message("  Hint: use an https:// environment URL and check whether the backend is reachable.")

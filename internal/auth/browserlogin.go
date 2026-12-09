@@ -54,6 +54,17 @@ var ErrKeyAlreadyDelivered = errors.New("approval succeeded but the key was alre
 // 200, so the key cannot be fetched again.
 var ErrKeyDeliveredUnreadable = errors.New("approval succeeded but the key response could not be read (200)")
 
+// UnexpectedStatusError signals a status the login endpoint does not define,
+// so the caller can name it (and the server version) without matching text.
+type UnexpectedStatusError struct {
+	Status   int
+	Endpoint string
+}
+
+func (e *UnexpectedStatusError) Error() string {
+	return fmt.Sprintf("unexpected status %d from %s", e.Status, e.Endpoint)
+}
+
 // ErrTokenTransport signals that POST /cli-auth/token failed in transit. The
 // server may already have consumed the code.
 var ErrTokenTransport = errors.New("token request failed in transit")
@@ -157,7 +168,7 @@ func StartBrowserLogin(ctx context.Context, site string, hc *http.Client) (*Brow
 	case http.StatusTooManyRequests:
 		return fail(ErrRateLimited)
 	default:
-		return fail(fmt.Errorf("unexpected status %d from %s", resp.StatusCode, endpoint))
+		return fail(&UnexpectedStatusError{Status: resp.StatusCode, Endpoint: endpoint})
 	}
 }
 
