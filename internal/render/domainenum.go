@@ -33,6 +33,7 @@ func (p *Printer) DomainEnum(body []byte) {
 
 // domainEnumValues joins the display value of each entry in the "values" array
 // (one line for the whole set), or an em-dash when the enum has no values.
+// An inactive value carries " (inactive)"; the version stays out of the table.
 func domainEnumValues(m map[string]any) string {
 	items := garr(m, "values")
 	if len(items) == 0 {
@@ -42,6 +43,9 @@ func domainEnumValues(m map[string]any) string {
 	for _, it := range items {
 		if im, ok := it.(map[string]any); ok {
 			if v := firstStr(im, "value", "name", "displayName"); v != "" {
+				if gbool(im, "inactive") {
+					v += " (inactive)"
+				}
 				names = append(names, v)
 			}
 		}

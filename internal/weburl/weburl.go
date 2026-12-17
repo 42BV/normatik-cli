@@ -61,6 +61,16 @@ func AdminGroup(id int64) string { return fmt.Sprintf("/admin/groups/%d", id) }
 // get/create/update/usages).
 func AdminDomainEnum(id int64) string { return fmt.Sprintf("/admin/domain-enums/%d", id) }
 
+// Asset returns the asset detail route (assets get/create; NORM-319
+// D-API-20). Asset routes carry only an {id}: the schema home
+// /assets/schemas/{prefix} has no builder, because the manifest allows no
+// placeholder other than {id} and {slug}.
+func Asset(id int64) string { return fmt.Sprintf("/assets/%d", id) }
+
+// AssetList returns the asset list of one asset type (asset-types get;
+// NORM-319 D-API-20), the route of links.ts toAssetList.
+func AssetList(typeID int64) string { return fmt.Sprintf("/assets/types/%d", typeID) }
+
 // ---- slug path ----
 
 // AdminWorkItemType returns the admin work-item-type detail route
@@ -155,5 +165,5 @@ func WorkflowReview() string { return "/workflow/review" }
 func WorkflowPublish() string { return "/workflow/publish" }
 
 // WorkflowDrafts returns the drafts queue route (workflow drafts;
-// role-gated CONTRIBUTOR+).
+// role-gated Read and write+).
 func WorkflowDrafts() string { return "/workflow/drafts" }

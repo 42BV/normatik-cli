@@ -3,6 +3,7 @@ package render
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"text/tabwriter"
 )
 
@@ -64,9 +65,9 @@ func (p *Printer) workflowRoleTable(section map[string]any, users bool) {
 	tw := tabwriter.NewWriter(p.Out, 0, 2, 2, ' ', 0)
 	if !p.Quiet {
 		if users {
-			fmt.Fprintln(tw, "ID\tNAME\tEMAIL\tROLE")
+			fmt.Fprintln(tw, "ID\tNAME\tEMAIL\tROLES")
 		} else {
-			fmt.Fprintln(tw, "ID\tNAME\tROLE")
+			fmt.Fprintln(tw, "ID\tNAME\tROLES")
 		}
 	}
 	for _, it := range rows {
@@ -75,13 +76,32 @@ func (p *Printer) workflowRoleTable(section map[string]any, users bool) {
 			continue
 		}
 		if users {
-			fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", gnumStr(r, "id"), cell(r["displayName"]), cell(r["email"]), cell(r["workflowRole"]))
+			fmt.Fprintf(tw, "%s\t%s\t%s\t%s\n", gnumStr(r, "id"), cell(r["displayName"]), cell(r["email"]), rolesCell(r))
 		} else {
-			fmt.Fprintf(tw, "%s\t%s\t%s\n", gnumStr(r, "id"), cell(r["name"]), cell(r["workflowRole"]))
+			fmt.Fprintf(tw, "%s\t%s\t%s\n", gnumStr(r, "id"), cell(r["name"]), rolesCell(r))
 		}
 	}
 	_ = tw.Flush()
 	if total, ok := section["totalElements"].(float64); ok && int(total) > len(rows) && !p.Quiet {
 		fmt.Fprintf(p.Out, "Showing %d of %d.\n", len(rows), int(total))
 	}
+}
+
+// rolesCell joins the roles of a row. A user whose roles are stored but who cannot read the
+// space (accessMissing) has inactive roles; the cell says so.
+func rolesCell(r map[string]any) string {
+	var roles []string
+	for _, it := range garr(r, "roles") {
+		if role, ok := it.(string); ok {
+			roles = append(roles, role)
+		}
+	}
+	if len(roles) == 0 {
+		return "—"
+	}
+	out := strings.Join(roles, ", ")
+	if missing, _ := r["accessMissing"].(bool); missing {
+		out += " (inactive: no access to the space)"
+	}
+	return out
 }

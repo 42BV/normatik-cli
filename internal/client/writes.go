@@ -277,8 +277,30 @@ func (c *Client) StartRevision(ctx context.Context, id int64) ([]byte, *APIError
 func (c *Client) PerformTransition(ctx context.Context, id int64, f api.TransitionForm) ([]byte, *APIError) {
 	return c.DoRaw(func() (*http.Response, error) { return c.api.TransitionPageRevision(ctx, id, f) })
 }
-func (c *Client) RestoreVersion(ctx context.Context, id int64, revisionNumber int32) ([]byte, *APIError) {
-	return c.DoRaw(func() (*http.Response, error) { return c.api.RestorePageVersion(ctx, id, revisionNumber) })
+
+// RepublishVersion — POST .../versions/{revisionNumber}/restore: publishes the content of an
+// earlier published version again (S20). An existing draft is replaced only with confirmReplaceDraft.
+func (c *Client) RepublishVersion(ctx context.Context, id int64, revisionNumber int32, confirmReplaceDraft bool) ([]byte, *APIError) {
+	params := &api.RestorePageVersionParams{ConfirmReplaceDraft: confirmFlag(confirmReplaceDraft)}
+	return c.DoRaw(func() (*http.Response, error) { return c.api.RestorePageVersion(ctx, id, revisionNumber, params) })
+}
+
+// RestoreVersionAsDraft — POST .../versions/{revisionNumber}/restore-as-draft: opens an editable
+// draft from an earlier version, without publishing (S20).
+func (c *Client) RestoreVersionAsDraft(ctx context.Context, id int64, revisionNumber int32, confirmReplaceDraft bool) ([]byte, *APIError) {
+	params := &api.RestorePageVersionAsDraftParams{ConfirmReplaceDraft: confirmFlag(confirmReplaceDraft)}
+	return c.DoRaw(func() (*http.Response, error) {
+		return c.api.RestorePageVersionAsDraft(ctx, id, revisionNumber, params)
+	})
+}
+
+// confirmFlag sends confirmReplaceDraft only when the caller confirmed; an absent parameter is the
+// server default (false), so an unconfirmed call can never replace a draft.
+func confirmFlag(confirm bool) *bool {
+	if !confirm {
+		return nil
+	}
+	return &confirm
 }
 func (c *Client) RestoreFromTrash(ctx context.Context, pageID int64, reason string, target RestoreTarget) ([]byte, *APIError) {
 	f := api.RestorePageToSpaceForm{TargetSpaceId: target.SpaceID, TargetParentId: target.ParentID, TargetRoot: target.Root}

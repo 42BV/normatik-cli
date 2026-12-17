@@ -300,6 +300,10 @@ func propValue(pm map[string]any) string {
 	if names := nameList(pm, "pageReferences", "userLinks", "enumValues"); names != "" {
 		return names
 	}
+	// ASSET_REFERENCE: "KEY · name" in stored order (NORM-317 D-F6b-33). No name sort.
+	if labels := assetReferenceList(pm); labels != "" {
+		return labels
+	}
 	// generic fallbacks (displayValue/value/values) for non-Normatik shapes/tests.
 	if dv := firstStr(pm, "displayValue"); dv != "" {
 		return dv
@@ -356,6 +360,42 @@ func formatNumeric(value float64, numberFormat string, decimals int, hasDecimals
 	}
 	cleaned, _ := strconv.ParseFloat(strconv.FormatFloat(display, 'g', 15, 64), 64)
 	return strconv.FormatFloat(cleaned, 'f', -1, 64) + suffix
+}
+
+// assetReferenceList renders visible ASSET_REFERENCE targets as "KEY · name",
+// comma-separated, in the order the payload stores them, followed by
+// "+1 hidden asset" / "+N hidden assets" when hiddenAssetCount > 0 (NORM-440 D-RS-25),
+// so references the read rule leaves out do not disappear silently.
+func assetReferenceList(pm map[string]any) string {
+	items := garr(pm, "assetReferences")
+	hidden := int(gnum(pm, "hiddenAssetCount"))
+	if len(items) == 0 && hidden <= 0 {
+		return ""
+	}
+	labels := make([]string, 0, len(items)+1)
+	for _, it := range items {
+		im, ok := it.(map[string]any)
+		if !ok {
+			continue
+		}
+		key := firstStr(im, "assetKey")
+		name := firstStr(im, "name")
+		switch {
+		case key != "" && name != "":
+			labels = append(labels, key+" · "+name)
+		case key != "":
+			labels = append(labels, key)
+		case name != "":
+			labels = append(labels, name)
+		}
+	}
+	switch {
+	case hidden == 1:
+		labels = append(labels, "+1 hidden asset")
+	case hidden > 1:
+		labels = append(labels, fmt.Sprintf("+%d hidden assets", hidden))
+	}
+	return strings.Join(labels, ", ")
 }
 
 // nameList joins the name/displayName/title/value of each object in the first

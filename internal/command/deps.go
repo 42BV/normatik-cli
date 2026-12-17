@@ -76,6 +76,7 @@ func Build(cmd *cobra.Command) (*Deps, error) {
 	if q, _ := cmd.Flags().GetBool("quiet"); q {
 		p.Quiet = true
 	}
+	p.ExactNumbers = exactNumbers(cmd)
 	if err != nil {
 		p.Message("Error [CONFIG]: could not load config: %v", err)
 		return nil, Handled(78)
@@ -131,6 +132,31 @@ func RenderError(p *render.Printer, e *client.APIError, invocation string) error
 		p.Message("  Hint: is the backend running on the correct base-URL?")
 		return Handled(1)
 	}
+}
+
+// RenderNqlError is RenderError for a command that sent an NQL query: an
+// NQL_INVALID problem also shows the query with a caret under the marked part.
+func RenderNqlError(p *render.Printer, e *client.APIError, invocation, query string) error {
+	if e.Problem == nil || e.Problem.ErrorCode != "NQL_INVALID" {
+		return RenderError(p, e, invocation)
+	}
+	p.NqlProblem(e.Problem, query, e.Problem.Suggestion(invocation))
+	return Handled(e.Problem.ExitCode())
+}
+
+// ExactNumbersAnnotation on a command group keeps the numbers of every JSON
+// body below it as the server wrote them (render.Printer.ExactNumbers).
+const ExactNumbersAnnotation = "normatik-exact-numbers"
+
+// exactNumbers reports whether cmd or one of its parents carries
+// ExactNumbersAnnotation.
+func exactNumbers(cmd *cobra.Command) bool {
+	for c := cmd; c != nil; c = c.Parent() {
+		if c.Annotations[ExactNumbersAnnotation] == "true" {
+			return true
+		}
+	}
+	return false
 }
 
 // ParseID parses a positional <id> argument.

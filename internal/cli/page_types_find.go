@@ -15,6 +15,7 @@ import (
 // from the generated constants (there is no generated AllValues helper). It backs
 // --data-type validation and the valid-values hint line.
 var knownDataTypes = []string{
+	string(api.PropertyDescriptorResultDataTypeASSETREFERENCE),
 	string(api.PropertyDescriptorResultDataTypeCALCULATED),
 	string(api.PropertyDescriptorResultDataTypeCONDITIONALENUM),
 	string(api.PropertyDescriptorResultDataTypeDATE),
@@ -41,6 +42,7 @@ type pageTypePropertyMatch struct {
 	Property   string `json:"property"`
 	DataType   string `json:"dataType"`
 	Writable   bool   `json:"writable"`
+	Required   bool   `json:"required"`
 }
 
 // newPageTypesFindCmd discovers which page types own a property of a given
@@ -118,11 +120,12 @@ func newPageTypesFindCmd() *cobra.Command {
 						Property:   desc.Name,
 						DataType:   string(dt),
 						Writable:   writableDataType(dt),
+						Required:   desc.Required,
 					})
 				}
 			}
 			out, _ := json.Marshal(rows)
-			d.Printer.List(out, "pageType", "pageTypeId", "property", "dataType", "writable")
+			d.Printer.List(out, "pageType", "pageTypeId", "property", "dataType", "writable", "required")
 			return nil
 		},
 	}

@@ -22,8 +22,27 @@ const (
 	BearerScopes bearerContextKey = "bearer.Scopes"
 )
 
+// Defines values for AccountRoleSourceType.
+const (
+	DIRECT AccountRoleSourceType = "DIRECT"
+	GROUP  AccountRoleSourceType = "GROUP"
+)
+
+// Valid indicates whether the value is a known member of the AccountRoleSourceType enum.
+func (e AccountRoleSourceType) Valid() bool {
+	switch e {
+	case DIRECT:
+		return true
+	case GROUP:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AllowedPageActionResultReason.
 const (
+	AllowedPageActionResultReasonFOUREYESAUTHOR   AllowedPageActionResultReason = "FOUR_EYES_AUTHOR"
 	AllowedPageActionResultReasonINSUFFICIENTROLE AllowedPageActionResultReason = "INSUFFICIENT_ROLE"
 	AllowedPageActionResultReasonNOWRITEACCESS    AllowedPageActionResultReason = "NO_WRITE_ACCESS"
 	AllowedPageActionResultReasonPAGEHASCHILDREN  AllowedPageActionResultReason = "PAGE_HAS_CHILDREN"
@@ -32,6 +51,8 @@ const (
 // Valid indicates whether the value is a known member of the AllowedPageActionResultReason enum.
 func (e AllowedPageActionResultReason) Valid() bool {
 	switch e {
+	case AllowedPageActionResultReasonFOUREYESAUTHOR:
+		return true
 	case AllowedPageActionResultReasonINSUFFICIENTROLE:
 		return true
 	case AllowedPageActionResultReasonNOWRITEACCESS:
@@ -45,20 +66,17 @@ func (e AllowedPageActionResultReason) Valid() bool {
 
 // Defines values for AllowedPageActionResultRequiredRole.
 const (
-	AllowedPageActionResultRequiredRoleCONTRIBUTOR AllowedPageActionResultRequiredRole = "CONTRIBUTOR"
-	AllowedPageActionResultRequiredRolePUBLISHER   AllowedPageActionResultRequiredRole = "PUBLISHER"
-	AllowedPageActionResultRequiredRoleREADER      AllowedPageActionResultRequiredRole = "READER"
-	AllowedPageActionResultRequiredRoleREVIEWER    AllowedPageActionResultRequiredRole = "REVIEWER"
+	AllowedPageActionResultRequiredRolePUBLISHER AllowedPageActionResultRequiredRole = "PUBLISHER"
+	AllowedPageActionResultRequiredRoleREADWRITE AllowedPageActionResultRequiredRole = "READ_WRITE"
+	AllowedPageActionResultRequiredRoleREVIEWER  AllowedPageActionResultRequiredRole = "REVIEWER"
 )
 
 // Valid indicates whether the value is a known member of the AllowedPageActionResultRequiredRole enum.
 func (e AllowedPageActionResultRequiredRole) Valid() bool {
 	switch e {
-	case AllowedPageActionResultRequiredRoleCONTRIBUTOR:
-		return true
 	case AllowedPageActionResultRequiredRolePUBLISHER:
 		return true
-	case AllowedPageActionResultRequiredRoleREADER:
+	case AllowedPageActionResultRequiredRoleREADWRITE:
 		return true
 	case AllowedPageActionResultRequiredRoleREVIEWER:
 		return true
@@ -103,6 +121,813 @@ func (e ApiKeyMetaAccessMode) Valid() bool {
 	case FULL:
 		return true
 	case READONLY:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetChangeActorResultKind.
+const (
+	DELETEDUSER AssetChangeActorResultKind = "DELETED_USER"
+	SYSTEM      AssetChangeActorResultKind = "SYSTEM"
+	USER        AssetChangeActorResultKind = "USER"
+)
+
+// Valid indicates whether the value is a known member of the AssetChangeActorResultKind enum.
+func (e AssetChangeActorResultKind) Valid() bool {
+	switch e {
+	case DELETEDUSER:
+		return true
+	case SYSTEM:
+		return true
+	case USER:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetChangeItemResultDataType.
+const (
+	AssetChangeItemResultDataTypeASSETREFERENCE  AssetChangeItemResultDataType = "ASSET_REFERENCE"
+	AssetChangeItemResultDataTypeCALCULATED      AssetChangeItemResultDataType = "CALCULATED"
+	AssetChangeItemResultDataTypeCONDITIONALENUM AssetChangeItemResultDataType = "CONDITIONAL_ENUM"
+	AssetChangeItemResultDataTypeDATE            AssetChangeItemResultDataType = "DATE"
+	AssetChangeItemResultDataTypeDATETIME        AssetChangeItemResultDataType = "DATE_TIME"
+	AssetChangeItemResultDataTypeENUM            AssetChangeItemResultDataType = "ENUM"
+	AssetChangeItemResultDataTypeENUMLIST        AssetChangeItemResultDataType = "ENUM_LIST"
+	AssetChangeItemResultDataTypeMARKDOWN        AssetChangeItemResultDataType = "MARKDOWN"
+	AssetChangeItemResultDataTypeNUMBER          AssetChangeItemResultDataType = "NUMBER"
+	AssetChangeItemResultDataTypePAGEINCOMING    AssetChangeItemResultDataType = "PAGE_INCOMING"
+	AssetChangeItemResultDataTypePAGEOUTGOING    AssetChangeItemResultDataType = "PAGE_OUTGOING"
+	AssetChangeItemResultDataTypePAGESELECTOR    AssetChangeItemResultDataType = "PAGE_SELECTOR"
+	AssetChangeItemResultDataTypePAGETYPE        AssetChangeItemResultDataType = "PAGE_TYPE"
+	AssetChangeItemResultDataTypePARENTPAGE      AssetChangeItemResultDataType = "PARENT_PAGE"
+	AssetChangeItemResultDataTypePROPERTYCHAIN   AssetChangeItemResultDataType = "PROPERTY_CHAIN"
+	AssetChangeItemResultDataTypeTEXT            AssetChangeItemResultDataType = "TEXT"
+	AssetChangeItemResultDataTypeURL             AssetChangeItemResultDataType = "URL"
+	AssetChangeItemResultDataTypeUSERLIST        AssetChangeItemResultDataType = "USER_LIST"
+)
+
+// Valid indicates whether the value is a known member of the AssetChangeItemResultDataType enum.
+func (e AssetChangeItemResultDataType) Valid() bool {
+	switch e {
+	case AssetChangeItemResultDataTypeASSETREFERENCE:
+		return true
+	case AssetChangeItemResultDataTypeCALCULATED:
+		return true
+	case AssetChangeItemResultDataTypeCONDITIONALENUM:
+		return true
+	case AssetChangeItemResultDataTypeDATE:
+		return true
+	case AssetChangeItemResultDataTypeDATETIME:
+		return true
+	case AssetChangeItemResultDataTypeENUM:
+		return true
+	case AssetChangeItemResultDataTypeENUMLIST:
+		return true
+	case AssetChangeItemResultDataTypeMARKDOWN:
+		return true
+	case AssetChangeItemResultDataTypeNUMBER:
+		return true
+	case AssetChangeItemResultDataTypePAGEINCOMING:
+		return true
+	case AssetChangeItemResultDataTypePAGEOUTGOING:
+		return true
+	case AssetChangeItemResultDataTypePAGESELECTOR:
+		return true
+	case AssetChangeItemResultDataTypePAGETYPE:
+		return true
+	case AssetChangeItemResultDataTypePARENTPAGE:
+		return true
+	case AssetChangeItemResultDataTypePROPERTYCHAIN:
+		return true
+	case AssetChangeItemResultDataTypeTEXT:
+		return true
+	case AssetChangeItemResultDataTypeURL:
+		return true
+	case AssetChangeItemResultDataTypeUSERLIST:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetChangeItemResultFieldKind.
+const (
+	AssetChangeItemResultFieldKindNAME     AssetChangeItemResultFieldKind = "NAME"
+	AssetChangeItemResultFieldKindPROPERTY AssetChangeItemResultFieldKind = "PROPERTY"
+)
+
+// Valid indicates whether the value is a known member of the AssetChangeItemResultFieldKind enum.
+func (e AssetChangeItemResultFieldKind) Valid() bool {
+	switch e {
+	case AssetChangeItemResultFieldKindNAME:
+		return true
+	case AssetChangeItemResultFieldKindPROPERTY:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetChangeResultKind.
+const (
+	AssetChangeResultKindARCHIVE   AssetChangeResultKind = "ARCHIVE"
+	AssetChangeResultKindCREATE    AssetChangeResultKind = "CREATE"
+	AssetChangeResultKindUNARCHIVE AssetChangeResultKind = "UNARCHIVE"
+	AssetChangeResultKindUPDATE    AssetChangeResultKind = "UPDATE"
+)
+
+// Valid indicates whether the value is a known member of the AssetChangeResultKind enum.
+func (e AssetChangeResultKind) Valid() bool {
+	switch e {
+	case AssetChangeResultKindARCHIVE:
+		return true
+	case AssetChangeResultKindCREATE:
+		return true
+	case AssetChangeResultKindUNARCHIVE:
+		return true
+	case AssetChangeResultKindUPDATE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetNqlDocsFieldDataType.
+const (
+	AssetNqlDocsFieldDataTypeASSETREFERENCE  AssetNqlDocsFieldDataType = "ASSET_REFERENCE"
+	AssetNqlDocsFieldDataTypeCALCULATED      AssetNqlDocsFieldDataType = "CALCULATED"
+	AssetNqlDocsFieldDataTypeCONDITIONALENUM AssetNqlDocsFieldDataType = "CONDITIONAL_ENUM"
+	AssetNqlDocsFieldDataTypeDATE            AssetNqlDocsFieldDataType = "DATE"
+	AssetNqlDocsFieldDataTypeDATETIME        AssetNqlDocsFieldDataType = "DATE_TIME"
+	AssetNqlDocsFieldDataTypeENUM            AssetNqlDocsFieldDataType = "ENUM"
+	AssetNqlDocsFieldDataTypeENUMLIST        AssetNqlDocsFieldDataType = "ENUM_LIST"
+	AssetNqlDocsFieldDataTypeMARKDOWN        AssetNqlDocsFieldDataType = "MARKDOWN"
+	AssetNqlDocsFieldDataTypeNUMBER          AssetNqlDocsFieldDataType = "NUMBER"
+	AssetNqlDocsFieldDataTypePAGEINCOMING    AssetNqlDocsFieldDataType = "PAGE_INCOMING"
+	AssetNqlDocsFieldDataTypePAGEOUTGOING    AssetNqlDocsFieldDataType = "PAGE_OUTGOING"
+	AssetNqlDocsFieldDataTypePAGESELECTOR    AssetNqlDocsFieldDataType = "PAGE_SELECTOR"
+	AssetNqlDocsFieldDataTypePAGETYPE        AssetNqlDocsFieldDataType = "PAGE_TYPE"
+	AssetNqlDocsFieldDataTypePARENTPAGE      AssetNqlDocsFieldDataType = "PARENT_PAGE"
+	AssetNqlDocsFieldDataTypePROPERTYCHAIN   AssetNqlDocsFieldDataType = "PROPERTY_CHAIN"
+	AssetNqlDocsFieldDataTypeTEXT            AssetNqlDocsFieldDataType = "TEXT"
+	AssetNqlDocsFieldDataTypeURL             AssetNqlDocsFieldDataType = "URL"
+	AssetNqlDocsFieldDataTypeUSERLIST        AssetNqlDocsFieldDataType = "USER_LIST"
+)
+
+// Valid indicates whether the value is a known member of the AssetNqlDocsFieldDataType enum.
+func (e AssetNqlDocsFieldDataType) Valid() bool {
+	switch e {
+	case AssetNqlDocsFieldDataTypeASSETREFERENCE:
+		return true
+	case AssetNqlDocsFieldDataTypeCALCULATED:
+		return true
+	case AssetNqlDocsFieldDataTypeCONDITIONALENUM:
+		return true
+	case AssetNqlDocsFieldDataTypeDATE:
+		return true
+	case AssetNqlDocsFieldDataTypeDATETIME:
+		return true
+	case AssetNqlDocsFieldDataTypeENUM:
+		return true
+	case AssetNqlDocsFieldDataTypeENUMLIST:
+		return true
+	case AssetNqlDocsFieldDataTypeMARKDOWN:
+		return true
+	case AssetNqlDocsFieldDataTypeNUMBER:
+		return true
+	case AssetNqlDocsFieldDataTypePAGEINCOMING:
+		return true
+	case AssetNqlDocsFieldDataTypePAGEOUTGOING:
+		return true
+	case AssetNqlDocsFieldDataTypePAGESELECTOR:
+		return true
+	case AssetNqlDocsFieldDataTypePAGETYPE:
+		return true
+	case AssetNqlDocsFieldDataTypePARENTPAGE:
+		return true
+	case AssetNqlDocsFieldDataTypePROPERTYCHAIN:
+		return true
+	case AssetNqlDocsFieldDataTypeTEXT:
+		return true
+	case AssetNqlDocsFieldDataTypeURL:
+		return true
+	case AssetNqlDocsFieldDataTypeUSERLIST:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetNqlDocsFieldOperators.
+const (
+	CONTAINS           AssetNqlDocsFieldOperators = "CONTAINS"
+	EQUALS             AssetNqlDocsFieldOperators = "EQUALS"
+	GREATERTHAN        AssetNqlDocsFieldOperators = "GREATER_THAN"
+	GREATERTHANOREQUAL AssetNqlDocsFieldOperators = "GREATER_THAN_OR_EQUAL"
+	IN                 AssetNqlDocsFieldOperators = "IN"
+	ISEMPTY            AssetNqlDocsFieldOperators = "IS_EMPTY"
+	ISNOTEMPTY         AssetNqlDocsFieldOperators = "IS_NOT_EMPTY"
+	LESSTHAN           AssetNqlDocsFieldOperators = "LESS_THAN"
+	LESSTHANOREQUAL    AssetNqlDocsFieldOperators = "LESS_THAN_OR_EQUAL"
+	NOTEQUALS          AssetNqlDocsFieldOperators = "NOT_EQUALS"
+	NOTIN              AssetNqlDocsFieldOperators = "NOT_IN"
+)
+
+// Valid indicates whether the value is a known member of the AssetNqlDocsFieldOperators enum.
+func (e AssetNqlDocsFieldOperators) Valid() bool {
+	switch e {
+	case CONTAINS:
+		return true
+	case EQUALS:
+		return true
+	case GREATERTHAN:
+		return true
+	case GREATERTHANOREQUAL:
+		return true
+	case IN:
+		return true
+	case ISEMPTY:
+		return true
+	case ISNOTEMPTY:
+		return true
+	case LESSTHAN:
+		return true
+	case LESSTHANOREQUAL:
+		return true
+	case NOTEQUALS:
+		return true
+	case NOTIN:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetNqlDocsFieldProblem.
+const (
+	AMBIGUOUSTYPE      AssetNqlDocsFieldProblem = "AMBIGUOUS_TYPE"
+	AMBIGUOUSVALUE     AssetNqlDocsFieldProblem = "AMBIGUOUS_VALUE"
+	OPERATORNOTALLOWED AssetNqlDocsFieldProblem = "OPERATOR_NOT_ALLOWED"
+	PATHTOODEEP        AssetNqlDocsFieldProblem = "PATH_TOO_DEEP"
+	QUERYTIMEOUT       AssetNqlDocsFieldProblem = "QUERY_TIMEOUT"
+	QUERYTOOLONG       AssetNqlDocsFieldProblem = "QUERY_TOO_LONG"
+	UNEXPECTEDTOKEN    AssetNqlDocsFieldProblem = "UNEXPECTED_TOKEN"
+	UNKNOWNFIELD       AssetNqlDocsFieldProblem = "UNKNOWN_FIELD"
+	UNKNOWNFUNCTION    AssetNqlDocsFieldProblem = "UNKNOWN_FUNCTION"
+	UNKNOWNVALUE       AssetNqlDocsFieldProblem = "UNKNOWN_VALUE"
+)
+
+// Valid indicates whether the value is a known member of the AssetNqlDocsFieldProblem enum.
+func (e AssetNqlDocsFieldProblem) Valid() bool {
+	switch e {
+	case AMBIGUOUSTYPE:
+		return true
+	case AMBIGUOUSVALUE:
+		return true
+	case OPERATORNOTALLOWED:
+		return true
+	case PATHTOODEEP:
+		return true
+	case QUERYTIMEOUT:
+		return true
+	case QUERYTOOLONG:
+		return true
+	case UNEXPECTEDTOKEN:
+		return true
+	case UNKNOWNFIELD:
+		return true
+	case UNKNOWNFUNCTION:
+		return true
+	case UNKNOWNVALUE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetNqlDocsTypeFieldDataType.
+const (
+	AssetNqlDocsTypeFieldDataTypeASSETREFERENCE  AssetNqlDocsTypeFieldDataType = "ASSET_REFERENCE"
+	AssetNqlDocsTypeFieldDataTypeCALCULATED      AssetNqlDocsTypeFieldDataType = "CALCULATED"
+	AssetNqlDocsTypeFieldDataTypeCONDITIONALENUM AssetNqlDocsTypeFieldDataType = "CONDITIONAL_ENUM"
+	AssetNqlDocsTypeFieldDataTypeDATE            AssetNqlDocsTypeFieldDataType = "DATE"
+	AssetNqlDocsTypeFieldDataTypeDATETIME        AssetNqlDocsTypeFieldDataType = "DATE_TIME"
+	AssetNqlDocsTypeFieldDataTypeENUM            AssetNqlDocsTypeFieldDataType = "ENUM"
+	AssetNqlDocsTypeFieldDataTypeENUMLIST        AssetNqlDocsTypeFieldDataType = "ENUM_LIST"
+	AssetNqlDocsTypeFieldDataTypeMARKDOWN        AssetNqlDocsTypeFieldDataType = "MARKDOWN"
+	AssetNqlDocsTypeFieldDataTypeNUMBER          AssetNqlDocsTypeFieldDataType = "NUMBER"
+	AssetNqlDocsTypeFieldDataTypePAGEINCOMING    AssetNqlDocsTypeFieldDataType = "PAGE_INCOMING"
+	AssetNqlDocsTypeFieldDataTypePAGEOUTGOING    AssetNqlDocsTypeFieldDataType = "PAGE_OUTGOING"
+	AssetNqlDocsTypeFieldDataTypePAGESELECTOR    AssetNqlDocsTypeFieldDataType = "PAGE_SELECTOR"
+	AssetNqlDocsTypeFieldDataTypePAGETYPE        AssetNqlDocsTypeFieldDataType = "PAGE_TYPE"
+	AssetNqlDocsTypeFieldDataTypePARENTPAGE      AssetNqlDocsTypeFieldDataType = "PARENT_PAGE"
+	AssetNqlDocsTypeFieldDataTypePROPERTYCHAIN   AssetNqlDocsTypeFieldDataType = "PROPERTY_CHAIN"
+	AssetNqlDocsTypeFieldDataTypeTEXT            AssetNqlDocsTypeFieldDataType = "TEXT"
+	AssetNqlDocsTypeFieldDataTypeURL             AssetNqlDocsTypeFieldDataType = "URL"
+	AssetNqlDocsTypeFieldDataTypeUSERLIST        AssetNqlDocsTypeFieldDataType = "USER_LIST"
+)
+
+// Valid indicates whether the value is a known member of the AssetNqlDocsTypeFieldDataType enum.
+func (e AssetNqlDocsTypeFieldDataType) Valid() bool {
+	switch e {
+	case AssetNqlDocsTypeFieldDataTypeASSETREFERENCE:
+		return true
+	case AssetNqlDocsTypeFieldDataTypeCALCULATED:
+		return true
+	case AssetNqlDocsTypeFieldDataTypeCONDITIONALENUM:
+		return true
+	case AssetNqlDocsTypeFieldDataTypeDATE:
+		return true
+	case AssetNqlDocsTypeFieldDataTypeDATETIME:
+		return true
+	case AssetNqlDocsTypeFieldDataTypeENUM:
+		return true
+	case AssetNqlDocsTypeFieldDataTypeENUMLIST:
+		return true
+	case AssetNqlDocsTypeFieldDataTypeMARKDOWN:
+		return true
+	case AssetNqlDocsTypeFieldDataTypeNUMBER:
+		return true
+	case AssetNqlDocsTypeFieldDataTypePAGEINCOMING:
+		return true
+	case AssetNqlDocsTypeFieldDataTypePAGEOUTGOING:
+		return true
+	case AssetNqlDocsTypeFieldDataTypePAGESELECTOR:
+		return true
+	case AssetNqlDocsTypeFieldDataTypePAGETYPE:
+		return true
+	case AssetNqlDocsTypeFieldDataTypePARENTPAGE:
+		return true
+	case AssetNqlDocsTypeFieldDataTypePROPERTYCHAIN:
+		return true
+	case AssetNqlDocsTypeFieldDataTypeTEXT:
+		return true
+	case AssetNqlDocsTypeFieldDataTypeURL:
+		return true
+	case AssetNqlDocsTypeFieldDataTypeUSERLIST:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetNqlSearchFormInactive.
+const (
+	AssetNqlSearchFormInactiveExclude AssetNqlSearchFormInactive = "exclude"
+	AssetNqlSearchFormInactiveInclude AssetNqlSearchFormInactive = "include"
+)
+
+// Valid indicates whether the value is a known member of the AssetNqlSearchFormInactive enum.
+func (e AssetNqlSearchFormInactive) Valid() bool {
+	switch e {
+	case AssetNqlSearchFormInactiveExclude:
+		return true
+	case AssetNqlSearchFormInactiveInclude:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetPropertyDataTypeResultDataType.
+const (
+	AssetPropertyDataTypeResultDataTypeASSETREFERENCE  AssetPropertyDataTypeResultDataType = "ASSET_REFERENCE"
+	AssetPropertyDataTypeResultDataTypeCALCULATED      AssetPropertyDataTypeResultDataType = "CALCULATED"
+	AssetPropertyDataTypeResultDataTypeCONDITIONALENUM AssetPropertyDataTypeResultDataType = "CONDITIONAL_ENUM"
+	AssetPropertyDataTypeResultDataTypeDATE            AssetPropertyDataTypeResultDataType = "DATE"
+	AssetPropertyDataTypeResultDataTypeDATETIME        AssetPropertyDataTypeResultDataType = "DATE_TIME"
+	AssetPropertyDataTypeResultDataTypeENUM            AssetPropertyDataTypeResultDataType = "ENUM"
+	AssetPropertyDataTypeResultDataTypeENUMLIST        AssetPropertyDataTypeResultDataType = "ENUM_LIST"
+	AssetPropertyDataTypeResultDataTypeMARKDOWN        AssetPropertyDataTypeResultDataType = "MARKDOWN"
+	AssetPropertyDataTypeResultDataTypeNUMBER          AssetPropertyDataTypeResultDataType = "NUMBER"
+	AssetPropertyDataTypeResultDataTypePAGEINCOMING    AssetPropertyDataTypeResultDataType = "PAGE_INCOMING"
+	AssetPropertyDataTypeResultDataTypePAGEOUTGOING    AssetPropertyDataTypeResultDataType = "PAGE_OUTGOING"
+	AssetPropertyDataTypeResultDataTypePAGESELECTOR    AssetPropertyDataTypeResultDataType = "PAGE_SELECTOR"
+	AssetPropertyDataTypeResultDataTypePAGETYPE        AssetPropertyDataTypeResultDataType = "PAGE_TYPE"
+	AssetPropertyDataTypeResultDataTypePARENTPAGE      AssetPropertyDataTypeResultDataType = "PARENT_PAGE"
+	AssetPropertyDataTypeResultDataTypePROPERTYCHAIN   AssetPropertyDataTypeResultDataType = "PROPERTY_CHAIN"
+	AssetPropertyDataTypeResultDataTypeTEXT            AssetPropertyDataTypeResultDataType = "TEXT"
+	AssetPropertyDataTypeResultDataTypeURL             AssetPropertyDataTypeResultDataType = "URL"
+	AssetPropertyDataTypeResultDataTypeUSERLIST        AssetPropertyDataTypeResultDataType = "USER_LIST"
+)
+
+// Valid indicates whether the value is a known member of the AssetPropertyDataTypeResultDataType enum.
+func (e AssetPropertyDataTypeResultDataType) Valid() bool {
+	switch e {
+	case AssetPropertyDataTypeResultDataTypeASSETREFERENCE:
+		return true
+	case AssetPropertyDataTypeResultDataTypeCALCULATED:
+		return true
+	case AssetPropertyDataTypeResultDataTypeCONDITIONALENUM:
+		return true
+	case AssetPropertyDataTypeResultDataTypeDATE:
+		return true
+	case AssetPropertyDataTypeResultDataTypeDATETIME:
+		return true
+	case AssetPropertyDataTypeResultDataTypeENUM:
+		return true
+	case AssetPropertyDataTypeResultDataTypeENUMLIST:
+		return true
+	case AssetPropertyDataTypeResultDataTypeMARKDOWN:
+		return true
+	case AssetPropertyDataTypeResultDataTypeNUMBER:
+		return true
+	case AssetPropertyDataTypeResultDataTypePAGEINCOMING:
+		return true
+	case AssetPropertyDataTypeResultDataTypePAGEOUTGOING:
+		return true
+	case AssetPropertyDataTypeResultDataTypePAGESELECTOR:
+		return true
+	case AssetPropertyDataTypeResultDataTypePAGETYPE:
+		return true
+	case AssetPropertyDataTypeResultDataTypePARENTPAGE:
+		return true
+	case AssetPropertyDataTypeResultDataTypePROPERTYCHAIN:
+		return true
+	case AssetPropertyDataTypeResultDataTypeTEXT:
+		return true
+	case AssetPropertyDataTypeResultDataTypeURL:
+		return true
+	case AssetPropertyDataTypeResultDataTypeUSERLIST:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetPropertyDescriptorFormDataType.
+const (
+	AssetPropertyDescriptorFormDataTypeASSETREFERENCE  AssetPropertyDescriptorFormDataType = "ASSET_REFERENCE"
+	AssetPropertyDescriptorFormDataTypeCALCULATED      AssetPropertyDescriptorFormDataType = "CALCULATED"
+	AssetPropertyDescriptorFormDataTypeCONDITIONALENUM AssetPropertyDescriptorFormDataType = "CONDITIONAL_ENUM"
+	AssetPropertyDescriptorFormDataTypeDATE            AssetPropertyDescriptorFormDataType = "DATE"
+	AssetPropertyDescriptorFormDataTypeDATETIME        AssetPropertyDescriptorFormDataType = "DATE_TIME"
+	AssetPropertyDescriptorFormDataTypeENUM            AssetPropertyDescriptorFormDataType = "ENUM"
+	AssetPropertyDescriptorFormDataTypeENUMLIST        AssetPropertyDescriptorFormDataType = "ENUM_LIST"
+	AssetPropertyDescriptorFormDataTypeMARKDOWN        AssetPropertyDescriptorFormDataType = "MARKDOWN"
+	AssetPropertyDescriptorFormDataTypeNUMBER          AssetPropertyDescriptorFormDataType = "NUMBER"
+	AssetPropertyDescriptorFormDataTypePAGEINCOMING    AssetPropertyDescriptorFormDataType = "PAGE_INCOMING"
+	AssetPropertyDescriptorFormDataTypePAGEOUTGOING    AssetPropertyDescriptorFormDataType = "PAGE_OUTGOING"
+	AssetPropertyDescriptorFormDataTypePAGESELECTOR    AssetPropertyDescriptorFormDataType = "PAGE_SELECTOR"
+	AssetPropertyDescriptorFormDataTypePAGETYPE        AssetPropertyDescriptorFormDataType = "PAGE_TYPE"
+	AssetPropertyDescriptorFormDataTypePARENTPAGE      AssetPropertyDescriptorFormDataType = "PARENT_PAGE"
+	AssetPropertyDescriptorFormDataTypePROPERTYCHAIN   AssetPropertyDescriptorFormDataType = "PROPERTY_CHAIN"
+	AssetPropertyDescriptorFormDataTypeTEXT            AssetPropertyDescriptorFormDataType = "TEXT"
+	AssetPropertyDescriptorFormDataTypeURL             AssetPropertyDescriptorFormDataType = "URL"
+	AssetPropertyDescriptorFormDataTypeUSERLIST        AssetPropertyDescriptorFormDataType = "USER_LIST"
+)
+
+// Valid indicates whether the value is a known member of the AssetPropertyDescriptorFormDataType enum.
+func (e AssetPropertyDescriptorFormDataType) Valid() bool {
+	switch e {
+	case AssetPropertyDescriptorFormDataTypeASSETREFERENCE:
+		return true
+	case AssetPropertyDescriptorFormDataTypeCALCULATED:
+		return true
+	case AssetPropertyDescriptorFormDataTypeCONDITIONALENUM:
+		return true
+	case AssetPropertyDescriptorFormDataTypeDATE:
+		return true
+	case AssetPropertyDescriptorFormDataTypeDATETIME:
+		return true
+	case AssetPropertyDescriptorFormDataTypeENUM:
+		return true
+	case AssetPropertyDescriptorFormDataTypeENUMLIST:
+		return true
+	case AssetPropertyDescriptorFormDataTypeMARKDOWN:
+		return true
+	case AssetPropertyDescriptorFormDataTypeNUMBER:
+		return true
+	case AssetPropertyDescriptorFormDataTypePAGEINCOMING:
+		return true
+	case AssetPropertyDescriptorFormDataTypePAGEOUTGOING:
+		return true
+	case AssetPropertyDescriptorFormDataTypePAGESELECTOR:
+		return true
+	case AssetPropertyDescriptorFormDataTypePAGETYPE:
+		return true
+	case AssetPropertyDescriptorFormDataTypePARENTPAGE:
+		return true
+	case AssetPropertyDescriptorFormDataTypePROPERTYCHAIN:
+		return true
+	case AssetPropertyDescriptorFormDataTypeTEXT:
+		return true
+	case AssetPropertyDescriptorFormDataTypeURL:
+		return true
+	case AssetPropertyDescriptorFormDataTypeUSERLIST:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetPropertyDescriptorResultDataType.
+const (
+	AssetPropertyDescriptorResultDataTypeASSETREFERENCE  AssetPropertyDescriptorResultDataType = "ASSET_REFERENCE"
+	AssetPropertyDescriptorResultDataTypeCALCULATED      AssetPropertyDescriptorResultDataType = "CALCULATED"
+	AssetPropertyDescriptorResultDataTypeCONDITIONALENUM AssetPropertyDescriptorResultDataType = "CONDITIONAL_ENUM"
+	AssetPropertyDescriptorResultDataTypeDATE            AssetPropertyDescriptorResultDataType = "DATE"
+	AssetPropertyDescriptorResultDataTypeDATETIME        AssetPropertyDescriptorResultDataType = "DATE_TIME"
+	AssetPropertyDescriptorResultDataTypeENUM            AssetPropertyDescriptorResultDataType = "ENUM"
+	AssetPropertyDescriptorResultDataTypeENUMLIST        AssetPropertyDescriptorResultDataType = "ENUM_LIST"
+	AssetPropertyDescriptorResultDataTypeMARKDOWN        AssetPropertyDescriptorResultDataType = "MARKDOWN"
+	AssetPropertyDescriptorResultDataTypeNUMBER          AssetPropertyDescriptorResultDataType = "NUMBER"
+	AssetPropertyDescriptorResultDataTypePAGEINCOMING    AssetPropertyDescriptorResultDataType = "PAGE_INCOMING"
+	AssetPropertyDescriptorResultDataTypePAGEOUTGOING    AssetPropertyDescriptorResultDataType = "PAGE_OUTGOING"
+	AssetPropertyDescriptorResultDataTypePAGESELECTOR    AssetPropertyDescriptorResultDataType = "PAGE_SELECTOR"
+	AssetPropertyDescriptorResultDataTypePAGETYPE        AssetPropertyDescriptorResultDataType = "PAGE_TYPE"
+	AssetPropertyDescriptorResultDataTypePARENTPAGE      AssetPropertyDescriptorResultDataType = "PARENT_PAGE"
+	AssetPropertyDescriptorResultDataTypePROPERTYCHAIN   AssetPropertyDescriptorResultDataType = "PROPERTY_CHAIN"
+	AssetPropertyDescriptorResultDataTypeTEXT            AssetPropertyDescriptorResultDataType = "TEXT"
+	AssetPropertyDescriptorResultDataTypeURL             AssetPropertyDescriptorResultDataType = "URL"
+	AssetPropertyDescriptorResultDataTypeUSERLIST        AssetPropertyDescriptorResultDataType = "USER_LIST"
+)
+
+// Valid indicates whether the value is a known member of the AssetPropertyDescriptorResultDataType enum.
+func (e AssetPropertyDescriptorResultDataType) Valid() bool {
+	switch e {
+	case AssetPropertyDescriptorResultDataTypeASSETREFERENCE:
+		return true
+	case AssetPropertyDescriptorResultDataTypeCALCULATED:
+		return true
+	case AssetPropertyDescriptorResultDataTypeCONDITIONALENUM:
+		return true
+	case AssetPropertyDescriptorResultDataTypeDATE:
+		return true
+	case AssetPropertyDescriptorResultDataTypeDATETIME:
+		return true
+	case AssetPropertyDescriptorResultDataTypeENUM:
+		return true
+	case AssetPropertyDescriptorResultDataTypeENUMLIST:
+		return true
+	case AssetPropertyDescriptorResultDataTypeMARKDOWN:
+		return true
+	case AssetPropertyDescriptorResultDataTypeNUMBER:
+		return true
+	case AssetPropertyDescriptorResultDataTypePAGEINCOMING:
+		return true
+	case AssetPropertyDescriptorResultDataTypePAGEOUTGOING:
+		return true
+	case AssetPropertyDescriptorResultDataTypePAGESELECTOR:
+		return true
+	case AssetPropertyDescriptorResultDataTypePAGETYPE:
+		return true
+	case AssetPropertyDescriptorResultDataTypePARENTPAGE:
+		return true
+	case AssetPropertyDescriptorResultDataTypePROPERTYCHAIN:
+		return true
+	case AssetPropertyDescriptorResultDataTypeTEXT:
+		return true
+	case AssetPropertyDescriptorResultDataTypeURL:
+		return true
+	case AssetPropertyDescriptorResultDataTypeUSERLIST:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetSchemaAccessFormDefaultAccess.
+const (
+	AssetSchemaAccessFormDefaultAccessNONE      AssetSchemaAccessFormDefaultAccess = "NONE"
+	AssetSchemaAccessFormDefaultAccessREAD      AssetSchemaAccessFormDefaultAccess = "READ"
+	AssetSchemaAccessFormDefaultAccessREADWRITE AssetSchemaAccessFormDefaultAccess = "READ_WRITE"
+)
+
+// Valid indicates whether the value is a known member of the AssetSchemaAccessFormDefaultAccess enum.
+func (e AssetSchemaAccessFormDefaultAccess) Valid() bool {
+	switch e {
+	case AssetSchemaAccessFormDefaultAccessNONE:
+		return true
+	case AssetSchemaAccessFormDefaultAccessREAD:
+		return true
+	case AssetSchemaAccessFormDefaultAccessREADWRITE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetSchemaAccessResultDefaultAccess.
+const (
+	AssetSchemaAccessResultDefaultAccessNONE      AssetSchemaAccessResultDefaultAccess = "NONE"
+	AssetSchemaAccessResultDefaultAccessREAD      AssetSchemaAccessResultDefaultAccess = "READ"
+	AssetSchemaAccessResultDefaultAccessREADWRITE AssetSchemaAccessResultDefaultAccess = "READ_WRITE"
+)
+
+// Valid indicates whether the value is a known member of the AssetSchemaAccessResultDefaultAccess enum.
+func (e AssetSchemaAccessResultDefaultAccess) Valid() bool {
+	switch e {
+	case AssetSchemaAccessResultDefaultAccessNONE:
+		return true
+	case AssetSchemaAccessResultDefaultAccessREAD:
+		return true
+	case AssetSchemaAccessResultDefaultAccessREADWRITE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetSchemaGroupGrantFormAccessLevel.
+const (
+	AssetSchemaGroupGrantFormAccessLevelREAD      AssetSchemaGroupGrantFormAccessLevel = "READ"
+	AssetSchemaGroupGrantFormAccessLevelREADWRITE AssetSchemaGroupGrantFormAccessLevel = "READ_WRITE"
+)
+
+// Valid indicates whether the value is a known member of the AssetSchemaGroupGrantFormAccessLevel enum.
+func (e AssetSchemaGroupGrantFormAccessLevel) Valid() bool {
+	switch e {
+	case AssetSchemaGroupGrantFormAccessLevelREAD:
+		return true
+	case AssetSchemaGroupGrantFormAccessLevelREADWRITE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetSchemaGroupGrantResultAccessLevel.
+const (
+	AssetSchemaGroupGrantResultAccessLevelREAD      AssetSchemaGroupGrantResultAccessLevel = "READ"
+	AssetSchemaGroupGrantResultAccessLevelREADWRITE AssetSchemaGroupGrantResultAccessLevel = "READ_WRITE"
+)
+
+// Valid indicates whether the value is a known member of the AssetSchemaGroupGrantResultAccessLevel enum.
+func (e AssetSchemaGroupGrantResultAccessLevel) Valid() bool {
+	switch e {
+	case AssetSchemaGroupGrantResultAccessLevelREAD:
+		return true
+	case AssetSchemaGroupGrantResultAccessLevelREADWRITE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetSchemaResultCurrentUserAccess.
+const (
+	AssetSchemaResultCurrentUserAccessREAD      AssetSchemaResultCurrentUserAccess = "READ"
+	AssetSchemaResultCurrentUserAccessREADWRITE AssetSchemaResultCurrentUserAccess = "READ_WRITE"
+)
+
+// Valid indicates whether the value is a known member of the AssetSchemaResultCurrentUserAccess enum.
+func (e AssetSchemaResultCurrentUserAccess) Valid() bool {
+	switch e {
+	case AssetSchemaResultCurrentUserAccessREAD:
+		return true
+	case AssetSchemaResultCurrentUserAccessREADWRITE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetSchemaResultDefaultAccess.
+const (
+	AssetSchemaResultDefaultAccessNONE      AssetSchemaResultDefaultAccess = "NONE"
+	AssetSchemaResultDefaultAccessREAD      AssetSchemaResultDefaultAccess = "READ"
+	AssetSchemaResultDefaultAccessREADWRITE AssetSchemaResultDefaultAccess = "READ_WRITE"
+)
+
+// Valid indicates whether the value is a known member of the AssetSchemaResultDefaultAccess enum.
+func (e AssetSchemaResultDefaultAccess) Valid() bool {
+	switch e {
+	case AssetSchemaResultDefaultAccessNONE:
+		return true
+	case AssetSchemaResultDefaultAccessREAD:
+		return true
+	case AssetSchemaResultDefaultAccessREADWRITE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetSchemaUserGrantFormAccessLevel.
+const (
+	AssetSchemaUserGrantFormAccessLevelREAD      AssetSchemaUserGrantFormAccessLevel = "READ"
+	AssetSchemaUserGrantFormAccessLevelREADWRITE AssetSchemaUserGrantFormAccessLevel = "READ_WRITE"
+)
+
+// Valid indicates whether the value is a known member of the AssetSchemaUserGrantFormAccessLevel enum.
+func (e AssetSchemaUserGrantFormAccessLevel) Valid() bool {
+	switch e {
+	case AssetSchemaUserGrantFormAccessLevelREAD:
+		return true
+	case AssetSchemaUserGrantFormAccessLevelREADWRITE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetSchemaUserGrantResultAccessLevel.
+const (
+	AssetSchemaUserGrantResultAccessLevelREAD      AssetSchemaUserGrantResultAccessLevel = "READ"
+	AssetSchemaUserGrantResultAccessLevelREADWRITE AssetSchemaUserGrantResultAccessLevel = "READ_WRITE"
+)
+
+// Valid indicates whether the value is a known member of the AssetSchemaUserGrantResultAccessLevel enum.
+func (e AssetSchemaUserGrantResultAccessLevel) Valid() bool {
+	switch e {
+	case AssetSchemaUserGrantResultAccessLevelREAD:
+		return true
+	case AssetSchemaUserGrantResultAccessLevelREADWRITE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetUserLinkResultStatus.
+const (
+	AssetUserLinkResultStatusActive   AssetUserLinkResultStatus = "active"
+	AssetUserLinkResultStatusDeleted  AssetUserLinkResultStatus = "deleted"
+	AssetUserLinkResultStatusExternal AssetUserLinkResultStatus = "external"
+	AssetUserLinkResultStatusPending  AssetUserLinkResultStatus = "pending"
+)
+
+// Valid indicates whether the value is a known member of the AssetUserLinkResultStatus enum.
+func (e AssetUserLinkResultStatus) Valid() bool {
+	switch e {
+	case AssetUserLinkResultStatusActive:
+		return true
+	case AssetUserLinkResultStatusDeleted:
+		return true
+	case AssetUserLinkResultStatusExternal:
+		return true
+	case AssetUserLinkResultStatusPending:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AssetValueResultDataType.
+const (
+	AssetValueResultDataTypeASSETREFERENCE  AssetValueResultDataType = "ASSET_REFERENCE"
+	AssetValueResultDataTypeCALCULATED      AssetValueResultDataType = "CALCULATED"
+	AssetValueResultDataTypeCONDITIONALENUM AssetValueResultDataType = "CONDITIONAL_ENUM"
+	AssetValueResultDataTypeDATE            AssetValueResultDataType = "DATE"
+	AssetValueResultDataTypeDATETIME        AssetValueResultDataType = "DATE_TIME"
+	AssetValueResultDataTypeENUM            AssetValueResultDataType = "ENUM"
+	AssetValueResultDataTypeENUMLIST        AssetValueResultDataType = "ENUM_LIST"
+	AssetValueResultDataTypeMARKDOWN        AssetValueResultDataType = "MARKDOWN"
+	AssetValueResultDataTypeNUMBER          AssetValueResultDataType = "NUMBER"
+	AssetValueResultDataTypePAGEINCOMING    AssetValueResultDataType = "PAGE_INCOMING"
+	AssetValueResultDataTypePAGEOUTGOING    AssetValueResultDataType = "PAGE_OUTGOING"
+	AssetValueResultDataTypePAGESELECTOR    AssetValueResultDataType = "PAGE_SELECTOR"
+	AssetValueResultDataTypePAGETYPE        AssetValueResultDataType = "PAGE_TYPE"
+	AssetValueResultDataTypePARENTPAGE      AssetValueResultDataType = "PARENT_PAGE"
+	AssetValueResultDataTypePROPERTYCHAIN   AssetValueResultDataType = "PROPERTY_CHAIN"
+	AssetValueResultDataTypeTEXT            AssetValueResultDataType = "TEXT"
+	AssetValueResultDataTypeURL             AssetValueResultDataType = "URL"
+	AssetValueResultDataTypeUSERLIST        AssetValueResultDataType = "USER_LIST"
+)
+
+// Valid indicates whether the value is a known member of the AssetValueResultDataType enum.
+func (e AssetValueResultDataType) Valid() bool {
+	switch e {
+	case AssetValueResultDataTypeASSETREFERENCE:
+		return true
+	case AssetValueResultDataTypeCALCULATED:
+		return true
+	case AssetValueResultDataTypeCONDITIONALENUM:
+		return true
+	case AssetValueResultDataTypeDATE:
+		return true
+	case AssetValueResultDataTypeDATETIME:
+		return true
+	case AssetValueResultDataTypeENUM:
+		return true
+	case AssetValueResultDataTypeENUMLIST:
+		return true
+	case AssetValueResultDataTypeMARKDOWN:
+		return true
+	case AssetValueResultDataTypeNUMBER:
+		return true
+	case AssetValueResultDataTypePAGEINCOMING:
+		return true
+	case AssetValueResultDataTypePAGEOUTGOING:
+		return true
+	case AssetValueResultDataTypePAGESELECTOR:
+		return true
+	case AssetValueResultDataTypePAGETYPE:
+		return true
+	case AssetValueResultDataTypePARENTPAGE:
+		return true
+	case AssetValueResultDataTypePROPERTYCHAIN:
+		return true
+	case AssetValueResultDataTypeTEXT:
+		return true
+	case AssetValueResultDataTypeURL:
+		return true
+	case AssetValueResultDataTypeUSERLIST:
 		return true
 	default:
 		return false
@@ -186,16 +1011,16 @@ func (e ChainLinkOptionResultSourceType) Valid() bool {
 
 // Defines values for ChainLinkResultSourceType.
 const (
-	CHILDPAGES ChainLinkResultSourceType = "CHILD_PAGES"
-	PROPERTY   ChainLinkResultSourceType = "PROPERTY"
+	ChainLinkResultSourceTypeCHILDPAGES ChainLinkResultSourceType = "CHILD_PAGES"
+	ChainLinkResultSourceTypePROPERTY   ChainLinkResultSourceType = "PROPERTY"
 )
 
 // Valid indicates whether the value is a known member of the ChainLinkResultSourceType enum.
 func (e ChainLinkResultSourceType) Valid() bool {
 	switch e {
-	case CHILDPAGES:
+	case ChainLinkResultSourceTypeCHILDPAGES:
 		return true
-	case PROPERTY:
+	case ChainLinkResultSourceTypePROPERTY:
 		return true
 	default:
 		return false
@@ -264,6 +1089,10 @@ func (e ConditionalEnumTriggerResultTriggerType) Valid() bool {
 
 // Defines values for ContentDiagnosticCode.
 const (
+	ASSETLISTQUERYINVALID       ContentDiagnosticCode = "ASSET_LIST_QUERY_INVALID"
+	ASSETLISTQUERYPROBLEM       ContentDiagnosticCode = "ASSET_LIST_QUERY_PROBLEM"
+	ASSETNOTINSERTABLE          ContentDiagnosticCode = "ASSET_NOT_INSERTABLE"
+	CONTENTNESTEDTOODEEPLY      ContentDiagnosticCode = "CONTENT_NESTED_TOO_DEEPLY"
 	DISABLEDMODULEMACRO         ContentDiagnosticCode = "DISABLED_MODULE_MACRO"
 	ENTITYNOTFOUND              ContentDiagnosticCode = "ENTITY_NOT_FOUND"
 	INVALIDATTRIBUTETYPE        ContentDiagnosticCode = "INVALID_ATTRIBUTE_TYPE"
@@ -274,6 +1103,7 @@ const (
 	MALFORMEDDIRECTIVELINE      ContentDiagnosticCode = "MALFORMED_DIRECTIVE_LINE"
 	MISSINGREQUIREDATTRIBUTE    ContentDiagnosticCode = "MISSING_REQUIRED_ATTRIBUTE"
 	MISSINGSTRUCTURALCHILDREN   ContentDiagnosticCode = "MISSING_STRUCTURAL_CHILDREN"
+	TOOMANYASSETLISTS           ContentDiagnosticCode = "TOO_MANY_ASSET_LISTS"
 	UNKNOWNATTRIBUTE            ContentDiagnosticCode = "UNKNOWN_ATTRIBUTE"
 	UNKNOWNDIRECTIVE            ContentDiagnosticCode = "UNKNOWN_DIRECTIVE"
 	UNSUPPORTEDMARKDOWNFOOTNOTE ContentDiagnosticCode = "UNSUPPORTED_MARKDOWN_FOOTNOTE"
@@ -285,6 +1115,14 @@ const (
 // Valid indicates whether the value is a known member of the ContentDiagnosticCode enum.
 func (e ContentDiagnosticCode) Valid() bool {
 	switch e {
+	case ASSETLISTQUERYINVALID:
+		return true
+	case ASSETLISTQUERYPROBLEM:
+		return true
+	case ASSETNOTINSERTABLE:
+		return true
+	case CONTENTNESTEDTOODEEPLY:
+		return true
 	case DISABLEDMODULEMACRO:
 		return true
 	case ENTITYNOTFOUND:
@@ -304,6 +1142,8 @@ func (e ContentDiagnosticCode) Valid() bool {
 	case MISSINGREQUIREDATTRIBUTE:
 		return true
 	case MISSINGSTRUCTURALCHILDREN:
+		return true
+	case TOOMANYASSETLISTS:
 		return true
 	case UNKNOWNATTRIBUTE:
 		return true
@@ -360,6 +1200,7 @@ func (e DiscardResultOutcome) Valid() bool {
 
 // Defines values for DisplayColumnResultDataType.
 const (
+	DisplayColumnResultDataTypeASSETREFERENCE  DisplayColumnResultDataType = "ASSET_REFERENCE"
 	DisplayColumnResultDataTypeCALCULATED      DisplayColumnResultDataType = "CALCULATED"
 	DisplayColumnResultDataTypeCONDITIONALENUM DisplayColumnResultDataType = "CONDITIONAL_ENUM"
 	DisplayColumnResultDataTypeDATE            DisplayColumnResultDataType = "DATE"
@@ -375,12 +1216,15 @@ const (
 	DisplayColumnResultDataTypePARENTPAGE      DisplayColumnResultDataType = "PARENT_PAGE"
 	DisplayColumnResultDataTypePROPERTYCHAIN   DisplayColumnResultDataType = "PROPERTY_CHAIN"
 	DisplayColumnResultDataTypeTEXT            DisplayColumnResultDataType = "TEXT"
+	DisplayColumnResultDataTypeURL             DisplayColumnResultDataType = "URL"
 	DisplayColumnResultDataTypeUSERLIST        DisplayColumnResultDataType = "USER_LIST"
 )
 
 // Valid indicates whether the value is a known member of the DisplayColumnResultDataType enum.
 func (e DisplayColumnResultDataType) Valid() bool {
 	switch e {
+	case DisplayColumnResultDataTypeASSETREFERENCE:
+		return true
 	case DisplayColumnResultDataTypeCALCULATED:
 		return true
 	case DisplayColumnResultDataTypeCONDITIONALENUM:
@@ -411,7 +1255,27 @@ func (e DisplayColumnResultDataType) Valid() bool {
 		return true
 	case DisplayColumnResultDataTypeTEXT:
 		return true
+	case DisplayColumnResultDataTypeURL:
+		return true
 	case DisplayColumnResultDataTypeUSERLIST:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EffectiveAccountRoleRole.
+const (
+	EffectiveAccountRoleRoleSITEADMIN EffectiveAccountRoleRole = "SITE_ADMIN"
+	EffectiveAccountRoleRoleSYSADMIN  EffectiveAccountRoleRole = "SYS_ADMIN"
+)
+
+// Valid indicates whether the value is a known member of the EffectiveAccountRoleRole enum.
+func (e EffectiveAccountRoleRole) Valid() bool {
+	switch e {
+	case EffectiveAccountRoleRoleSITEADMIN:
+		return true
+	case EffectiveAccountRoleRoleSYSADMIN:
 		return true
 	default:
 		return false
@@ -420,7 +1284,6 @@ func (e DisplayColumnResultDataType) Valid() bool {
 
 // Defines values for EligibleUserResultMaxAccessLevel.
 const (
-	EligibleUserResultMaxAccessLevelADMIN     EligibleUserResultMaxAccessLevel = "ADMIN"
 	EligibleUserResultMaxAccessLevelREAD      EligibleUserResultMaxAccessLevel = "READ"
 	EligibleUserResultMaxAccessLevelREADWRITE EligibleUserResultMaxAccessLevel = "READ_WRITE"
 )
@@ -428,8 +1291,6 @@ const (
 // Valid indicates whether the value is a known member of the EligibleUserResultMaxAccessLevel enum.
 func (e EligibleUserResultMaxAccessLevel) Valid() bool {
 	switch e {
-	case EligibleUserResultMaxAccessLevelADMIN:
-		return true
 	case EligibleUserResultMaxAccessLevelREAD:
 		return true
 	case EligibleUserResultMaxAccessLevelREADWRITE:
@@ -481,24 +1342,21 @@ func (e EnvironmentSeedStateResultStatus) Valid() bool {
 	}
 }
 
-// Defines values for GroupRoleSourceWorkflowRole.
+// Defines values for GroupRoleSourceRoles.
 const (
-	GroupRoleSourceWorkflowRoleCONTRIBUTOR GroupRoleSourceWorkflowRole = "CONTRIBUTOR"
-	GroupRoleSourceWorkflowRolePUBLISHER   GroupRoleSourceWorkflowRole = "PUBLISHER"
-	GroupRoleSourceWorkflowRoleREADER      GroupRoleSourceWorkflowRole = "READER"
-	GroupRoleSourceWorkflowRoleREVIEWER    GroupRoleSourceWorkflowRole = "REVIEWER"
+	GroupRoleSourceRolesPUBLISHER  GroupRoleSourceRoles = "PUBLISHER"
+	GroupRoleSourceRolesREVIEWER   GroupRoleSourceRoles = "REVIEWER"
+	GroupRoleSourceRolesSPACEADMIN GroupRoleSourceRoles = "SPACE_ADMIN"
 )
 
-// Valid indicates whether the value is a known member of the GroupRoleSourceWorkflowRole enum.
-func (e GroupRoleSourceWorkflowRole) Valid() bool {
+// Valid indicates whether the value is a known member of the GroupRoleSourceRoles enum.
+func (e GroupRoleSourceRoles) Valid() bool {
 	switch e {
-	case GroupRoleSourceWorkflowRoleCONTRIBUTOR:
+	case GroupRoleSourceRolesPUBLISHER:
 		return true
-	case GroupRoleSourceWorkflowRolePUBLISHER:
+	case GroupRoleSourceRolesREVIEWER:
 		return true
-	case GroupRoleSourceWorkflowRoleREADER:
-		return true
-	case GroupRoleSourceWorkflowRoleREVIEWER:
+	case GroupRoleSourceRolesSPACEADMIN:
 		return true
 	default:
 		return false
@@ -526,21 +1384,18 @@ func (e InternalUserFormCreationMode) Valid() bool {
 	}
 }
 
-// Defines values for InternalUserFormRole.
+// Defines values for InternalUserFormRoles.
 const (
-	InternalUserFormRoleADMIN    InternalUserFormRole = "ADMIN"
-	InternalUserFormRoleSYSADMIN InternalUserFormRole = "SYS_ADMIN"
-	InternalUserFormRoleUSER     InternalUserFormRole = "USER"
+	InternalUserFormRolesSITEADMIN InternalUserFormRoles = "SITE_ADMIN"
+	InternalUserFormRolesSYSADMIN  InternalUserFormRoles = "SYS_ADMIN"
 )
 
-// Valid indicates whether the value is a known member of the InternalUserFormRole enum.
-func (e InternalUserFormRole) Valid() bool {
+// Valid indicates whether the value is a known member of the InternalUserFormRoles enum.
+func (e InternalUserFormRoles) Valid() bool {
 	switch e {
-	case InternalUserFormRoleADMIN:
+	case InternalUserFormRolesSITEADMIN:
 		return true
-	case InternalUserFormRoleSYSADMIN:
-		return true
-	case InternalUserFormRoleUSER:
+	case InternalUserFormRolesSYSADMIN:
 		return true
 	default:
 		return false
@@ -576,12 +1431,15 @@ func (e MacroAttributeSchemaType) Valid() bool {
 
 // Defines values for ModuleResultName.
 const (
+	ASSETS ModuleResultName = "ASSETS"
 	SPACES ModuleResultName = "SPACES"
 )
 
 // Valid indicates whether the value is a known member of the ModuleResultName enum.
 func (e ModuleResultName) Valid() bool {
 	switch e {
+	case ASSETS:
+		return true
 	case SPACES:
 		return true
 	default:
@@ -663,7 +1521,6 @@ func (e PageLinkDataState) Valid() bool {
 
 // Defines values for PageRestrictionAccessFormAccessLevel.
 const (
-	PageRestrictionAccessFormAccessLevelADMIN     PageRestrictionAccessFormAccessLevel = "ADMIN"
 	PageRestrictionAccessFormAccessLevelREAD      PageRestrictionAccessFormAccessLevel = "READ"
 	PageRestrictionAccessFormAccessLevelREADWRITE PageRestrictionAccessFormAccessLevel = "READ_WRITE"
 )
@@ -671,8 +1528,6 @@ const (
 // Valid indicates whether the value is a known member of the PageRestrictionAccessFormAccessLevel enum.
 func (e PageRestrictionAccessFormAccessLevel) Valid() bool {
 	switch e {
-	case PageRestrictionAccessFormAccessLevelADMIN:
-		return true
 	case PageRestrictionAccessFormAccessLevelREAD:
 		return true
 	case PageRestrictionAccessFormAccessLevelREADWRITE:
@@ -684,7 +1539,6 @@ func (e PageRestrictionAccessFormAccessLevel) Valid() bool {
 
 // Defines values for PageRestrictionAccessResultAccessLevel.
 const (
-	PageRestrictionAccessResultAccessLevelADMIN     PageRestrictionAccessResultAccessLevel = "ADMIN"
 	PageRestrictionAccessResultAccessLevelREAD      PageRestrictionAccessResultAccessLevel = "READ"
 	PageRestrictionAccessResultAccessLevelREADWRITE PageRestrictionAccessResultAccessLevel = "READ_WRITE"
 )
@@ -692,8 +1546,6 @@ const (
 // Valid indicates whether the value is a known member of the PageRestrictionAccessResultAccessLevel enum.
 func (e PageRestrictionAccessResultAccessLevel) Valid() bool {
 	switch e {
-	case PageRestrictionAccessResultAccessLevelADMIN:
-		return true
 	case PageRestrictionAccessResultAccessLevelREAD:
 		return true
 	case PageRestrictionAccessResultAccessLevelREADWRITE:
@@ -705,7 +1557,6 @@ func (e PageRestrictionAccessResultAccessLevel) Valid() bool {
 
 // Defines values for PageRestrictionGroupAccessFormAccessLevel.
 const (
-	PageRestrictionGroupAccessFormAccessLevelADMIN     PageRestrictionGroupAccessFormAccessLevel = "ADMIN"
 	PageRestrictionGroupAccessFormAccessLevelREAD      PageRestrictionGroupAccessFormAccessLevel = "READ"
 	PageRestrictionGroupAccessFormAccessLevelREADWRITE PageRestrictionGroupAccessFormAccessLevel = "READ_WRITE"
 )
@@ -713,8 +1564,6 @@ const (
 // Valid indicates whether the value is a known member of the PageRestrictionGroupAccessFormAccessLevel enum.
 func (e PageRestrictionGroupAccessFormAccessLevel) Valid() bool {
 	switch e {
-	case PageRestrictionGroupAccessFormAccessLevelADMIN:
-		return true
 	case PageRestrictionGroupAccessFormAccessLevelREAD:
 		return true
 	case PageRestrictionGroupAccessFormAccessLevelREADWRITE:
@@ -726,7 +1575,6 @@ func (e PageRestrictionGroupAccessFormAccessLevel) Valid() bool {
 
 // Defines values for PageRestrictionGroupAccessResultAccessLevel.
 const (
-	PageRestrictionGroupAccessResultAccessLevelADMIN     PageRestrictionGroupAccessResultAccessLevel = "ADMIN"
 	PageRestrictionGroupAccessResultAccessLevelREAD      PageRestrictionGroupAccessResultAccessLevel = "READ"
 	PageRestrictionGroupAccessResultAccessLevelREADWRITE PageRestrictionGroupAccessResultAccessLevel = "READ_WRITE"
 )
@@ -734,8 +1582,6 @@ const (
 // Valid indicates whether the value is a known member of the PageRestrictionGroupAccessResultAccessLevel enum.
 func (e PageRestrictionGroupAccessResultAccessLevel) Valid() bool {
 	switch e {
-	case PageRestrictionGroupAccessResultAccessLevelADMIN:
-		return true
 	case PageRestrictionGroupAccessResultAccessLevelREAD:
 		return true
 	case PageRestrictionGroupAccessResultAccessLevelREADWRITE:
@@ -972,6 +1818,7 @@ func (e PreparationReadinessResultSeedStatus) Valid() bool {
 
 // Defines values for PropertyDescriptorFormDataType.
 const (
+	PropertyDescriptorFormDataTypeASSETREFERENCE  PropertyDescriptorFormDataType = "ASSET_REFERENCE"
 	PropertyDescriptorFormDataTypeCALCULATED      PropertyDescriptorFormDataType = "CALCULATED"
 	PropertyDescriptorFormDataTypeCONDITIONALENUM PropertyDescriptorFormDataType = "CONDITIONAL_ENUM"
 	PropertyDescriptorFormDataTypeDATE            PropertyDescriptorFormDataType = "DATE"
@@ -987,12 +1834,15 @@ const (
 	PropertyDescriptorFormDataTypePARENTPAGE      PropertyDescriptorFormDataType = "PARENT_PAGE"
 	PropertyDescriptorFormDataTypePROPERTYCHAIN   PropertyDescriptorFormDataType = "PROPERTY_CHAIN"
 	PropertyDescriptorFormDataTypeTEXT            PropertyDescriptorFormDataType = "TEXT"
+	PropertyDescriptorFormDataTypeURL             PropertyDescriptorFormDataType = "URL"
 	PropertyDescriptorFormDataTypeUSERLIST        PropertyDescriptorFormDataType = "USER_LIST"
 )
 
 // Valid indicates whether the value is a known member of the PropertyDescriptorFormDataType enum.
 func (e PropertyDescriptorFormDataType) Valid() bool {
 	switch e {
+	case PropertyDescriptorFormDataTypeASSETREFERENCE:
+		return true
 	case PropertyDescriptorFormDataTypeCALCULATED:
 		return true
 	case PropertyDescriptorFormDataTypeCONDITIONALENUM:
@@ -1022,6 +1872,8 @@ func (e PropertyDescriptorFormDataType) Valid() bool {
 	case PropertyDescriptorFormDataTypePROPERTYCHAIN:
 		return true
 	case PropertyDescriptorFormDataTypeTEXT:
+		return true
+	case PropertyDescriptorFormDataTypeURL:
 		return true
 	case PropertyDescriptorFormDataTypeUSERLIST:
 		return true
@@ -1086,6 +1938,7 @@ func (e PropertyDescriptorResultCategory) Valid() bool {
 
 // Defines values for PropertyDescriptorResultDataType.
 const (
+	PropertyDescriptorResultDataTypeASSETREFERENCE  PropertyDescriptorResultDataType = "ASSET_REFERENCE"
 	PropertyDescriptorResultDataTypeCALCULATED      PropertyDescriptorResultDataType = "CALCULATED"
 	PropertyDescriptorResultDataTypeCONDITIONALENUM PropertyDescriptorResultDataType = "CONDITIONAL_ENUM"
 	PropertyDescriptorResultDataTypeDATE            PropertyDescriptorResultDataType = "DATE"
@@ -1101,12 +1954,15 @@ const (
 	PropertyDescriptorResultDataTypePARENTPAGE      PropertyDescriptorResultDataType = "PARENT_PAGE"
 	PropertyDescriptorResultDataTypePROPERTYCHAIN   PropertyDescriptorResultDataType = "PROPERTY_CHAIN"
 	PropertyDescriptorResultDataTypeTEXT            PropertyDescriptorResultDataType = "TEXT"
+	PropertyDescriptorResultDataTypeURL             PropertyDescriptorResultDataType = "URL"
 	PropertyDescriptorResultDataTypeUSERLIST        PropertyDescriptorResultDataType = "USER_LIST"
 )
 
 // Valid indicates whether the value is a known member of the PropertyDescriptorResultDataType enum.
 func (e PropertyDescriptorResultDataType) Valid() bool {
 	switch e {
+	case PropertyDescriptorResultDataTypeASSETREFERENCE:
+		return true
 	case PropertyDescriptorResultDataTypeCALCULATED:
 		return true
 	case PropertyDescriptorResultDataTypeCONDITIONALENUM:
@@ -1136,6 +1992,8 @@ func (e PropertyDescriptorResultDataType) Valid() bool {
 	case PropertyDescriptorResultDataTypePROPERTYCHAIN:
 		return true
 	case PropertyDescriptorResultDataTypeTEXT:
+		return true
+	case PropertyDescriptorResultDataTypeURL:
 		return true
 	case PropertyDescriptorResultDataTypeUSERLIST:
 		return true
@@ -1224,6 +2082,7 @@ func (e PropertyValueResultCalcStatus) Valid() bool {
 
 // Defines values for PropertyValueResultDataType.
 const (
+	PropertyValueResultDataTypeASSETREFERENCE  PropertyValueResultDataType = "ASSET_REFERENCE"
 	PropertyValueResultDataTypeCALCULATED      PropertyValueResultDataType = "CALCULATED"
 	PropertyValueResultDataTypeCONDITIONALENUM PropertyValueResultDataType = "CONDITIONAL_ENUM"
 	PropertyValueResultDataTypeDATE            PropertyValueResultDataType = "DATE"
@@ -1239,12 +2098,15 @@ const (
 	PropertyValueResultDataTypePARENTPAGE      PropertyValueResultDataType = "PARENT_PAGE"
 	PropertyValueResultDataTypePROPERTYCHAIN   PropertyValueResultDataType = "PROPERTY_CHAIN"
 	PropertyValueResultDataTypeTEXT            PropertyValueResultDataType = "TEXT"
+	PropertyValueResultDataTypeURL             PropertyValueResultDataType = "URL"
 	PropertyValueResultDataTypeUSERLIST        PropertyValueResultDataType = "USER_LIST"
 )
 
 // Valid indicates whether the value is a known member of the PropertyValueResultDataType enum.
 func (e PropertyValueResultDataType) Valid() bool {
 	switch e {
+	case PropertyValueResultDataTypeASSETREFERENCE:
+		return true
 	case PropertyValueResultDataTypeCALCULATED:
 		return true
 	case PropertyValueResultDataTypeCONDITIONALENUM:
@@ -1275,6 +2137,8 @@ func (e PropertyValueResultDataType) Valid() bool {
 		return true
 	case PropertyValueResultDataTypeTEXT:
 		return true
+	case PropertyValueResultDataTypeURL:
+		return true
 	case PropertyValueResultDataTypeUSERLIST:
 		return true
 	default:
@@ -1284,16 +2148,16 @@ func (e PropertyValueResultDataType) Valid() bool {
 
 // Defines values for PropertyValueResultNumberFormat.
 const (
-	NUMBER     PropertyValueResultNumberFormat = "NUMBER"
-	PERCENTAGE PropertyValueResultNumberFormat = "PERCENTAGE"
+	PropertyValueResultNumberFormatNUMBER     PropertyValueResultNumberFormat = "NUMBER"
+	PropertyValueResultNumberFormatPERCENTAGE PropertyValueResultNumberFormat = "PERCENTAGE"
 )
 
 // Valid indicates whether the value is a known member of the PropertyValueResultNumberFormat enum.
 func (e PropertyValueResultNumberFormat) Valid() bool {
 	switch e {
-	case NUMBER:
+	case PropertyValueResultNumberFormatNUMBER:
 		return true
-	case PERCENTAGE:
+	case PropertyValueResultNumberFormatPERCENTAGE:
 		return true
 	default:
 		return false
@@ -1318,42 +2182,18 @@ func (e PublicContentValidationFormTargetContext) Valid() bool {
 	}
 }
 
-// Defines values for PublicInternalUserCreatedResultEffectiveRole.
+// Defines values for PublicInternalUserCreatedResultRoles.
 const (
-	PublicInternalUserCreatedResultEffectiveRoleADMIN    PublicInternalUserCreatedResultEffectiveRole = "ADMIN"
-	PublicInternalUserCreatedResultEffectiveRoleSYSADMIN PublicInternalUserCreatedResultEffectiveRole = "SYS_ADMIN"
-	PublicInternalUserCreatedResultEffectiveRoleUSER     PublicInternalUserCreatedResultEffectiveRole = "USER"
+	PublicInternalUserCreatedResultRolesSITEADMIN PublicInternalUserCreatedResultRoles = "SITE_ADMIN"
+	PublicInternalUserCreatedResultRolesSYSADMIN  PublicInternalUserCreatedResultRoles = "SYS_ADMIN"
 )
 
-// Valid indicates whether the value is a known member of the PublicInternalUserCreatedResultEffectiveRole enum.
-func (e PublicInternalUserCreatedResultEffectiveRole) Valid() bool {
+// Valid indicates whether the value is a known member of the PublicInternalUserCreatedResultRoles enum.
+func (e PublicInternalUserCreatedResultRoles) Valid() bool {
 	switch e {
-	case PublicInternalUserCreatedResultEffectiveRoleADMIN:
+	case PublicInternalUserCreatedResultRolesSITEADMIN:
 		return true
-	case PublicInternalUserCreatedResultEffectiveRoleSYSADMIN:
-		return true
-	case PublicInternalUserCreatedResultEffectiveRoleUSER:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for PublicInternalUserCreatedResultRole.
-const (
-	PublicInternalUserCreatedResultRoleADMIN    PublicInternalUserCreatedResultRole = "ADMIN"
-	PublicInternalUserCreatedResultRoleSYSADMIN PublicInternalUserCreatedResultRole = "SYS_ADMIN"
-	PublicInternalUserCreatedResultRoleUSER     PublicInternalUserCreatedResultRole = "USER"
-)
-
-// Valid indicates whether the value is a known member of the PublicInternalUserCreatedResultRole enum.
-func (e PublicInternalUserCreatedResultRole) Valid() bool {
-	switch e {
-	case PublicInternalUserCreatedResultRoleADMIN:
-		return true
-	case PublicInternalUserCreatedResultRoleSYSADMIN:
-		return true
-	case PublicInternalUserCreatedResultRoleUSER:
+	case PublicInternalUserCreatedResultRolesSYSADMIN:
 		return true
 	default:
 		return false
@@ -1444,42 +2284,18 @@ func (e PublicPageTypeCompositeResultChildTypeMode) Valid() bool {
 	}
 }
 
-// Defines values for PublicUserCompositeResultEffectiveRole.
+// Defines values for PublicUserCompositeResultRoles.
 const (
-	PublicUserCompositeResultEffectiveRoleADMIN    PublicUserCompositeResultEffectiveRole = "ADMIN"
-	PublicUserCompositeResultEffectiveRoleSYSADMIN PublicUserCompositeResultEffectiveRole = "SYS_ADMIN"
-	PublicUserCompositeResultEffectiveRoleUSER     PublicUserCompositeResultEffectiveRole = "USER"
+	PublicUserCompositeResultRolesSITEADMIN PublicUserCompositeResultRoles = "SITE_ADMIN"
+	PublicUserCompositeResultRolesSYSADMIN  PublicUserCompositeResultRoles = "SYS_ADMIN"
 )
 
-// Valid indicates whether the value is a known member of the PublicUserCompositeResultEffectiveRole enum.
-func (e PublicUserCompositeResultEffectiveRole) Valid() bool {
+// Valid indicates whether the value is a known member of the PublicUserCompositeResultRoles enum.
+func (e PublicUserCompositeResultRoles) Valid() bool {
 	switch e {
-	case PublicUserCompositeResultEffectiveRoleADMIN:
+	case PublicUserCompositeResultRolesSITEADMIN:
 		return true
-	case PublicUserCompositeResultEffectiveRoleSYSADMIN:
-		return true
-	case PublicUserCompositeResultEffectiveRoleUSER:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for PublicUserCompositeResultRole.
-const (
-	PublicUserCompositeResultRoleADMIN    PublicUserCompositeResultRole = "ADMIN"
-	PublicUserCompositeResultRoleSYSADMIN PublicUserCompositeResultRole = "SYS_ADMIN"
-	PublicUserCompositeResultRoleUSER     PublicUserCompositeResultRole = "USER"
-)
-
-// Valid indicates whether the value is a known member of the PublicUserCompositeResultRole enum.
-func (e PublicUserCompositeResultRole) Valid() bool {
-	switch e {
-	case PublicUserCompositeResultRoleADMIN:
-		return true
-	case PublicUserCompositeResultRoleSYSADMIN:
-		return true
-	case PublicUserCompositeResultRoleUSER:
+	case PublicUserCompositeResultRolesSYSADMIN:
 		return true
 	default:
 		return false
@@ -1507,42 +2323,18 @@ func (e PublicUserCompositeResultStatus) Valid() bool {
 	}
 }
 
-// Defines values for PublicUserMeResultEffectiveRole.
+// Defines values for PublicUserMeResultRoles.
 const (
-	PublicUserMeResultEffectiveRoleADMIN    PublicUserMeResultEffectiveRole = "ADMIN"
-	PublicUserMeResultEffectiveRoleSYSADMIN PublicUserMeResultEffectiveRole = "SYS_ADMIN"
-	PublicUserMeResultEffectiveRoleUSER     PublicUserMeResultEffectiveRole = "USER"
+	PublicUserMeResultRolesSITEADMIN PublicUserMeResultRoles = "SITE_ADMIN"
+	PublicUserMeResultRolesSYSADMIN  PublicUserMeResultRoles = "SYS_ADMIN"
 )
 
-// Valid indicates whether the value is a known member of the PublicUserMeResultEffectiveRole enum.
-func (e PublicUserMeResultEffectiveRole) Valid() bool {
+// Valid indicates whether the value is a known member of the PublicUserMeResultRoles enum.
+func (e PublicUserMeResultRoles) Valid() bool {
 	switch e {
-	case PublicUserMeResultEffectiveRoleADMIN:
+	case PublicUserMeResultRolesSITEADMIN:
 		return true
-	case PublicUserMeResultEffectiveRoleSYSADMIN:
-		return true
-	case PublicUserMeResultEffectiveRoleUSER:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for PublicUserMeResultRole.
-const (
-	PublicUserMeResultRoleADMIN    PublicUserMeResultRole = "ADMIN"
-	PublicUserMeResultRoleSYSADMIN PublicUserMeResultRole = "SYS_ADMIN"
-	PublicUserMeResultRoleUSER     PublicUserMeResultRole = "USER"
-)
-
-// Valid indicates whether the value is a known member of the PublicUserMeResultRole enum.
-func (e PublicUserMeResultRole) Valid() bool {
-	switch e {
-	case PublicUserMeResultRoleADMIN:
-		return true
-	case PublicUserMeResultRoleSYSADMIN:
-		return true
-	case PublicUserMeResultRoleUSER:
+	case PublicUserMeResultRolesSYSADMIN:
 		return true
 	default:
 		return false
@@ -1588,54 +2380,63 @@ func (e RedirectTargetKind) Valid() bool {
 	}
 }
 
-// Defines values for SpaceAccessFormAccessMode.
+// Defines values for SpaceAccessFormDefaultAccess.
 const (
-	SpaceAccessFormAccessModeALLUSERS SpaceAccessFormAccessMode = "ALL_USERS"
-	SpaceAccessFormAccessModeSELECTED SpaceAccessFormAccessMode = "SELECTED"
+	SpaceAccessFormDefaultAccessNONE      SpaceAccessFormDefaultAccess = "NONE"
+	SpaceAccessFormDefaultAccessREAD      SpaceAccessFormDefaultAccess = "READ"
+	SpaceAccessFormDefaultAccessREADWRITE SpaceAccessFormDefaultAccess = "READ_WRITE"
 )
 
-// Valid indicates whether the value is a known member of the SpaceAccessFormAccessMode enum.
-func (e SpaceAccessFormAccessMode) Valid() bool {
+// Valid indicates whether the value is a known member of the SpaceAccessFormDefaultAccess enum.
+func (e SpaceAccessFormDefaultAccess) Valid() bool {
 	switch e {
-	case SpaceAccessFormAccessModeALLUSERS:
+	case SpaceAccessFormDefaultAccessNONE:
 		return true
-	case SpaceAccessFormAccessModeSELECTED:
+	case SpaceAccessFormDefaultAccessREAD:
+		return true
+	case SpaceAccessFormDefaultAccessREADWRITE:
 		return true
 	default:
 		return false
 	}
 }
 
-// Defines values for SpaceAccessResultAccessMode.
+// Defines values for SpaceAccessResultDefaultAccess.
 const (
-	SpaceAccessResultAccessModeALLUSERS SpaceAccessResultAccessMode = "ALL_USERS"
-	SpaceAccessResultAccessModeSELECTED SpaceAccessResultAccessMode = "SELECTED"
+	SpaceAccessResultDefaultAccessNONE      SpaceAccessResultDefaultAccess = "NONE"
+	SpaceAccessResultDefaultAccessREAD      SpaceAccessResultDefaultAccess = "READ"
+	SpaceAccessResultDefaultAccessREADWRITE SpaceAccessResultDefaultAccess = "READ_WRITE"
 )
 
-// Valid indicates whether the value is a known member of the SpaceAccessResultAccessMode enum.
-func (e SpaceAccessResultAccessMode) Valid() bool {
+// Valid indicates whether the value is a known member of the SpaceAccessResultDefaultAccess enum.
+func (e SpaceAccessResultDefaultAccess) Valid() bool {
 	switch e {
-	case SpaceAccessResultAccessModeALLUSERS:
+	case SpaceAccessResultDefaultAccessNONE:
 		return true
-	case SpaceAccessResultAccessModeSELECTED:
+	case SpaceAccessResultDefaultAccessREAD:
+		return true
+	case SpaceAccessResultDefaultAccessREADWRITE:
 		return true
 	default:
 		return false
 	}
 }
 
-// Defines values for SpaceFormAccessMode.
+// Defines values for SpaceFormDefaultAccess.
 const (
-	SpaceFormAccessModeALLUSERS SpaceFormAccessMode = "ALL_USERS"
-	SpaceFormAccessModeSELECTED SpaceFormAccessMode = "SELECTED"
+	SpaceFormDefaultAccessNONE      SpaceFormDefaultAccess = "NONE"
+	SpaceFormDefaultAccessREAD      SpaceFormDefaultAccess = "READ"
+	SpaceFormDefaultAccessREADWRITE SpaceFormDefaultAccess = "READ_WRITE"
 )
 
-// Valid indicates whether the value is a known member of the SpaceFormAccessMode enum.
-func (e SpaceFormAccessMode) Valid() bool {
+// Valid indicates whether the value is a known member of the SpaceFormDefaultAccess enum.
+func (e SpaceFormDefaultAccess) Valid() bool {
 	switch e {
-	case SpaceFormAccessModeALLUSERS:
+	case SpaceFormDefaultAccessNONE:
 		return true
-	case SpaceFormAccessModeSELECTED:
+	case SpaceFormDefaultAccessREAD:
+		return true
+	case SpaceFormDefaultAccessREADWRITE:
 		return true
 	default:
 		return false
@@ -1644,7 +2445,6 @@ func (e SpaceFormAccessMode) Valid() bool {
 
 // Defines values for SpaceGroupGrantFormAccessLevel.
 const (
-	SpaceGroupGrantFormAccessLevelADMIN     SpaceGroupGrantFormAccessLevel = "ADMIN"
 	SpaceGroupGrantFormAccessLevelREAD      SpaceGroupGrantFormAccessLevel = "READ"
 	SpaceGroupGrantFormAccessLevelREADWRITE SpaceGroupGrantFormAccessLevel = "READ_WRITE"
 )
@@ -1652,8 +2452,6 @@ const (
 // Valid indicates whether the value is a known member of the SpaceGroupGrantFormAccessLevel enum.
 func (e SpaceGroupGrantFormAccessLevel) Valid() bool {
 	switch e {
-	case SpaceGroupGrantFormAccessLevelADMIN:
-		return true
 	case SpaceGroupGrantFormAccessLevelREAD:
 		return true
 	case SpaceGroupGrantFormAccessLevelREADWRITE:
@@ -1665,7 +2463,6 @@ func (e SpaceGroupGrantFormAccessLevel) Valid() bool {
 
 // Defines values for SpaceGroupGrantResultAccessLevel.
 const (
-	SpaceGroupGrantResultAccessLevelADMIN     SpaceGroupGrantResultAccessLevel = "ADMIN"
 	SpaceGroupGrantResultAccessLevelREAD      SpaceGroupGrantResultAccessLevel = "READ"
 	SpaceGroupGrantResultAccessLevelREADWRITE SpaceGroupGrantResultAccessLevel = "READ_WRITE"
 )
@@ -1673,8 +2470,6 @@ const (
 // Valid indicates whether the value is a known member of the SpaceGroupGrantResultAccessLevel enum.
 func (e SpaceGroupGrantResultAccessLevel) Valid() bool {
 	switch e {
-	case SpaceGroupGrantResultAccessLevelADMIN:
-		return true
 	case SpaceGroupGrantResultAccessLevelREAD:
 		return true
 	case SpaceGroupGrantResultAccessLevelREADWRITE:
@@ -1684,66 +2479,63 @@ func (e SpaceGroupGrantResultAccessLevel) Valid() bool {
 	}
 }
 
-// Defines values for SpaceResultAccessMode.
+// Defines values for SpaceResultDefaultAccess.
 const (
-	SpaceResultAccessModeALLUSERS SpaceResultAccessMode = "ALL_USERS"
-	SpaceResultAccessModeSELECTED SpaceResultAccessMode = "SELECTED"
+	SpaceResultDefaultAccessNONE      SpaceResultDefaultAccess = "NONE"
+	SpaceResultDefaultAccessREAD      SpaceResultDefaultAccess = "READ"
+	SpaceResultDefaultAccessREADWRITE SpaceResultDefaultAccess = "READ_WRITE"
 )
 
-// Valid indicates whether the value is a known member of the SpaceResultAccessMode enum.
-func (e SpaceResultAccessMode) Valid() bool {
+// Valid indicates whether the value is a known member of the SpaceResultDefaultAccess enum.
+func (e SpaceResultDefaultAccess) Valid() bool {
 	switch e {
-	case SpaceResultAccessModeALLUSERS:
+	case SpaceResultDefaultAccessNONE:
 		return true
-	case SpaceResultAccessModeSELECTED:
+	case SpaceResultDefaultAccessREAD:
+		return true
+	case SpaceResultDefaultAccessREADWRITE:
 		return true
 	default:
 		return false
 	}
 }
 
-// Defines values for SpaceRoleResultDirectRole.
+// Defines values for SpaceRoleResultDirectRoles.
 const (
-	SpaceRoleResultDirectRoleCONTRIBUTOR SpaceRoleResultDirectRole = "CONTRIBUTOR"
-	SpaceRoleResultDirectRolePUBLISHER   SpaceRoleResultDirectRole = "PUBLISHER"
-	SpaceRoleResultDirectRoleREADER      SpaceRoleResultDirectRole = "READER"
-	SpaceRoleResultDirectRoleREVIEWER    SpaceRoleResultDirectRole = "REVIEWER"
+	SpaceRoleResultDirectRolesPUBLISHER  SpaceRoleResultDirectRoles = "PUBLISHER"
+	SpaceRoleResultDirectRolesREVIEWER   SpaceRoleResultDirectRoles = "REVIEWER"
+	SpaceRoleResultDirectRolesSPACEADMIN SpaceRoleResultDirectRoles = "SPACE_ADMIN"
 )
 
-// Valid indicates whether the value is a known member of the SpaceRoleResultDirectRole enum.
-func (e SpaceRoleResultDirectRole) Valid() bool {
+// Valid indicates whether the value is a known member of the SpaceRoleResultDirectRoles enum.
+func (e SpaceRoleResultDirectRoles) Valid() bool {
 	switch e {
-	case SpaceRoleResultDirectRoleCONTRIBUTOR:
+	case SpaceRoleResultDirectRolesPUBLISHER:
 		return true
-	case SpaceRoleResultDirectRolePUBLISHER:
+	case SpaceRoleResultDirectRolesREVIEWER:
 		return true
-	case SpaceRoleResultDirectRoleREADER:
-		return true
-	case SpaceRoleResultDirectRoleREVIEWER:
+	case SpaceRoleResultDirectRolesSPACEADMIN:
 		return true
 	default:
 		return false
 	}
 }
 
-// Defines values for SpaceRoleResultEffectiveRole.
+// Defines values for SpaceRoleResultEffectiveRoles.
 const (
-	SpaceRoleResultEffectiveRoleCONTRIBUTOR SpaceRoleResultEffectiveRole = "CONTRIBUTOR"
-	SpaceRoleResultEffectiveRolePUBLISHER   SpaceRoleResultEffectiveRole = "PUBLISHER"
-	SpaceRoleResultEffectiveRoleREADER      SpaceRoleResultEffectiveRole = "READER"
-	SpaceRoleResultEffectiveRoleREVIEWER    SpaceRoleResultEffectiveRole = "REVIEWER"
+	SpaceRoleResultEffectiveRolesPUBLISHER  SpaceRoleResultEffectiveRoles = "PUBLISHER"
+	SpaceRoleResultEffectiveRolesREVIEWER   SpaceRoleResultEffectiveRoles = "REVIEWER"
+	SpaceRoleResultEffectiveRolesSPACEADMIN SpaceRoleResultEffectiveRoles = "SPACE_ADMIN"
 )
 
-// Valid indicates whether the value is a known member of the SpaceRoleResultEffectiveRole enum.
-func (e SpaceRoleResultEffectiveRole) Valid() bool {
+// Valid indicates whether the value is a known member of the SpaceRoleResultEffectiveRoles enum.
+func (e SpaceRoleResultEffectiveRoles) Valid() bool {
 	switch e {
-	case SpaceRoleResultEffectiveRoleCONTRIBUTOR:
+	case SpaceRoleResultEffectiveRolesPUBLISHER:
 		return true
-	case SpaceRoleResultEffectiveRolePUBLISHER:
+	case SpaceRoleResultEffectiveRolesREVIEWER:
 		return true
-	case SpaceRoleResultEffectiveRoleREADER:
-		return true
-	case SpaceRoleResultEffectiveRoleREVIEWER:
+	case SpaceRoleResultEffectiveRolesSPACEADMIN:
 		return true
 	default:
 		return false
@@ -1752,7 +2544,6 @@ func (e SpaceRoleResultEffectiveRole) Valid() bool {
 
 // Defines values for SpaceUserGrantFormAccessLevel.
 const (
-	SpaceUserGrantFormAccessLevelADMIN     SpaceUserGrantFormAccessLevel = "ADMIN"
 	SpaceUserGrantFormAccessLevelREAD      SpaceUserGrantFormAccessLevel = "READ"
 	SpaceUserGrantFormAccessLevelREADWRITE SpaceUserGrantFormAccessLevel = "READ_WRITE"
 )
@@ -1760,8 +2551,6 @@ const (
 // Valid indicates whether the value is a known member of the SpaceUserGrantFormAccessLevel enum.
 func (e SpaceUserGrantFormAccessLevel) Valid() bool {
 	switch e {
-	case SpaceUserGrantFormAccessLevelADMIN:
-		return true
 	case SpaceUserGrantFormAccessLevelREAD:
 		return true
 	case SpaceUserGrantFormAccessLevelREADWRITE:
@@ -1773,7 +2562,6 @@ func (e SpaceUserGrantFormAccessLevel) Valid() bool {
 
 // Defines values for SpaceUserGrantResultAccessLevel.
 const (
-	SpaceUserGrantResultAccessLevelADMIN     SpaceUserGrantResultAccessLevel = "ADMIN"
 	SpaceUserGrantResultAccessLevelREAD      SpaceUserGrantResultAccessLevel = "READ"
 	SpaceUserGrantResultAccessLevelREADWRITE SpaceUserGrantResultAccessLevel = "READ_WRITE"
 )
@@ -1781,11 +2569,27 @@ const (
 // Valid indicates whether the value is a known member of the SpaceUserGrantResultAccessLevel enum.
 func (e SpaceUserGrantResultAccessLevel) Valid() bool {
 	switch e {
-	case SpaceUserGrantResultAccessLevelADMIN:
-		return true
 	case SpaceUserGrantResultAccessLevelREAD:
 		return true
 	case SpaceUserGrantResultAccessLevelREADWRITE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TransitionFormAction.
+const (
+	RETRACT TransitionFormAction = "RETRACT"
+	RETURN  TransitionFormAction = "RETURN"
+)
+
+// Valid indicates whether the value is a known member of the TransitionFormAction enum.
+func (e TransitionFormAction) Valid() bool {
+	switch e {
+	case RETRACT:
+		return true
+	case RETURN:
 		return true
 	default:
 		return false
@@ -1855,63 +2659,54 @@ func (e UserFormCreationMode) Valid() bool {
 	}
 }
 
-// Defines values for UserFormRole.
+// Defines values for UserFormRoles.
 const (
-	UserFormRoleADMIN    UserFormRole = "ADMIN"
-	UserFormRoleSYSADMIN UserFormRole = "SYS_ADMIN"
-	UserFormRoleUSER     UserFormRole = "USER"
+	UserFormRolesSITEADMIN UserFormRoles = "SITE_ADMIN"
+	UserFormRolesSYSADMIN  UserFormRoles = "SYS_ADMIN"
 )
 
-// Valid indicates whether the value is a known member of the UserFormRole enum.
-func (e UserFormRole) Valid() bool {
+// Valid indicates whether the value is a known member of the UserFormRoles enum.
+func (e UserFormRoles) Valid() bool {
 	switch e {
-	case UserFormRoleADMIN:
+	case UserFormRolesSITEADMIN:
 		return true
-	case UserFormRoleSYSADMIN:
-		return true
-	case UserFormRoleUSER:
+	case UserFormRolesSYSADMIN:
 		return true
 	default:
 		return false
 	}
 }
 
-// Defines values for UserGroupFormRole.
+// Defines values for UserGroupFormRoles.
 const (
-	UserGroupFormRoleADMIN    UserGroupFormRole = "ADMIN"
-	UserGroupFormRoleSYSADMIN UserGroupFormRole = "SYS_ADMIN"
-	UserGroupFormRoleUSER     UserGroupFormRole = "USER"
+	UserGroupFormRolesSITEADMIN UserGroupFormRoles = "SITE_ADMIN"
+	UserGroupFormRolesSYSADMIN  UserGroupFormRoles = "SYS_ADMIN"
 )
 
-// Valid indicates whether the value is a known member of the UserGroupFormRole enum.
-func (e UserGroupFormRole) Valid() bool {
+// Valid indicates whether the value is a known member of the UserGroupFormRoles enum.
+func (e UserGroupFormRoles) Valid() bool {
 	switch e {
-	case UserGroupFormRoleADMIN:
+	case UserGroupFormRolesSITEADMIN:
 		return true
-	case UserGroupFormRoleSYSADMIN:
-		return true
-	case UserGroupFormRoleUSER:
+	case UserGroupFormRolesSYSADMIN:
 		return true
 	default:
 		return false
 	}
 }
 
-// Defines values for UserGroupResultRole.
+// Defines values for UserGroupResultRoles.
 const (
-	UserGroupResultRoleADMIN    UserGroupResultRole = "ADMIN"
-	UserGroupResultRoleSYSADMIN UserGroupResultRole = "SYS_ADMIN"
-	UserGroupResultRoleUSER     UserGroupResultRole = "USER"
+	UserGroupResultRolesSITEADMIN UserGroupResultRoles = "SITE_ADMIN"
+	UserGroupResultRolesSYSADMIN  UserGroupResultRoles = "SYS_ADMIN"
 )
 
-// Valid indicates whether the value is a known member of the UserGroupResultRole enum.
-func (e UserGroupResultRole) Valid() bool {
+// Valid indicates whether the value is a known member of the UserGroupResultRoles enum.
+func (e UserGroupResultRoles) Valid() bool {
 	switch e {
-	case UserGroupResultRoleADMIN:
+	case UserGroupResultRolesSITEADMIN:
 		return true
-	case UserGroupResultRoleSYSADMIN:
-		return true
-	case UserGroupResultRoleUSER:
+	case UserGroupResultRolesSYSADMIN:
 		return true
 	default:
 		return false
@@ -1938,64 +2733,40 @@ func (e UserGroupResultStatus) Valid() bool {
 
 // Defines values for UserLinkResultStatus.
 const (
-	UserLinkResultStatusActive   UserLinkResultStatus = "active"
-	UserLinkResultStatusDeleted  UserLinkResultStatus = "deleted"
-	UserLinkResultStatusExternal UserLinkResultStatus = "external"
-	UserLinkResultStatusPending  UserLinkResultStatus = "pending"
+	Active   UserLinkResultStatus = "active"
+	Deleted  UserLinkResultStatus = "deleted"
+	External UserLinkResultStatus = "external"
+	Pending  UserLinkResultStatus = "pending"
 )
 
 // Valid indicates whether the value is a known member of the UserLinkResultStatus enum.
 func (e UserLinkResultStatus) Valid() bool {
 	switch e {
-	case UserLinkResultStatusActive:
+	case Active:
 		return true
-	case UserLinkResultStatusDeleted:
+	case Deleted:
 		return true
-	case UserLinkResultStatusExternal:
+	case External:
 		return true
-	case UserLinkResultStatusPending:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for UserResultEffectiveRole.
-const (
-	UserResultEffectiveRoleADMIN    UserResultEffectiveRole = "ADMIN"
-	UserResultEffectiveRoleSYSADMIN UserResultEffectiveRole = "SYS_ADMIN"
-	UserResultEffectiveRoleUSER     UserResultEffectiveRole = "USER"
-)
-
-// Valid indicates whether the value is a known member of the UserResultEffectiveRole enum.
-func (e UserResultEffectiveRole) Valid() bool {
-	switch e {
-	case UserResultEffectiveRoleADMIN:
-		return true
-	case UserResultEffectiveRoleSYSADMIN:
-		return true
-	case UserResultEffectiveRoleUSER:
+	case Pending:
 		return true
 	default:
 		return false
 	}
 }
 
-// Defines values for UserResultRole.
+// Defines values for UserResultRoles.
 const (
-	ADMIN    UserResultRole = "ADMIN"
-	SYSADMIN UserResultRole = "SYS_ADMIN"
-	USER     UserResultRole = "USER"
+	SITEADMIN UserResultRoles = "SITE_ADMIN"
+	SYSADMIN  UserResultRoles = "SYS_ADMIN"
 )
 
-// Valid indicates whether the value is a known member of the UserResultRole enum.
-func (e UserResultRole) Valid() bool {
+// Valid indicates whether the value is a known member of the UserResultRoles enum.
+func (e UserResultRoles) Valid() bool {
 	switch e {
-	case ADMIN:
+	case SITEADMIN:
 		return true
 	case SYSADMIN:
-		return true
-	case USER:
 		return true
 	default:
 		return false
@@ -2044,72 +2815,120 @@ func (e WorkItemLogEntryLogType) Valid() bool {
 	}
 }
 
-// Defines values for WorkflowRoleFormWorkflowRole.
+// Defines values for WorkflowRoleFormRoles.
 const (
-	WorkflowRoleFormWorkflowRoleCONTRIBUTOR WorkflowRoleFormWorkflowRole = "CONTRIBUTOR"
-	WorkflowRoleFormWorkflowRolePUBLISHER   WorkflowRoleFormWorkflowRole = "PUBLISHER"
-	WorkflowRoleFormWorkflowRoleREADER      WorkflowRoleFormWorkflowRole = "READER"
-	WorkflowRoleFormWorkflowRoleREVIEWER    WorkflowRoleFormWorkflowRole = "REVIEWER"
+	WorkflowRoleFormRolesPUBLISHER  WorkflowRoleFormRoles = "PUBLISHER"
+	WorkflowRoleFormRolesREVIEWER   WorkflowRoleFormRoles = "REVIEWER"
+	WorkflowRoleFormRolesSPACEADMIN WorkflowRoleFormRoles = "SPACE_ADMIN"
 )
 
-// Valid indicates whether the value is a known member of the WorkflowRoleFormWorkflowRole enum.
-func (e WorkflowRoleFormWorkflowRole) Valid() bool {
+// Valid indicates whether the value is a known member of the WorkflowRoleFormRoles enum.
+func (e WorkflowRoleFormRoles) Valid() bool {
 	switch e {
-	case WorkflowRoleFormWorkflowRoleCONTRIBUTOR:
+	case WorkflowRoleFormRolesPUBLISHER:
 		return true
-	case WorkflowRoleFormWorkflowRolePUBLISHER:
+	case WorkflowRoleFormRolesREVIEWER:
 		return true
-	case WorkflowRoleFormWorkflowRoleREADER:
-		return true
-	case WorkflowRoleFormWorkflowRoleREVIEWER:
+	case WorkflowRoleFormRolesSPACEADMIN:
 		return true
 	default:
 		return false
 	}
 }
 
-// Defines values for WorkflowRoleGroupResultWorkflowRole.
+// Defines values for WorkflowRoleGroupResultRoles.
 const (
-	WorkflowRoleGroupResultWorkflowRoleCONTRIBUTOR WorkflowRoleGroupResultWorkflowRole = "CONTRIBUTOR"
-	WorkflowRoleGroupResultWorkflowRolePUBLISHER   WorkflowRoleGroupResultWorkflowRole = "PUBLISHER"
-	WorkflowRoleGroupResultWorkflowRoleREADER      WorkflowRoleGroupResultWorkflowRole = "READER"
-	WorkflowRoleGroupResultWorkflowRoleREVIEWER    WorkflowRoleGroupResultWorkflowRole = "REVIEWER"
+	WorkflowRoleGroupResultRolesPUBLISHER  WorkflowRoleGroupResultRoles = "PUBLISHER"
+	WorkflowRoleGroupResultRolesREVIEWER   WorkflowRoleGroupResultRoles = "REVIEWER"
+	WorkflowRoleGroupResultRolesSPACEADMIN WorkflowRoleGroupResultRoles = "SPACE_ADMIN"
 )
 
-// Valid indicates whether the value is a known member of the WorkflowRoleGroupResultWorkflowRole enum.
-func (e WorkflowRoleGroupResultWorkflowRole) Valid() bool {
+// Valid indicates whether the value is a known member of the WorkflowRoleGroupResultRoles enum.
+func (e WorkflowRoleGroupResultRoles) Valid() bool {
 	switch e {
-	case WorkflowRoleGroupResultWorkflowRoleCONTRIBUTOR:
+	case WorkflowRoleGroupResultRolesPUBLISHER:
 		return true
-	case WorkflowRoleGroupResultWorkflowRolePUBLISHER:
+	case WorkflowRoleGroupResultRolesREVIEWER:
 		return true
-	case WorkflowRoleGroupResultWorkflowRoleREADER:
-		return true
-	case WorkflowRoleGroupResultWorkflowRoleREVIEWER:
+	case WorkflowRoleGroupResultRolesSPACEADMIN:
 		return true
 	default:
 		return false
 	}
 }
 
-// Defines values for WorkflowRoleResultWorkflowRole.
+// Defines values for WorkflowRoleResultRoles.
 const (
-	CONTRIBUTOR WorkflowRoleResultWorkflowRole = "CONTRIBUTOR"
-	PUBLISHER   WorkflowRoleResultWorkflowRole = "PUBLISHER"
-	READER      WorkflowRoleResultWorkflowRole = "READER"
-	REVIEWER    WorkflowRoleResultWorkflowRole = "REVIEWER"
+	WorkflowRoleResultRolesPUBLISHER  WorkflowRoleResultRoles = "PUBLISHER"
+	WorkflowRoleResultRolesREVIEWER   WorkflowRoleResultRoles = "REVIEWER"
+	WorkflowRoleResultRolesSPACEADMIN WorkflowRoleResultRoles = "SPACE_ADMIN"
 )
 
-// Valid indicates whether the value is a known member of the WorkflowRoleResultWorkflowRole enum.
-func (e WorkflowRoleResultWorkflowRole) Valid() bool {
+// Valid indicates whether the value is a known member of the WorkflowRoleResultRoles enum.
+func (e WorkflowRoleResultRoles) Valid() bool {
 	switch e {
-	case CONTRIBUTOR:
+	case WorkflowRoleResultRolesPUBLISHER:
 		return true
-	case PUBLISHER:
+	case WorkflowRoleResultRolesREVIEWER:
 		return true
-	case READER:
+	case WorkflowRoleResultRolesSPACEADMIN:
 		return true
-	case REVIEWER:
+	default:
+		return false
+	}
+}
+
+// Defines values for PreviewAssetSchemaAccessImpactParamsDefaultAccess.
+const (
+	PreviewAssetSchemaAccessImpactParamsDefaultAccessNONE      PreviewAssetSchemaAccessImpactParamsDefaultAccess = "NONE"
+	PreviewAssetSchemaAccessImpactParamsDefaultAccessREAD      PreviewAssetSchemaAccessImpactParamsDefaultAccess = "READ"
+	PreviewAssetSchemaAccessImpactParamsDefaultAccessREADWRITE PreviewAssetSchemaAccessImpactParamsDefaultAccess = "READ_WRITE"
+)
+
+// Valid indicates whether the value is a known member of the PreviewAssetSchemaAccessImpactParamsDefaultAccess enum.
+func (e PreviewAssetSchemaAccessImpactParamsDefaultAccess) Valid() bool {
+	switch e {
+	case PreviewAssetSchemaAccessImpactParamsDefaultAccessNONE:
+		return true
+	case PreviewAssetSchemaAccessImpactParamsDefaultAccessREAD:
+		return true
+	case PreviewAssetSchemaAccessImpactParamsDefaultAccessREADWRITE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListAssetsParamsInactive.
+const (
+	ListAssetsParamsInactiveExclude ListAssetsParamsInactive = "exclude"
+	ListAssetsParamsInactiveInclude ListAssetsParamsInactive = "include"
+)
+
+// Valid indicates whether the value is a known member of the ListAssetsParamsInactive enum.
+func (e ListAssetsParamsInactive) Valid() bool {
+	switch e {
+	case ListAssetsParamsInactiveExclude:
+		return true
+	case ListAssetsParamsInactiveInclude:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CountHiddenAssetsParamsInactive.
+const (
+	Exclude CountHiddenAssetsParamsInactive = "exclude"
+	Include CountHiddenAssetsParamsInactive = "include"
+)
+
+// Valid indicates whether the value is a known member of the CountHiddenAssetsParamsInactive enum.
+func (e CountHiddenAssetsParamsInactive) Valid() bool {
+	switch e {
+	case Exclude:
+		return true
+	case Include:
 		return true
 	default:
 		return false
@@ -2274,43 +3093,46 @@ func (e GetPageParamsExpand) Valid() bool {
 
 // Defines values for PreviewPageCascadeImpactParamsOperation.
 const (
-	ARCHIVE         PreviewPageCascadeImpactParamsOperation = "ARCHIVE"
-	PERMANENTDELETE PreviewPageCascadeImpactParamsOperation = "PERMANENT_DELETE"
-	RESTORE         PreviewPageCascadeImpactParamsOperation = "RESTORE"
-	TRASH           PreviewPageCascadeImpactParamsOperation = "TRASH"
-	UNARCHIVE       PreviewPageCascadeImpactParamsOperation = "UNARCHIVE"
+	PreviewPageCascadeImpactParamsOperationARCHIVE         PreviewPageCascadeImpactParamsOperation = "ARCHIVE"
+	PreviewPageCascadeImpactParamsOperationPERMANENTDELETE PreviewPageCascadeImpactParamsOperation = "PERMANENT_DELETE"
+	PreviewPageCascadeImpactParamsOperationRESTORE         PreviewPageCascadeImpactParamsOperation = "RESTORE"
+	PreviewPageCascadeImpactParamsOperationTRASH           PreviewPageCascadeImpactParamsOperation = "TRASH"
+	PreviewPageCascadeImpactParamsOperationUNARCHIVE       PreviewPageCascadeImpactParamsOperation = "UNARCHIVE"
 )
 
 // Valid indicates whether the value is a known member of the PreviewPageCascadeImpactParamsOperation enum.
 func (e PreviewPageCascadeImpactParamsOperation) Valid() bool {
 	switch e {
-	case ARCHIVE:
+	case PreviewPageCascadeImpactParamsOperationARCHIVE:
 		return true
-	case PERMANENTDELETE:
+	case PreviewPageCascadeImpactParamsOperationPERMANENTDELETE:
 		return true
-	case RESTORE:
+	case PreviewPageCascadeImpactParamsOperationRESTORE:
 		return true
-	case TRASH:
+	case PreviewPageCascadeImpactParamsOperationTRASH:
 		return true
-	case UNARCHIVE:
+	case PreviewPageCascadeImpactParamsOperationUNARCHIVE:
 		return true
 	default:
 		return false
 	}
 }
 
-// Defines values for PreviewSpaceAccessImpactParamsAccessMode.
+// Defines values for PreviewSpaceAccessImpactParamsDefaultAccess.
 const (
-	ALLUSERS PreviewSpaceAccessImpactParamsAccessMode = "ALL_USERS"
-	SELECTED PreviewSpaceAccessImpactParamsAccessMode = "SELECTED"
+	PreviewSpaceAccessImpactParamsDefaultAccessNONE      PreviewSpaceAccessImpactParamsDefaultAccess = "NONE"
+	PreviewSpaceAccessImpactParamsDefaultAccessREAD      PreviewSpaceAccessImpactParamsDefaultAccess = "READ"
+	PreviewSpaceAccessImpactParamsDefaultAccessREADWRITE PreviewSpaceAccessImpactParamsDefaultAccess = "READ_WRITE"
 )
 
-// Valid indicates whether the value is a known member of the PreviewSpaceAccessImpactParamsAccessMode enum.
-func (e PreviewSpaceAccessImpactParamsAccessMode) Valid() bool {
+// Valid indicates whether the value is a known member of the PreviewSpaceAccessImpactParamsDefaultAccess enum.
+func (e PreviewSpaceAccessImpactParamsDefaultAccess) Valid() bool {
 	switch e {
-	case ALLUSERS:
+	case PreviewSpaceAccessImpactParamsDefaultAccessNONE:
 		return true
-	case SELECTED:
+	case PreviewSpaceAccessImpactParamsDefaultAccessREAD:
+		return true
+	case PreviewSpaceAccessImpactParamsDefaultAccessREADWRITE:
 		return true
 	default:
 		return false
@@ -2373,6 +3195,16 @@ func (e GetWorkflowRolesParamsInclude) Valid() bool {
 		return false
 	}
 }
+
+// AccountRoleSource defines model for AccountRoleSource.
+type AccountRoleSource struct {
+	GroupId   *int64                `json:"groupId"`
+	GroupName *string               `json:"groupName"`
+	Type      AccountRoleSourceType `json:"type"`
+}
+
+// AccountRoleSourceType defines model for AccountRoleSource.Type.
+type AccountRoleSourceType string
 
 // AddMemberForm defines model for AddMemberForm.
 type AddMemberForm struct {
@@ -2447,6 +3279,591 @@ type AssetAttributeMetadata struct {
 	Name string `json:"name"`
 }
 
+// AssetChangeActorResult Who made a change.
+type AssetChangeActorResult struct {
+	// DisplayName Current display name of the user; null unless kind is USER.
+	DisplayName *string `json:"displayName"`
+
+	// Kind A user, a user that has since been permanently deleted, or the system.
+	Kind AssetChangeActorResultKind `json:"kind"`
+
+	// UserId Id of the user; null unless kind is USER.
+	UserId *int64 `json:"userId"`
+}
+
+// AssetChangeActorResultKind A user, a user that has since been permanently deleted, or the system.
+type AssetChangeActorResultKind string
+
+// AssetChangeAsset defines model for AssetChangeAsset.
+type AssetChangeAsset struct {
+	AssetId  int64  `json:"assetId"`
+	AssetKey string `json:"assetKey"`
+
+	// Deleted True when the asset no longer exists.
+	Deleted bool   `json:"deleted"`
+	Name    string `json:"name"`
+}
+
+// AssetChangeEnumValue defines model for AssetChangeEnumValue.
+type AssetChangeEnumValue struct {
+	Color *string `json:"color"`
+	Id    int64   `json:"id"`
+	Value string  `json:"value"`
+}
+
+// AssetChangeItemResult One changed field of an asset change, with its old and new value.
+type AssetChangeItemResult struct {
+	// DataType Data type of the property at the time of the change; null for the name.
+	DataType *AssetChangeItemResultDataType `json:"dataType"`
+
+	// DescriptorId Id of the property at the time of the change; null for the name. The property may no longer exist.
+	DescriptorId *int64 `json:"descriptorId"`
+
+	// FieldKind NAME for the asset name, PROPERTY for a property.
+	FieldKind AssetChangeItemResultFieldKind `json:"fieldKind"`
+
+	// FieldName Name of the field at the time of the change.
+	FieldName string `json:"fieldName"`
+
+	// NewValue The value of a field at the time of a change. Only the field of the data type is set.
+	NewValue AssetChangeValueResult `json:"newValue"`
+
+	// OldValue The value of a field at the time of a change. Only the field of the data type is set.
+	OldValue AssetChangeValueResult `json:"oldValue"`
+}
+
+// AssetChangeItemResultDataType Data type of the property at the time of the change; null for the name.
+type AssetChangeItemResultDataType string
+
+// AssetChangeItemResultFieldKind NAME for the asset name, PROPERTY for a property.
+type AssetChangeItemResultFieldKind string
+
+// AssetChangePage defines model for AssetChangePage.
+type AssetChangePage struct {
+	Name   string `json:"name"`
+	PageId int64  `json:"pageId"`
+}
+
+// AssetChangePages defines model for AssetChangePages.
+type AssetChangePages struct {
+	// HiddenCount Number of linked pages the reader may not read now or that no longer exist.
+	HiddenCount int32 `json:"hiddenCount"`
+
+	// Visible Linked pages the reader may read now, in list order.
+	Visible []AssetChangePage `json:"visible"`
+}
+
+// AssetChangeResult One change in the Activity of an asset, with the changed fields.
+type AssetChangeResult struct {
+	// Actor Who made a change.
+	Actor AssetChangeActorResult `json:"actor"`
+
+	// HasHiddenItems Whether changes to links with assets you don't have access to were left out of items.
+	HasHiddenItems bool `json:"hasHiddenItems"`
+
+	// Id Stable id of the change.
+	Id int64 `json:"id"`
+
+	// Items The changed fields, name first, then in the order of the asset type. Empty for archive and unarchive.
+	Items []AssetChangeItemResult `json:"items"`
+
+	// Kind What happened: created, updated, archived or unarchived.
+	Kind AssetChangeResultKind `json:"kind"`
+
+	// PerformedAt When the change happened, as an ISO 8601 timestamp with offset.
+	PerformedAt time.Time `json:"performedAt"`
+}
+
+// AssetChangeResultKind What happened: created, updated, archived or unarchived.
+type AssetChangeResultKind string
+
+// AssetChangeUrlItem defines model for AssetChangeUrlItem.
+type AssetChangeUrlItem struct {
+	Label *string `json:"label"`
+	Url   string  `json:"url"`
+}
+
+// AssetChangeUser defines model for AssetChangeUser.
+type AssetChangeUser struct {
+	DisplayName string `json:"displayName"`
+	External    bool   `json:"external"`
+	UserId      *int64 `json:"userId"`
+}
+
+// AssetChangeValueResult The value of a field at the time of a change. Only the field of the data type is set.
+type AssetChangeValueResult struct {
+	// Assets Referenced assets in list order, for ASSET_REFERENCE.
+	Assets *[]AssetChangeAsset `json:"assets,omitempty"`
+
+	// Date ISO date, for DATE.
+	Date *string `json:"date,omitempty"`
+
+	// DateTime Date and time as stored, for DATE_TIME.
+	DateTime  *string               `json:"dateTime,omitempty"`
+	EnumValue *AssetChangeEnumValue `json:"enumValue,omitempty"`
+
+	// HiddenAssetCount Number of referenced assets the reader may not read, for ASSET_REFERENCE; 0 otherwise.
+	HiddenAssetCount int32 `json:"hiddenAssetCount"`
+
+	// Items URL items in list order, for URL.
+	Items *[]AssetChangeUrlItem `json:"items,omitempty"`
+
+	// Number Number with its scale, for NUMBER.
+	Number *float32          `json:"number,omitempty"`
+	Pages  *AssetChangePages `json:"pages,omitempty"`
+
+	// Text Text, for the name and TEXT.
+	Text *string `json:"text,omitempty"`
+
+	// Users Users and external names in list order, for USER_LIST.
+	Users *[]AssetChangeUser `json:"users,omitempty"`
+}
+
+// AssetDefaultTargetResult defines model for AssetDefaultTargetResult.
+type AssetDefaultTargetResult struct {
+	AssetId  int64  `json:"assetId"`
+	AssetKey string `json:"assetKey"`
+	Name     string `json:"name"`
+}
+
+// AssetForm defines model for AssetForm.
+type AssetForm struct {
+	AssetTypeId int64             `json:"assetTypeId"`
+	Name        string            `json:"name"`
+	Values      *[]AssetValueForm `json:"values,omitempty"`
+}
+
+// AssetHiddenCountResult defines model for AssetHiddenCountResult.
+type AssetHiddenCountResult struct {
+	Count int64 `json:"count"`
+}
+
+// AssetInactiveReasonResult defines model for AssetInactiveReasonResult.
+type AssetInactiveReasonResult struct {
+	EnumValueId          int64  `json:"enumValueId"`
+	Hidden               bool   `json:"hidden"`
+	Name                 string `json:"name"`
+	PropertyDescriptorId int64  `json:"propertyDescriptorId"`
+	Value                string `json:"value"`
+}
+
+// AssetNqlDocsEntry defines model for AssetNqlDocsEntry.
+type AssetNqlDocsEntry struct {
+	// Example An example query in canonical form.
+	Example string `json:"example"`
+
+	// Name The operator or problem code, or the pseudo field or function as written in NQL.
+	Name string `json:"name"`
+
+	// Text What it does or means.
+	Text string `json:"text"`
+}
+
+// AssetNqlDocsEnumValue defines model for AssetNqlDocsEnumValue.
+type AssetNqlDocsEnumValue struct {
+	// Inactive Whether an asset with this value is inactive and hidden by default.
+	Inactive bool   `json:"inactive"`
+	Value    string `json:"value"`
+}
+
+// AssetNqlDocsField defines model for AssetNqlDocsField.
+type AssetNqlDocsField struct {
+	// DataType The data type. Null when NQL can't use the field in this scope (see problem).
+	DataType *AssetNqlDocsFieldDataType `json:"dataType"`
+
+	// Message The message of NQL_INVALID for this field in this scope. Null when the field can be used.
+	Message *string `json:"message"`
+
+	// Name The field name; quote it in NQL when it contains spaces.
+	Name string `json:"name"`
+
+	// Operators The operators NQL allows on this field. Empty when NQL can't use the field in this scope.
+	Operators []AssetNqlDocsFieldOperators `json:"operators"`
+
+	// Problem Why NQL can't use the field in this scope, as in NQL_INVALID; see the topic errors. AMBIGUOUS_TYPE has two causes; message names the cause. The field has different data types in the asset types in scope: narrow the scope with type or schema, or the query with @type or @schema, to asset types in types that share one data type. One asset type has two fields that differ only in capitals: narrowing helps only when it leaves out that asset type (type and @type include subtypes); otherwise rename one of the fields. Null when the field can be used.
+	Problem *AssetNqlDocsFieldProblem `json:"problem"`
+
+	// Sortable Whether the field can follow ORDER BY.
+	Sortable bool `json:"sortable"`
+
+	// Types The field per asset type in scope, when NQL can't use it. Empty when the field can be used.
+	Types []AssetNqlDocsTypeField `json:"types"`
+
+	// Values The values of an enumeration field, in the order of the enumeration. Empty for other fields.
+	Values []AssetNqlDocsEnumValue `json:"values"`
+}
+
+// AssetNqlDocsFieldDataType The data type. Null when NQL can't use the field in this scope (see problem).
+type AssetNqlDocsFieldDataType string
+
+// AssetNqlDocsFieldOperators defines model for AssetNqlDocsField.Operators.
+type AssetNqlDocsFieldOperators string
+
+// AssetNqlDocsFieldProblem Why NQL can't use the field in this scope, as in NQL_INVALID; see the topic errors. AMBIGUOUS_TYPE has two causes; message names the cause. The field has different data types in the asset types in scope: narrow the scope with type or schema, or the query with @type or @schema, to asset types in types that share one data type. One asset type has two fields that differ only in capitals: narrowing helps only when it leaves out that asset type (type and @type include subtypes); otherwise rename one of the fields. Null when the field can be used.
+type AssetNqlDocsFieldProblem string
+
+// AssetNqlDocsResult defines model for AssetNqlDocsResult.
+type AssetNqlDocsResult struct {
+	// Fields The fields of the asset types in the scope of type or schema, each name once; a field NQL can't use in that scope has a problem. Empty without type and schema.
+	Fields []AssetNqlDocsField `json:"fields"`
+
+	// Topics The requested topic, or all topics without topic.
+	Topics []AssetNqlDocsTopic `json:"topics"`
+}
+
+// AssetNqlDocsTopic defines model for AssetNqlDocsTopic.
+type AssetNqlDocsTopic struct {
+	// Entries The operators, functions, pseudo fields or problems of the topic. Empty for the other topics.
+	Entries []AssetNqlDocsEntry `json:"entries"`
+
+	// Examples Example queries in canonical form.
+	Examples []string `json:"examples"`
+
+	// Text What the topic explains.
+	Text string `json:"text"`
+
+	// Topic The topic, as in the topic parameter.
+	Topic string `json:"topic"`
+}
+
+// AssetNqlDocsTypeField defines model for AssetNqlDocsTypeField.
+type AssetNqlDocsTypeField struct {
+	DataType AssetNqlDocsTypeFieldDataType `json:"dataType"`
+
+	// Name The field name in this asset type.
+	Name string `json:"name"`
+
+	// TypeId The asset type id.
+	TypeId int64 `json:"typeId"`
+
+	// TypeName The asset type name.
+	TypeName string `json:"typeName"`
+}
+
+// AssetNqlDocsTypeFieldDataType defines model for AssetNqlDocsTypeField.DataType.
+type AssetNqlDocsTypeFieldDataType string
+
+// AssetNqlSearchForm defines model for AssetNqlSearchForm.
+type AssetNqlSearchForm struct {
+	Archived *bool `json:"archived,omitempty"`
+
+	// Inactive include also lists inactive assets. Ignored by the hidden count, which counts what include would add.
+	Inactive *AssetNqlSearchFormInactive `json:"inactive,omitempty"`
+
+	// Nql The NQL query. A missing or null query is the empty query: all assets in scope.
+	Nql *string `json:"nql,omitempty"`
+
+	// Schema The asset schema id. Without schema and type, all assets you can read are in scope.
+	Schema *int64 `json:"schema,omitempty"`
+
+	// Type The asset list in the app filters on exactly this type. The API and the CLI include its subtypes, like @type in NQL.
+	Type *int64 `json:"type,omitempty"`
+}
+
+// AssetNqlSearchFormInactive include also lists inactive assets. Ignored by the hidden count, which counts what include would add.
+type AssetNqlSearchFormInactive string
+
+// AssetNqlValidateForm defines model for AssetNqlValidateForm.
+type AssetNqlValidateForm struct {
+	// Nql The NQL query to check. A missing or null query is the empty query.
+	Nql *string `json:"nql,omitempty"`
+
+	// Schema The asset schema id. Without schema and type, all assets you can read are in scope.
+	Schema *int64 `json:"schema,omitempty"`
+
+	// Type The asset type id. Includes its subtypes, like @type in NQL.
+	Type *int64 `json:"type,omitempty"`
+}
+
+// AssetNqlValidateResult defines model for AssetNqlValidateResult.
+type AssetNqlValidateResult struct {
+	// Nql The query in canonical form: keywords in upper case, quotes only where needed and every sort key with its direction.
+	Nql string `json:"nql"`
+}
+
+// AssetPageReferenceResult defines model for AssetPageReferenceResult.
+type AssetPageReferenceResult struct {
+	Name   string `json:"name"`
+	PageId int64  `json:"pageId"`
+
+	// Space Lowercase key of the space.
+	Space string `json:"space"`
+
+	// SpaceId Permanent id of the space.
+	SpaceId int64 `json:"spaceId"`
+}
+
+// AssetPatchForm defines model for AssetPatchForm.
+type AssetPatchForm struct {
+	// Name New name. Omit it to keep the current name.
+	Name *string `json:"name,omitempty"`
+
+	// UnsetDescriptorIds Property descriptor IDs whose value is removed.
+	UnsetDescriptorIds *[]int64 `json:"unsetDescriptorIds,omitempty"`
+
+	// Values Values to merge by propertyDescriptorId; other properties keep their value. An empty assetIds list removes only the links to assets you can see; links to other assets stay.
+	Values *[]AssetValueForm `json:"values,omitempty"`
+
+	// Version Required optimistic-lock token: the version read from GET /public/v1/assets/{id}, sent unchanged. It is opaque and grows by 2 per update. Missing yields 428 UPDATE_PRECONDITION_REQUIRED; a stale value yields 409 CONCURRENT_UPDATE.
+	Version *int64 `json:"version"`
+}
+
+// AssetPropertyDataTypeResult defines model for AssetPropertyDataTypeResult.
+type AssetPropertyDataTypeResult struct {
+	DataType AssetPropertyDataTypeResultDataType `json:"dataType"`
+}
+
+// AssetPropertyDataTypeResultDataType defines model for AssetPropertyDataTypeResult.DataType.
+type AssetPropertyDataTypeResultDataType string
+
+// AssetPropertyDefaultResult defines model for AssetPropertyDefaultResult.
+type AssetPropertyDefaultResult struct {
+	DescriptorId                     int64                      `json:"descriptorId"`
+	EffectiveDefaultAssets           []AssetDefaultTargetResult `json:"effectiveDefaultAssets"`
+	EffectiveDefaultHiddenAssetCount int32                      `json:"effectiveDefaultHiddenAssetCount"`
+	EffectiveDefaultHiddenPageCount  int32                      `json:"effectiveDefaultHiddenPageCount"`
+	EffectiveDefaultPages            []AssetPageReferenceResult `json:"effectiveDefaultPages"`
+	EffectiveDefaultPayload          DefaultValuePayload        `json:"effectiveDefaultPayload"`
+	EffectiveDefaultReferenceName    *string                    `json:"effectiveDefaultReferenceName"`
+	EffectiveDefaultSourceTypeId     *int64                     `json:"effectiveDefaultSourceTypeId"`
+	EffectiveDefaultSourceTypeName   *string                    `json:"effectiveDefaultSourceTypeName"`
+	InheritedDefaultAssets           []AssetDefaultTargetResult `json:"inheritedDefaultAssets"`
+	InheritedDefaultHiddenAssetCount int32                      `json:"inheritedDefaultHiddenAssetCount"`
+	InheritedDefaultHiddenPageCount  int32                      `json:"inheritedDefaultHiddenPageCount"`
+	InheritedDefaultPages            []AssetPageReferenceResult `json:"inheritedDefaultPages"`
+	InheritedDefaultPayload          DefaultValuePayload        `json:"inheritedDefaultPayload"`
+	InheritedDefaultReferenceName    *string                    `json:"inheritedDefaultReferenceName"`
+	InheritedDefaultSourceTypeId     *int64                     `json:"inheritedDefaultSourceTypeId"`
+	InheritedDefaultSourceTypeName   *string                    `json:"inheritedDefaultSourceTypeName"`
+}
+
+// AssetPropertyDescriptorForm defines model for AssetPropertyDescriptorForm.
+type AssetPropertyDescriptorForm struct {
+	AllowedAssetTypeId *int64                              `json:"allowedAssetTypeId,omitempty"`
+	AllowedPageTypeId  *int64                              `json:"allowedPageTypeId,omitempty"`
+	DataType           AssetPropertyDescriptorFormDataType `json:"dataType"`
+	Description        *string                             `json:"description,omitempty"`
+	DomainEnumId       *int64                              `json:"domainEnumId,omitempty"`
+	Multiple           *bool                               `json:"multiple,omitempty"`
+	Name               string                              `json:"name"`
+
+	// Required Null or omitted: false on create, keeps the value on update.
+	Required *bool `json:"required,omitempty"`
+}
+
+// AssetPropertyDescriptorFormDataType defines model for AssetPropertyDescriptorForm.DataType.
+type AssetPropertyDescriptorFormDataType string
+
+// AssetPropertyDescriptorHiddenForm defines model for AssetPropertyDescriptorHiddenForm.
+type AssetPropertyDescriptorHiddenForm struct {
+	Hidden bool `json:"hidden"`
+}
+
+// AssetPropertyDescriptorLayoutForm defines model for AssetPropertyDescriptorLayoutForm.
+type AssetPropertyDescriptorLayoutForm struct {
+	InheritedDescriptorIds []int64 `json:"inheritedDescriptorIds"`
+	OrderedDescriptorIds   []int64 `json:"orderedDescriptorIds"`
+}
+
+// AssetPropertyDescriptorResult defines model for AssetPropertyDescriptorResult.
+type AssetPropertyDescriptorResult struct {
+	AllowedAssetSchemaName *string `json:"allowedAssetSchemaName"`
+	AllowedAssetTypeId     *int64  `json:"allowedAssetTypeId"`
+	AllowedAssetTypeName   *string `json:"allowedAssetTypeName"`
+	AllowedPageTypeId      *int64  `json:"allowedPageTypeId"`
+
+	// AnchorDescriptorId Property after which the app places this property on this asset type. Informational only for an API client.
+	AnchorDescriptorId *int64                                `json:"anchorDescriptorId"`
+	AssetTypeId        int64                                 `json:"assetTypeId"`
+	DataType           AssetPropertyDescriptorResultDataType `json:"dataType"`
+	Description        *string                               `json:"description"`
+	DomainEnumId       *int64                                `json:"domainEnumId"`
+
+	// Hidden Whether the property is hidden on this asset type in the app. Informational only for an API client.
+	Hidden bool `json:"hidden"`
+
+	// HiddenByTypeName Name of the asset type that hides the property in the app. Informational only for an API client.
+	HiddenByTypeName *string `json:"hiddenByTypeName"`
+	Id               int64   `json:"id"`
+	Multiple         bool    `json:"multiple"`
+	Name             string  `json:"name"`
+	Required         bool    `json:"required"`
+
+	// SortOrder Position of the property on the asset type that declares it, as the app sorts it. Informational only for an API client; the list is already in effective order.
+	SortOrder *int32 `json:"sortOrder"`
+}
+
+// AssetPropertyDescriptorResultDataType defines model for AssetPropertyDescriptorResult.DataType.
+type AssetPropertyDescriptorResultDataType string
+
+// AssetReferenceResult defines model for AssetReferenceResult.
+type AssetReferenceResult struct {
+	AssetId         int64  `json:"assetId"`
+	AssetKey        string `json:"assetKey"`
+	AssetSchemaName string `json:"assetSchemaName"`
+	AssetTypeName   string `json:"assetTypeName"`
+	Inactive        bool   `json:"inactive"`
+	Name            string `json:"name"`
+}
+
+// AssetResult defines model for AssetResult.
+type AssetResult struct {
+	Archived bool `json:"archived"`
+
+	// ArchivedAt When the asset was archived, as an ISO 8601 timestamp with offset; null when the asset is not archived.
+	ArchivedAt  *time.Time `json:"archivedAt"`
+	AssetKey    string     `json:"assetKey"`
+	AssetTypeId int64      `json:"assetTypeId"`
+	Id          int64      `json:"id"`
+
+	// InactiveReasons Why the asset is inactive, in chain order. The asset is inactive when this list is not empty; inactive on an asset list row follows the same rule.
+	InactiveReasons []AssetInactiveReasonResult `json:"inactiveReasons"`
+	KeyNumber       int64                       `json:"keyNumber"`
+	Name            string                      `json:"name"`
+
+	// Updated When the asset last changed, as an ISO 8601 timestamp with offset.
+	Updated time.Time          `json:"updated"`
+	Values  []AssetValueResult `json:"values"`
+	Version int64              `json:"version"`
+}
+
+// AssetRowResult defines model for AssetRowResult.
+type AssetRowResult struct {
+	Archived    bool   `json:"archived"`
+	AssetKey    string `json:"assetKey"`
+	AssetTypeId int64  `json:"assetTypeId"`
+	Id          int64  `json:"id"`
+
+	// Inactive Whether the asset is inactive: true when inactiveReasons of the asset detail is not empty.
+	Inactive bool   `json:"inactive"`
+	Name     string `json:"name"`
+
+	// Updated When the asset last changed, as an ISO 8601 timestamp with offset.
+	Updated time.Time          `json:"updated"`
+	Values  []AssetValueResult `json:"values"`
+	Version int64              `json:"version"`
+}
+
+// AssetSchemaAccessForm defines model for AssetSchemaAccessForm.
+type AssetSchemaAccessForm struct {
+	AdministratorGroupIds []int64                            `json:"administratorGroupIds"`
+	AdministratorUserIds  []int64                            `json:"administratorUserIds"`
+	ConfirmOwnLoss        *bool                              `json:"confirmOwnLoss,omitempty"`
+	DefaultAccess         AssetSchemaAccessFormDefaultAccess `json:"defaultAccess"`
+	Groups                []AssetSchemaGroupGrantForm        `json:"groups"`
+	Users                 []AssetSchemaUserGrantForm         `json:"users"`
+}
+
+// AssetSchemaAccessFormDefaultAccess defines model for AssetSchemaAccessForm.DefaultAccess.
+type AssetSchemaAccessFormDefaultAccess string
+
+// AssetSchemaAccessImpactResult defines model for AssetSchemaAccessImpactResult.
+type AssetSchemaAccessImpactResult struct {
+	UsersGainingAccess int64 `json:"usersGainingAccess"`
+	UsersLosingAccess  int64 `json:"usersLosingAccess"`
+}
+
+// AssetSchemaAccessResult defines model for AssetSchemaAccessResult.
+type AssetSchemaAccessResult struct {
+	AdministratorGroups []AssetSchemaAdministratorGroupResult `json:"administratorGroups"`
+	AdministratorUsers  []AssetSchemaAdministratorUserResult  `json:"administratorUsers"`
+	DefaultAccess       AssetSchemaAccessResultDefaultAccess  `json:"defaultAccess"`
+	Groups              []AssetSchemaGroupGrantResult         `json:"groups"`
+	Users               []AssetSchemaUserGrantResult          `json:"users"`
+}
+
+// AssetSchemaAccessResultDefaultAccess defines model for AssetSchemaAccessResult.DefaultAccess.
+type AssetSchemaAccessResultDefaultAccess string
+
+// AssetSchemaAdministratorGroupResult defines model for AssetSchemaAdministratorGroupResult.
+type AssetSchemaAdministratorGroupResult struct {
+	GroupId   int64  `json:"groupId"`
+	GroupName string `json:"groupName"`
+}
+
+// AssetSchemaAdministratorUserResult defines model for AssetSchemaAdministratorUserResult.
+type AssetSchemaAdministratorUserResult struct {
+	DisplayName string `json:"displayName"`
+	UserId      int64  `json:"userId"`
+}
+
+// AssetSchemaCreateForm defines model for AssetSchemaCreateForm.
+type AssetSchemaCreateForm struct {
+	AdministratorGroupIds *[]int64 `json:"administratorGroupIds,omitempty"`
+	AdministratorUserIds  *[]int64 `json:"administratorUserIds,omitempty"`
+	Description           *string  `json:"description,omitempty"`
+	KeyPrefix             string   `json:"keyPrefix"`
+	Name                  string   `json:"name"`
+}
+
+// AssetSchemaForm defines model for AssetSchemaForm.
+type AssetSchemaForm struct {
+	Description *string `json:"description,omitempty"`
+	KeyPrefix   string  `json:"keyPrefix"`
+	Name        string  `json:"name"`
+	Version     *int64  `json:"version,omitempty"`
+}
+
+// AssetSchemaGroupGrantForm defines model for AssetSchemaGroupGrantForm.
+type AssetSchemaGroupGrantForm struct {
+	AccessLevel AssetSchemaGroupGrantFormAccessLevel `json:"accessLevel"`
+	GroupId     int64                                `json:"groupId"`
+}
+
+// AssetSchemaGroupGrantFormAccessLevel defines model for AssetSchemaGroupGrantForm.AccessLevel.
+type AssetSchemaGroupGrantFormAccessLevel string
+
+// AssetSchemaGroupGrantResult defines model for AssetSchemaGroupGrantResult.
+type AssetSchemaGroupGrantResult struct {
+	AccessLevel AssetSchemaGroupGrantResultAccessLevel `json:"accessLevel"`
+	GroupId     int64                                  `json:"groupId"`
+	GroupName   string                                 `json:"groupName"`
+}
+
+// AssetSchemaGroupGrantResultAccessLevel defines model for AssetSchemaGroupGrantResult.AccessLevel.
+type AssetSchemaGroupGrantResultAccessLevel string
+
+// AssetSchemaResult defines model for AssetSchemaResult.
+type AssetSchemaResult struct {
+	CanDeleteAssets        bool                                `json:"canDeleteAssets"`
+	CanManageAccess        bool                                `json:"canManageAccess"`
+	CanManageStructure     bool                                `json:"canManageStructure"`
+	CurrentUserAccess      *AssetSchemaResultCurrentUserAccess `json:"currentUserAccess"`
+	CurrentUserSchemaAdmin bool                                `json:"currentUserSchemaAdmin"`
+	DefaultAccess          AssetSchemaResultDefaultAccess      `json:"defaultAccess"`
+	Description            *string                             `json:"description"`
+	Id                     int64                               `json:"id"`
+	KeyPrefix              string                              `json:"keyPrefix"`
+	KeysIssued             bool                                `json:"keysIssued"`
+	Name                   string                              `json:"name"`
+	Version                int64                               `json:"version"`
+}
+
+// AssetSchemaResultCurrentUserAccess defines model for AssetSchemaResult.CurrentUserAccess.
+type AssetSchemaResultCurrentUserAccess string
+
+// AssetSchemaResultDefaultAccess defines model for AssetSchemaResult.DefaultAccess.
+type AssetSchemaResultDefaultAccess string
+
+// AssetSchemaUserGrantForm defines model for AssetSchemaUserGrantForm.
+type AssetSchemaUserGrantForm struct {
+	AccessLevel AssetSchemaUserGrantFormAccessLevel `json:"accessLevel"`
+	UserId      int64                               `json:"userId"`
+}
+
+// AssetSchemaUserGrantFormAccessLevel defines model for AssetSchemaUserGrantForm.AccessLevel.
+type AssetSchemaUserGrantFormAccessLevel string
+
+// AssetSchemaUserGrantResult defines model for AssetSchemaUserGrantResult.
+type AssetSchemaUserGrantResult struct {
+	AccessLevel AssetSchemaUserGrantResultAccessLevel `json:"accessLevel"`
+	DisplayName string                                `json:"displayName"`
+	UserId      int64                                 `json:"userId"`
+}
+
+// AssetSchemaUserGrantResultAccessLevel defines model for AssetSchemaUserGrantResult.AccessLevel.
+type AssetSchemaUserGrantResultAccessLevel string
+
 // AssetSearchRequest defines model for AssetSearchRequest.
 type AssetSearchRequest struct {
 	Aql        *string `json:"aql,omitempty"`
@@ -2454,6 +3871,98 @@ type AssetSearchRequest struct {
 	Page       *int32  `json:"page,omitempty"`
 	PageSize   *int32  `json:"pageSize,omitempty"`
 }
+
+// AssetTypeForm defines model for AssetTypeForm.
+type AssetTypeForm struct {
+	AbstractType bool    `json:"abstractType"`
+	Description  *string `json:"description,omitempty"`
+	Name         string  `json:"name"`
+	ParentId     *int64  `json:"parentId,omitempty"`
+}
+
+// AssetTypeResult defines model for AssetTypeResult.
+type AssetTypeResult struct {
+	AbstractType  bool              `json:"abstractType"`
+	AssetSchemaId int64             `json:"assetSchemaId"`
+	Children      []AssetTypeResult `json:"children"`
+	Description   *string           `json:"description"`
+	Id            int64             `json:"id"`
+	Name          string            `json:"name"`
+
+	// OwnCount Number of active assets of exactly this asset type, as the app shows it. Informational only for an API client.
+	OwnCount int64  `json:"ownCount"`
+	ParentId *int64 `json:"parentId"`
+	Version  int64  `json:"version"`
+}
+
+// AssetUserLinkForm defines model for AssetUserLinkForm.
+type AssetUserLinkForm struct {
+	ExternalDisplayName *string `json:"externalDisplayName,omitempty"`
+	UserId              *int64  `json:"userId,omitempty"`
+}
+
+// AssetUserLinkResult defines model for AssetUserLinkResult.
+type AssetUserLinkResult struct {
+	DisplayName string                    `json:"displayName"`
+	Id          int64                     `json:"id"`
+	SortOrder   int32                     `json:"sortOrder"`
+	Status      AssetUserLinkResultStatus `json:"status"`
+	UserId      *int64                    `json:"userId"`
+}
+
+// AssetUserLinkResultStatus defines model for AssetUserLinkResult.Status.
+type AssetUserLinkResultStatus string
+
+// AssetValueForm defines model for AssetValueForm.
+type AssetValueForm struct {
+	AssetIds             *[]int64              `json:"assetIds,omitempty"`
+	DateTimeValue        *string               `json:"dateTimeValue,omitempty"`
+	DateValue            *openapi_types.Date   `json:"dateValue,omitempty"`
+	EnumValueId          *int64                `json:"enumValueId,omitempty"`
+	Items                *[]AssetValueItemForm `json:"items,omitempty"`
+	NumericValue         *float32              `json:"numericValue,omitempty"`
+	PageIds              *[]int64              `json:"pageIds,omitempty"`
+	PropertyDescriptorId int64                 `json:"propertyDescriptorId"`
+	TextValue            *string               `json:"textValue,omitempty"`
+	UserLinks            *[]AssetUserLinkForm  `json:"userLinks,omitempty"`
+}
+
+// AssetValueItemForm defines model for AssetValueItemForm.
+type AssetValueItemForm struct {
+	Label *string `json:"label,omitempty"`
+	Url   string  `json:"url"`
+}
+
+// AssetValueItemResult defines model for AssetValueItemResult.
+type AssetValueItemResult struct {
+	Id        int64   `json:"id"`
+	Label     *string `json:"label"`
+	SortOrder int32   `json:"sortOrder"`
+	Url       string  `json:"url"`
+}
+
+// AssetValueResult defines model for AssetValueResult.
+type AssetValueResult struct {
+	AssetReferences []AssetReferenceResult   `json:"assetReferences"`
+	DataType        AssetValueResultDataType `json:"dataType"`
+	DateValue       *openapi_types.Date      `json:"dateValue"`
+
+	// EnumValueDisplay ENUM only: the name of the enumeration value of enumValueId. Left out for other data types and when the property has no value.
+	EnumValueDisplay     *string                    `json:"enumValueDisplay,omitempty"`
+	EnumValueId          *int64                     `json:"enumValueId"`
+	HiddenAssetCount     int32                      `json:"hiddenAssetCount"`
+	HiddenPageCount      int32                      `json:"hiddenPageCount"`
+	Items                []AssetValueItemResult     `json:"items"`
+	Name                 string                     `json:"name"`
+	NumericValue         *float32                   `json:"numericValue"`
+	PageReferences       []AssetPageReferenceResult `json:"pageReferences"`
+	PropertyDescriptorId int64                      `json:"propertyDescriptorId"`
+	TextValue            *string                    `json:"textValue"`
+	UserLinks            []AssetUserLinkResult      `json:"userLinks"`
+}
+
+// AssetValueResultDataType defines model for AssetValueResult.DataType.
+type AssetValueResultDataType string
 
 // AtRiskDescriptorResult defines model for AtRiskDescriptorResult.
 type AtRiskDescriptorResult struct {
@@ -2701,31 +4210,41 @@ type ContentValidationResult struct {
 	Diagnostics []ContentDiagnostic `json:"diagnostics"`
 }
 
+// DefaultValueItem defines model for DefaultValueItem.
+type DefaultValueItem struct {
+	Label *string `json:"label,omitempty"`
+	Url   string  `json:"url"`
+}
+
 // DefaultValuePayload defines model for DefaultValuePayload.
 type DefaultValuePayload struct {
-	DateValue          *string  `json:"dateValue,omitempty"`
-	EnumValueId        *int64   `json:"enumValueId,omitempty"`
-	EnumValueIds       *[]int64 `json:"enumValueIds,omitempty"`
-	NumericValue       *float32 `json:"numericValue,omitempty"`
-	PageIds            *[]int64 `json:"pageIds,omitempty"`
-	SelectedPageTypeId *int64   `json:"selectedPageTypeId,omitempty"`
-	TextValue          *string  `json:"textValue,omitempty"`
-	UserToken          *string  `json:"userToken,omitempty"`
-	Version            int32    `json:"version"`
+	AssetIds           *[]int64            `json:"assetIds,omitempty"`
+	DateValue          *string             `json:"dateValue,omitempty"`
+	EnumValueId        *int64              `json:"enumValueId,omitempty"`
+	EnumValueIds       *[]int64            `json:"enumValueIds,omitempty"`
+	Items              *[]DefaultValueItem `json:"items,omitempty"`
+	NumericValue       *float32            `json:"numericValue,omitempty"`
+	PageIds            *[]int64            `json:"pageIds,omitempty"`
+	SelectedPageTypeId *int64              `json:"selectedPageTypeId,omitempty"`
+	TextValue          *string             `json:"textValue,omitempty"`
+	UserToken          *string             `json:"userToken,omitempty"`
+	Version            int32               `json:"version"`
 }
 
 // DefaultValueSetForm defines model for DefaultValueSetForm.
 type DefaultValueSetForm struct {
-	DateValue   *string `json:"dateValue,omitempty"`
-	EnumValueId *int64  `json:"enumValueId,omitempty"`
+	AssetIds    *[]int64 `json:"assetIds,omitempty"`
+	DateValue   *string  `json:"dateValue,omitempty"`
+	EnumValueId *int64   `json:"enumValueId,omitempty"`
 
 	// EnumValueIds Enumeration value ids for an ENUM_LIST default.
-	EnumValueIds       *[]int64 `json:"enumValueIds,omitempty"`
-	NumericValue       *float32 `json:"numericValue,omitempty"`
-	PageIds            *[]int64 `json:"pageIds,omitempty"`
-	SelectedPageTypeId *int64   `json:"selectedPageTypeId,omitempty"`
-	TextValue          *string  `json:"textValue,omitempty"`
-	UserToken          *string  `json:"userToken,omitempty"`
+	EnumValueIds       *[]int64            `json:"enumValueIds,omitempty"`
+	Items              *[]DefaultValueItem `json:"items,omitempty"`
+	NumericValue       *float32            `json:"numericValue,omitempty"`
+	PageIds            *[]int64            `json:"pageIds,omitempty"`
+	SelectedPageTypeId *int64              `json:"selectedPageTypeId,omitempty"`
+	TextValue          *string             `json:"textValue,omitempty"`
+	UserToken          *string             `json:"userToken,omitempty"`
 }
 
 // DescriptorEntry defines model for DescriptorEntry.
@@ -2768,15 +4287,21 @@ type DisplayColumnResultDataType string
 type DomainEnumForm struct {
 	Name   string                `json:"name"`
 	Values []DomainEnumValueForm `json:"values"`
+
+	// Version Version from the last read. Optional; when stale, the update is rejected with 409. Ignored on create.
+	Version *int64 `json:"version,omitempty"`
 }
 
 // DomainEnumResult defines model for DomainEnumResult.
 type DomainEnumResult struct {
-	Id             int64                   `json:"id"`
-	Name           string                  `json:"name"`
-	OriginSpaceId  *int64                  `json:"originSpaceId,omitempty"`
-	OriginSpaceKey *string                 `json:"originSpaceKey,omitempty"`
-	Values         []DomainEnumValueResult `json:"values"`
+	Id             int64                         `json:"id"`
+	Name           string                        `json:"name"`
+	OriginSpaceId  *int64                        `json:"originSpaceId,omitempty"`
+	OriginSpaceKey *string                       `json:"originSpaceKey,omitempty"`
+	Values         []DomainEnumValueDetailResult `json:"values"`
+
+	// Version Current version. Send it with the next update.
+	Version int64 `json:"version"`
 }
 
 // DomainEnumUsagesResult defines model for DomainEnumUsagesResult.
@@ -2787,12 +4312,26 @@ type DomainEnumUsagesResult struct {
 	WorkItemTypes       []WorkItemTypeEntry `json:"workItemTypes"`
 }
 
+// DomainEnumValueDetailResult defines model for DomainEnumValueDetailResult.
+type DomainEnumValueDetailResult struct {
+	Color *string `json:"color"`
+	Id    int64   `json:"id"`
+
+	// Inactive Whether the value marks an asset as inactive. Has no effect on pages and tasks.
+	Inactive  bool   `json:"inactive"`
+	SortOrder int32  `json:"sortOrder"`
+	Value     string `json:"value"`
+}
+
 // DomainEnumValueForm defines model for DomainEnumValueForm.
 type DomainEnumValueForm struct {
-	Color     *string `json:"color,omitempty"`
-	Id        *int64  `json:"id,omitempty"`
-	SortOrder int32   `json:"sortOrder"`
-	Value     string  `json:"value"`
+	Color *string `json:"color,omitempty"`
+	Id    *int64  `json:"id,omitempty"`
+
+	// Inactive Marks the value as inactive for assets. Omitted: an existing value keeps its flag, a new value is active. Has no effect on pages and tasks.
+	Inactive  *bool  `json:"inactive,omitempty"`
+	SortOrder int32  `json:"sortOrder"`
+	Value     string `json:"value"`
 }
 
 // DomainEnumValueResult defines model for DomainEnumValueResult.
@@ -2805,12 +4344,12 @@ type DomainEnumValueResult struct {
 
 // DomainEnumWithValuesListResult defines model for DomainEnumWithValuesListResult.
 type DomainEnumWithValuesListResult struct {
-	Id             int64                    `json:"id"`
-	Name           string                   `json:"name"`
-	OriginSpaceId  *int64                   `json:"originSpaceId,omitempty"`
-	OriginSpaceKey *string                  `json:"originSpaceKey,omitempty"`
-	ValueCount     int32                    `json:"valueCount"`
-	Values         *[]DomainEnumValueResult `json:"values,omitempty"`
+	Id             int64                          `json:"id"`
+	Name           string                         `json:"name"`
+	OriginSpaceId  *int64                         `json:"originSpaceId,omitempty"`
+	OriginSpaceKey *string                        `json:"originSpaceKey,omitempty"`
+	ValueCount     int32                          `json:"valueCount"`
+	Values         *[]DomainEnumValueDetailResult `json:"values,omitempty"`
 }
 
 // DraftPageResult defines model for DraftPageResult.
@@ -2826,6 +4365,15 @@ type DraftPageResult struct {
 	// SpaceId Permanent id of the space.
 	SpaceId int64 `json:"spaceId"`
 }
+
+// EffectiveAccountRole defines model for EffectiveAccountRole.
+type EffectiveAccountRole struct {
+	Role    EffectiveAccountRoleRole `json:"role"`
+	Sources []AccountRoleSource      `json:"sources"`
+}
+
+// EffectiveAccountRoleRole defines model for EffectiveAccountRole.Role.
+type EffectiveAccountRoleRole string
 
 // EligibleUserResult defines model for EligibleUserResult.
 type EligibleUserResult struct {
@@ -2957,13 +4505,13 @@ type GoogleLoginStatusResult struct {
 
 // GroupRoleSource defines model for GroupRoleSource.
 type GroupRoleSource struct {
-	Id           int64                       `json:"id"`
-	Name         string                      `json:"name"`
-	WorkflowRole GroupRoleSourceWorkflowRole `json:"workflowRole"`
+	Id    int64                  `json:"id"`
+	Name  string                 `json:"name"`
+	Roles []GroupRoleSourceRoles `json:"roles"`
 }
 
-// GroupRoleSourceWorkflowRole defines model for GroupRoleSource.WorkflowRole.
-type GroupRoleSourceWorkflowRole string
+// GroupRoleSourceRoles defines model for GroupRoleSource.Roles.
+type GroupRoleSourceRoles string
 
 // ImageData defines model for ImageData.
 type ImageData struct {
@@ -3007,14 +4555,14 @@ type InternalUserForm struct {
 	CreationMode InternalUserFormCreationMode `json:"creationMode"`
 	DisplayName  string                       `json:"displayName"`
 	Email        openapi_types.Email          `json:"email"`
-	Role         InternalUserFormRole         `json:"role"`
+	Roles        []InternalUserFormRoles      `json:"roles"`
 }
 
 // InternalUserFormCreationMode defines model for InternalUserForm.CreationMode.
 type InternalUserFormCreationMode string
 
-// InternalUserFormRole defines model for InternalUserForm.Role.
-type InternalUserFormRole string
+// InternalUserFormRoles defines model for InternalUserForm.Roles.
+type InternalUserFormRoles string
 
 // JiraAsset defines model for JiraAsset.
 type JiraAsset struct {
@@ -3122,22 +4670,24 @@ type MacroAttributeSchemaType string
 
 // MacroData defines model for MacroData.
 type MacroData struct {
-	ChildrenInstances map[string]ChildrenInstanceData   `json:"childrenInstances"`
-	Enums             map[string]EnumMacroData          `json:"enums"`
-	ExcerptIncludes   map[string]ExcerptIncludeData     `json:"excerptIncludes"`
-	FileAttachments   map[string]FileAttachmentData     `json:"fileAttachments"`
-	Images            map[string]ImageData              `json:"images"`
-	IncludePages      map[string]IncludePageData        `json:"includePages"`
-	JiraAssets        map[string]JiraAssetsMacroData    `json:"jiraAssets"`
-	JiraAssetsByKey   map[string]JiraAsset              `json:"jiraAssetsByKey"`
-	JiraIssues        map[string]JiraIssuesMacroData    `json:"jiraIssues"`
-	JiraIssuesByKey   map[string]JiraIssue              `json:"jiraIssuesByKey"`
-	PageSelector      map[string]PageSelectorMacroData  `json:"pageSelector"`
-	PageTasks         map[string]PageTasksMacroData     `json:"pageTasks"`
-	PageWorkItems     map[string][]PageWorkItemResult   `json:"pageWorkItems"`
-	Pagelinks         map[string]PageLinkData           `json:"pagelinks"`
-	ProgressRings     map[string]ProgressRingMacroData  `json:"progressRings"`
-	PropertyChains    map[string]PropertyChainMacroData `json:"propertyChains"`
+	AssetLinks        map[string]PropertyAssetReferenceResult `json:"assetLinks"`
+	ChildrenInstances map[string]ChildrenInstanceData         `json:"childrenInstances"`
+	Enums             map[string]EnumMacroData                `json:"enums"`
+	ExcerptIncludes   map[string]ExcerptIncludeData           `json:"excerptIncludes"`
+	FileAttachments   map[string]FileAttachmentData           `json:"fileAttachments"`
+	HiddenAssetIds    []int64                                 `json:"hiddenAssetIds"`
+	Images            map[string]ImageData                    `json:"images"`
+	IncludePages      map[string]IncludePageData              `json:"includePages"`
+	JiraAssets        map[string]JiraAssetsMacroData          `json:"jiraAssets"`
+	JiraAssetsByKey   map[string]JiraAsset                    `json:"jiraAssetsByKey"`
+	JiraIssues        map[string]JiraIssuesMacroData          `json:"jiraIssues"`
+	JiraIssuesByKey   map[string]JiraIssue                    `json:"jiraIssuesByKey"`
+	PageSelector      map[string]PageSelectorMacroData        `json:"pageSelector"`
+	PageTasks         map[string]PageTasksMacroData           `json:"pageTasks"`
+	PageWorkItems     map[string][]PageWorkItemResult         `json:"pageWorkItems"`
+	Pagelinks         map[string]PageLinkData                 `json:"pagelinks"`
+	ProgressRings     map[string]ProgressRingMacroData        `json:"progressRings"`
+	PropertyChains    map[string]PropertyChainMacroData       `json:"propertyChains"`
 }
 
 // MacroDocResult defines model for MacroDocResult.
@@ -3259,6 +4809,36 @@ type PageArchivedWithBreadcrumbResult struct {
 	Sort             *SortObject                     `json:"sort,omitempty"`
 	TotalElements    *int64                          `json:"totalElements,omitempty"`
 	TotalPages       *int32                          `json:"totalPages,omitempty"`
+}
+
+// PageAssetChangeResult defines model for PageAssetChangeResult.
+type PageAssetChangeResult struct {
+	Content          *[]AssetChangeResult `json:"content,omitempty"`
+	Empty            *bool                `json:"empty,omitempty"`
+	First            *bool                `json:"first,omitempty"`
+	Last             *bool                `json:"last,omitempty"`
+	Number           *int32               `json:"number,omitempty"`
+	NumberOfElements *int32               `json:"numberOfElements,omitempty"`
+	Pageable         *PageableObject      `json:"pageable,omitempty"`
+	Size             *int32               `json:"size,omitempty"`
+	Sort             *SortObject          `json:"sort,omitempty"`
+	TotalElements    *int64               `json:"totalElements,omitempty"`
+	TotalPages       *int32               `json:"totalPages,omitempty"`
+}
+
+// PageAssetRowResult defines model for PageAssetRowResult.
+type PageAssetRowResult struct {
+	Content          *[]AssetRowResult `json:"content,omitempty"`
+	Empty            *bool             `json:"empty,omitempty"`
+	First            *bool             `json:"first,omitempty"`
+	Last             *bool             `json:"last,omitempty"`
+	Number           *int32            `json:"number,omitempty"`
+	NumberOfElements *int32            `json:"numberOfElements,omitempty"`
+	Pageable         *PageableObject   `json:"pageable,omitempty"`
+	Size             *int32            `json:"size,omitempty"`
+	Sort             *SortObject       `json:"sort,omitempty"`
+	TotalElements    *int64            `json:"totalElements,omitempty"`
+	TotalPages       *int32            `json:"totalPages,omitempty"`
 }
 
 // PageCreateForm defines model for PageCreateForm.
@@ -3802,6 +5382,7 @@ type PageVersionDetailResult struct {
 	PropertyValuesSnapshot     string    `json:"propertyValuesSnapshot"`
 	RestoredFromRevisionNumber *int32    `json:"restoredFromRevisionNumber"`
 	VersionNumber              int64     `json:"versionNumber"`
+	WasPublished               bool      `json:"wasPublished"`
 }
 
 // PageVersionListResult defines model for PageVersionListResult.
@@ -3810,6 +5391,7 @@ type PageVersionListResult struct {
 	CreatedAt                  time.Time `json:"createdAt"`
 	RestoredFromRevisionNumber *int32    `json:"restoredFromRevisionNumber"`
 	VersionNumber              int64     `json:"versionNumber"`
+	WasPublished               bool      `json:"wasPublished"`
 }
 
 // PageWorkItemAssigneeResult defines model for PageWorkItemAssigneeResult.
@@ -3996,7 +5578,7 @@ type ProblemDetail struct {
 	EntityType *string `json:"entityType,omitempty"`
 	ErrorCode  *string `json:"errorCode,omitempty"`
 
-	// Errors Field-level validation errors returned by bean-validation failures.
+	// Errors Field-level validation errors returned by bean-validation failures. Also present on REQUIRED_PROPERTIES_EMPTY, where field is the name of the empty required property.
 	Errors *[]struct {
 		// Field The name of the request field that failed validation.
 		Field *string `json:"field,omitempty"`
@@ -4032,6 +5614,9 @@ type ProblemDetail struct {
 
 	// MinValue Lower bound when the descriptor configures one (NUMBER_OUT_OF_RANGE).
 	MinValue *float32 `json:"minValue,omitempty"`
+
+	// PropertyDescriptorIds Ids of the required properties that are empty (REQUIRED_PROPERTIES_EMPTY).
+	PropertyDescriptorIds *[]int64 `json:"propertyDescriptorIds,omitempty"`
 
 	// Reason Machine-readable sub-reason, e.g. UNKNOWN_KEYS or MULTI_SORT_FORBIDDEN.
 	Reason *string `json:"reason,omitempty"`
@@ -4091,6 +5676,16 @@ type ProgressRingMacroData struct {
 	Total               int64            `json:"total"`
 }
 
+// PropertyAssetReferenceResult defines model for PropertyAssetReferenceResult.
+type PropertyAssetReferenceResult struct {
+	AssetId         int64  `json:"assetId"`
+	AssetKey        string `json:"assetKey"`
+	AssetSchemaName string `json:"assetSchemaName"`
+	AssetTypeName   string `json:"assetTypeName"`
+	Inactive        bool   `json:"inactive"`
+	Name            string `json:"name"`
+}
+
 // PropertyChainMacroData defines model for PropertyChainMacroData.
 type PropertyChainMacroData struct {
 	DisplayColumns            []DisplayColumnResult `json:"displayColumns"`
@@ -4101,6 +5696,8 @@ type PropertyChainMacroData struct {
 
 // PropertyDescriptorForm defines model for PropertyDescriptorForm.
 type PropertyDescriptorForm struct {
+	// AllowedAssetTypeId Allowed asset type of an ASSET_REFERENCE property, subtypes included. Required for ASSET_REFERENCE, not allowed for other data types.
+	AllowedAssetTypeId           *int64            `json:"allowedAssetTypeId,omitempty"`
 	AllowedPageTypeId            *int64            `json:"allowedPageTypeId,omitempty"`
 	ChainLinks                   *[]ChainLinkInput `json:"chainLinks,omitempty"`
 	ColorBands                   *[]ColorBandInput `json:"colorBands,omitempty"`
@@ -4126,9 +5723,12 @@ type PropertyDescriptorForm struct {
 	// PageReferenceLimit Maximum number of referenced pages shown in tables. PAGE_OUTGOING values are not cut by this limit; for PAGE_INCOMING, PAGE_SELECTOR and PROPERTY_CHAIN the value holds the first N.
 	PageReferenceLimit         *int32                                            `json:"pageReferenceLimit,omitempty"`
 	PageReferenceSortDirection *PropertyDescriptorFormPageReferenceSortDirection `json:"pageReferenceSortDirection,omitempty"`
-	SourceWorkItemTypeId       *int64                                            `json:"sourceWorkItemTypeId,omitempty"`
-	Triggers                   *[]ConditionalEnumTriggerInput                    `json:"triggers,omitempty"`
-	TypeSourceDescriptorId     *int64                                            `json:"typeSourceDescriptorId,omitempty"`
+
+	// Required Whether a page must have a value for this property. Null or omitted: on create false, on update keep the existing value. True is refused for data types without an own value, such as CALCULATED and PAGE_INCOMING.
+	Required               *bool                          `json:"required,omitempty"`
+	SourceWorkItemTypeId   *int64                         `json:"sourceWorkItemTypeId,omitempty"`
+	Triggers               *[]ConditionalEnumTriggerInput `json:"triggers,omitempty"`
+	TypeSourceDescriptorId *int64                         `json:"typeSourceDescriptorId,omitempty"`
 }
 
 // PropertyDescriptorFormDataType defines model for PropertyDescriptorForm.DataType.
@@ -4142,8 +5742,14 @@ type PropertyDescriptorFormPageReferenceSortDirection string
 
 // PropertyDescriptorResult defines model for PropertyDescriptorResult.
 type PropertyDescriptorResult struct {
-	AllowedPageTypeId              *int64                                `json:"allowedPageTypeId"`
-	AllowedPageTypeName            *string                               `json:"allowedPageTypeName"`
+	AllowedAssetSchemaName *string `json:"allowedAssetSchemaName,omitempty"`
+	AllowedAssetTypeId     *int64  `json:"allowedAssetTypeId,omitempty"`
+	AllowedAssetTypeName   *string `json:"allowedAssetTypeName,omitempty"`
+	AllowedPageTypeId      *int64  `json:"allowedPageTypeId"`
+	AllowedPageTypeName    *string `json:"allowedPageTypeName"`
+
+	// CanLinkAssets Whether the current user may link a new asset to this property: true for an ASSET_REFERENCE property on a page or in the creation of a page when the user reads the asset schema of its allowed asset type; false for every other data type and outside a page.
+	CanLinkAssets                  bool                                  `json:"canLinkAssets"`
 	Category                       PropertyDescriptorResultCategory      `json:"category"`
 	ChainLinks                     []ChainLinkResult                     `json:"chainLinks"`
 	Chainable                      bool                                  `json:"chainable"`
@@ -4180,6 +5786,7 @@ type PropertyDescriptorResult struct {
 	// PageReferenceLimit Maximum number of referenced pages shown in tables. PAGE_OUTGOING values are not cut by this limit; for PAGE_INCOMING, PAGE_SELECTOR and PROPERTY_CHAIN the value holds the first N.
 	PageReferenceLimit         *int32                                              `json:"pageReferenceLimit"`
 	PageReferenceSortDirection *PropertyDescriptorResultPageReferenceSortDirection `json:"pageReferenceSortDirection"`
+	Required                   bool                                                `json:"required"`
 	SortOrder                  int32                                               `json:"sortOrder"`
 	SourceWorkItemTypeId       *int64                                              `json:"sourceWorkItemTypeId"`
 	SourceWorkItemTypeName     *string                                             `json:"sourceWorkItemTypeName"`
@@ -4222,6 +5829,8 @@ type PropertyTypeDefaultResultState string
 
 // PropertyValueEditForm defines model for PropertyValueEditForm.
 type PropertyValueEditForm struct {
+	// AssetIds ASSET_REFERENCE only: the target asset ids in list order; the order is kept. An empty list removes the visible links; links to archived targets or to targets outside the allowed asset type stay stored. Unsetting the property removes all its links. Ignored for other data types. There is no public asset endpoint yet: asset ids come from existing values.
+	AssetIds       *[]int64              `json:"assetIds,omitempty"`
 	DateTimeValue  *string               `json:"dateTimeValue,omitempty"`
 	DateValue      *openapi_types.Date   `json:"dateValue,omitempty"`
 	DisplayColumns *[]DisplayColumnInput `json:"displayColumns,omitempty"`
@@ -4242,6 +5851,8 @@ type PropertyValueEditForm struct {
 
 // PropertyValueForm defines model for PropertyValueForm.
 type PropertyValueForm struct {
+	// AssetIds ASSET_REFERENCE only: the target asset ids in list order; the order is kept. An empty list removes the visible links; links to archived targets or to targets outside the allowed asset type stay stored. Unsetting the property removes all its links. Ignored for other data types. There is no public asset endpoint yet: asset ids come from existing values.
+	AssetIds       *[]int64              `json:"assetIds,omitempty"`
 	DateTimeValue  *string               `json:"dateTimeValue,omitempty"`
 	DateValue      *openapi_types.Date   `json:"dateValue,omitempty"`
 	DisplayColumns *[]DisplayColumnInput `json:"displayColumns,omitempty"`
@@ -4261,17 +5872,22 @@ type PropertyValueForm struct {
 
 // PropertyValueResult defines model for PropertyValueResult.
 type PropertyValueResult struct {
-	CalcStatus                *PropertyValueResultCalcStatus   `json:"calcStatus"`
-	ColorBands                *[]ColorBandResult               `json:"colorBands"`
-	DataType                  PropertyValueResultDataType      `json:"dataType"`
-	DateTimeValue             *string                          `json:"dateTimeValue"`
-	DateValue                 *openapi_types.Date              `json:"dateValue"`
-	Decimals                  *int32                           `json:"decimals"`
-	DisplayColumns            []DisplayColumnResult            `json:"displayColumns"`
-	EnumValueColor            *string                          `json:"enumValueColor"`
-	EnumValueDisplay          *string                          `json:"enumValueDisplay"`
-	EnumValueId               *int64                           `json:"enumValueId"`
-	EnumValues                []EnumValueResult                `json:"enumValues"`
+	// AssetReferences ASSET_REFERENCE only: the visible target assets in list order. A target that is archived or outside the allowed asset type stays stored but is not returned.
+	AssetReferences  *[]PropertyAssetReferenceResult `json:"assetReferences,omitempty"`
+	CalcStatus       *PropertyValueResultCalcStatus  `json:"calcStatus"`
+	ColorBands       *[]ColorBandResult              `json:"colorBands"`
+	DataType         PropertyValueResultDataType     `json:"dataType"`
+	DateTimeValue    *string                         `json:"dateTimeValue"`
+	DateValue        *openapi_types.Date             `json:"dateValue"`
+	Decimals         *int32                          `json:"decimals"`
+	DisplayColumns   []DisplayColumnResult           `json:"displayColumns"`
+	EnumValueColor   *string                         `json:"enumValueColor"`
+	EnumValueDisplay *string                         `json:"enumValueDisplay"`
+	EnumValueId      *int64                          `json:"enumValueId"`
+	EnumValues       []EnumValueResult               `json:"enumValues"`
+
+	// HiddenAssetCount assetReferences can differ per reader; hiddenAssetCount counts the references the reader may not see.
+	HiddenAssetCount          *int32                           `json:"hiddenAssetCount,omitempty"`
 	Id                        *int64                           `json:"id"`
 	MacroData                 MacroData                        `json:"macroData"`
 	NameColumnWidthPercentage *int32                           `json:"nameColumnWidthPercentage"`
@@ -4352,22 +5968,19 @@ type PublicContentValidationFormTargetContext string
 // PublicInternalUserCreatedResult defines model for PublicInternalUserCreatedResult.
 type PublicInternalUserCreatedResult struct {
 	// ActivationEmailExpiresAt Expiry of the activation token that was issued with the activation email. Null when no activation email was sent (creationMode other than SEND_ACTIVATION_EMAIL).
-	ActivationEmailExpiresAt *time.Time                                    `json:"activationEmailExpiresAt"`
-	Authenticated            bool                                          `json:"authenticated"`
-	DisplayName              string                                        `json:"displayName"`
-	EffectiveRole            *PublicInternalUserCreatedResultEffectiveRole `json:"effectiveRole"`
-	Email                    string                                        `json:"email"`
-	Id                       int64                                         `json:"id"`
-	Role                     PublicInternalUserCreatedResultRole           `json:"role"`
-	SpaceRoles               *[]SpaceRoleResult                            `json:"spaceRoles,omitempty"`
-	Status                   PublicInternalUserCreatedResultStatus         `json:"status"`
+	ActivationEmailExpiresAt *time.Time                             `json:"activationEmailExpiresAt"`
+	Authenticated            bool                                   `json:"authenticated"`
+	DisplayName              string                                 `json:"displayName"`
+	EffectiveRoles           *[]EffectiveAccountRole                `json:"effectiveRoles"`
+	Email                    string                                 `json:"email"`
+	Id                       int64                                  `json:"id"`
+	Roles                    []PublicInternalUserCreatedResultRoles `json:"roles"`
+	SpaceRoles               *[]SpaceRoleResult                     `json:"spaceRoles,omitempty"`
+	Status                   PublicInternalUserCreatedResultStatus  `json:"status"`
 }
 
-// PublicInternalUserCreatedResultEffectiveRole defines model for PublicInternalUserCreatedResult.EffectiveRole.
-type PublicInternalUserCreatedResultEffectiveRole string
-
-// PublicInternalUserCreatedResultRole defines model for PublicInternalUserCreatedResult.Role.
-type PublicInternalUserCreatedResultRole string
+// PublicInternalUserCreatedResultRoles defines model for PublicInternalUserCreatedResult.Roles.
+type PublicInternalUserCreatedResultRoles string
 
 // PublicInternalUserCreatedResultStatus defines model for PublicInternalUserCreatedResult.Status.
 type PublicInternalUserCreatedResultStatus string
@@ -4507,45 +6120,39 @@ type PublicRevisionSnapshotResult struct {
 
 // PublicUserCompositeResult defines model for PublicUserCompositeResult.
 type PublicUserCompositeResult struct {
-	UnderscoreErrors *map[string]ExpandError                 `json:"_errors,omitempty"`
-	Authenticated    bool                                    `json:"authenticated"`
-	DisplayName      string                                  `json:"displayName"`
-	EffectiveRole    *PublicUserCompositeResultEffectiveRole `json:"effectiveRole"`
-	Email            string                                  `json:"email"`
-	Groups           *[]UserGroupResult                      `json:"groups,omitempty"`
-	Id               int64                                   `json:"id"`
-	Role             PublicUserCompositeResultRole           `json:"role"`
-	SpaceRoles       *[]SpaceRoleResult                      `json:"spaceRoles,omitempty"`
-	Status           PublicUserCompositeResultStatus         `json:"status"`
+	UnderscoreErrors *map[string]ExpandError          `json:"_errors,omitempty"`
+	Authenticated    bool                             `json:"authenticated"`
+	DisplayName      string                           `json:"displayName"`
+	EffectiveRoles   *[]EffectiveAccountRole          `json:"effectiveRoles"`
+	Email            string                           `json:"email"`
+	Groups           *[]UserGroupResult               `json:"groups,omitempty"`
+	Id               int64                            `json:"id"`
+	Roles            []PublicUserCompositeResultRoles `json:"roles"`
+	SpaceRoles       *[]SpaceRoleResult               `json:"spaceRoles,omitempty"`
+	Status           PublicUserCompositeResultStatus  `json:"status"`
 }
 
-// PublicUserCompositeResultEffectiveRole defines model for PublicUserCompositeResult.EffectiveRole.
-type PublicUserCompositeResultEffectiveRole string
-
-// PublicUserCompositeResultRole defines model for PublicUserCompositeResult.Role.
-type PublicUserCompositeResultRole string
+// PublicUserCompositeResultRoles defines model for PublicUserCompositeResult.Roles.
+type PublicUserCompositeResultRoles string
 
 // PublicUserCompositeResultStatus defines model for PublicUserCompositeResult.Status.
 type PublicUserCompositeResultStatus string
 
 // PublicUserMeResult defines model for PublicUserMeResult.
 type PublicUserMeResult struct {
-	ApiKey        ApiKeyMeta                       `json:"apiKey"`
-	Authenticated bool                             `json:"authenticated"`
-	DisplayName   string                           `json:"displayName"`
-	EffectiveRole *PublicUserMeResultEffectiveRole `json:"effectiveRole"`
-	Email         string                           `json:"email"`
-	Id            int64                            `json:"id"`
-	Role          PublicUserMeResultRole           `json:"role"`
-	SpaceRoles    *[]SpaceRoleResult               `json:"spaceRoles,omitempty"`
-	Status        PublicUserMeResultStatus         `json:"status"`
+	ApiKey         ApiKeyMeta                `json:"apiKey"`
+	Authenticated  bool                      `json:"authenticated"`
+	DisplayName    string                    `json:"displayName"`
+	EffectiveRoles *[]EffectiveAccountRole   `json:"effectiveRoles"`
+	Email          string                    `json:"email"`
+	Id             int64                     `json:"id"`
+	Roles          []PublicUserMeResultRoles `json:"roles"`
+	SpaceRoles     *[]SpaceRoleResult        `json:"spaceRoles,omitempty"`
+	Status         PublicUserMeResultStatus  `json:"status"`
 }
 
-// PublicUserMeResultEffectiveRole defines model for PublicUserMeResult.EffectiveRole.
-type PublicUserMeResultEffectiveRole string
-
-// PublicUserMeResultRole defines model for PublicUserMeResult.Role.
-type PublicUserMeResultRole string
+// PublicUserMeResultRoles defines model for PublicUserMeResult.Roles.
+type PublicUserMeResultRoles string
 
 // PublicUserMeResultStatus defines model for PublicUserMeResult.Status.
 type PublicUserMeResultStatus string
@@ -4630,16 +6237,16 @@ type SortObject struct {
 
 // SpaceAccessForm defines model for SpaceAccessForm.
 type SpaceAccessForm struct {
-	AccessMode            SpaceAccessFormAccessMode `json:"accessMode"`
-	AdministratorGroupIds []int64                   `json:"administratorGroupIds"`
-	AdministratorUserIds  []int64                   `json:"administratorUserIds"`
-	ConfirmOwnLoss        *bool                     `json:"confirmOwnLoss,omitempty"`
-	Groups                []SpaceGroupGrantForm     `json:"groups"`
-	Users                 []SpaceUserGrantForm      `json:"users"`
+	AdministratorGroupIds []int64                      `json:"administratorGroupIds"`
+	AdministratorUserIds  []int64                      `json:"administratorUserIds"`
+	ConfirmOwnLoss        *bool                        `json:"confirmOwnLoss,omitempty"`
+	DefaultAccess         SpaceAccessFormDefaultAccess `json:"defaultAccess"`
+	Groups                []SpaceGroupGrantForm        `json:"groups"`
+	Users                 []SpaceUserGrantForm         `json:"users"`
 }
 
-// SpaceAccessFormAccessMode defines model for SpaceAccessForm.AccessMode.
-type SpaceAccessFormAccessMode string
+// SpaceAccessFormDefaultAccess defines model for SpaceAccessForm.DefaultAccess.
+type SpaceAccessFormDefaultAccess string
 
 // SpaceAccessImpactResult defines model for SpaceAccessImpactResult.
 type SpaceAccessImpactResult struct {
@@ -4649,15 +6256,27 @@ type SpaceAccessImpactResult struct {
 
 // SpaceAccessResult defines model for SpaceAccessResult.
 type SpaceAccessResult struct {
-	AccessMode          SpaceAccessResultAccessMode `json:"accessMode"`
-	AdministratorGroups []SpaceGroupGrantResult     `json:"administratorGroups"`
-	AdministratorUsers  []SpaceUserGrantResult      `json:"administratorUsers"`
-	Groups              []SpaceGroupGrantResult     `json:"groups"`
-	Users               []SpaceUserGrantResult      `json:"users"`
+	AdministratorGroups []SpaceAdministratorGroupResult `json:"administratorGroups"`
+	AdministratorUsers  []SpaceAdministratorUserResult  `json:"administratorUsers"`
+	DefaultAccess       SpaceAccessResultDefaultAccess  `json:"defaultAccess"`
+	Groups              []SpaceGroupGrantResult         `json:"groups"`
+	Users               []SpaceUserGrantResult          `json:"users"`
 }
 
-// SpaceAccessResultAccessMode defines model for SpaceAccessResult.AccessMode.
-type SpaceAccessResultAccessMode string
+// SpaceAccessResultDefaultAccess defines model for SpaceAccessResult.DefaultAccess.
+type SpaceAccessResultDefaultAccess string
+
+// SpaceAdministratorGroupResult defines model for SpaceAdministratorGroupResult.
+type SpaceAdministratorGroupResult struct {
+	GroupId   int64  `json:"groupId"`
+	GroupName string `json:"groupName"`
+}
+
+// SpaceAdministratorUserResult defines model for SpaceAdministratorUserResult.
+type SpaceAdministratorUserResult struct {
+	DisplayName string `json:"displayName"`
+	UserId      int64  `json:"userId"`
+}
 
 // SpaceAppearanceForm defines model for SpaceAppearanceForm.
 type SpaceAppearanceForm struct {
@@ -4681,15 +6300,15 @@ type SpaceDomainEnumResult struct {
 
 // SpaceForm defines model for SpaceForm.
 type SpaceForm struct {
-	AccessMode       SpaceFormAccessMode `json:"accessMode"`
-	Color            *string             `json:"color,omitempty"`
-	InitialsOverride *string             `json:"initialsOverride,omitempty"`
-	Key              string              `json:"key"`
-	Name             string              `json:"name"`
+	Color            *string                `json:"color,omitempty"`
+	DefaultAccess    SpaceFormDefaultAccess `json:"defaultAccess"`
+	InitialsOverride *string                `json:"initialsOverride,omitempty"`
+	Key              string                 `json:"key"`
+	Name             string                 `json:"name"`
 }
 
-// SpaceFormAccessMode defines model for SpaceForm.AccessMode.
-type SpaceFormAccessMode string
+// SpaceFormDefaultAccess defines model for SpaceForm.DefaultAccess.
+type SpaceFormDefaultAccess string
 
 // SpaceGroupGrantForm defines model for SpaceGroupGrantForm.
 type SpaceGroupGrantForm struct {
@@ -4723,6 +6342,17 @@ type SpaceImageResult struct {
 	Size        int64   `json:"size"`
 }
 
+// SpaceLandingImageResult defines model for SpaceLandingImageResult.
+type SpaceLandingImageResult struct {
+	ContentHash string    `json:"contentHash"`
+	ContentType string    `json:"contentType"`
+	Created     time.Time `json:"created"`
+	Filename    *string   `json:"filename"`
+	Id          int64     `json:"id"`
+	Size        int64     `json:"size"`
+	Url         string    `json:"url"`
+}
+
 // SpacePageTypeResult defines model for SpacePageTypeResult.
 type SpacePageTypeResult struct {
 	AbstractType bool   `json:"abstractType"`
@@ -4750,38 +6380,39 @@ type SpaceRef struct {
 
 // SpaceResult defines model for SpaceResult.
 type SpaceResult struct {
-	AccessMode       SpaceResultAccessMode `json:"accessMode"`
-	ActivePageCount  *int64                `json:"activePageCount,omitempty"`
-	ArchivedCount    *int64                `json:"archivedCount,omitempty"`
-	Color            string                `json:"color"`
-	DeletedAt        *time.Time            `json:"deletedAt,omitempty"`
-	Hidden           bool                  `json:"hidden"`
-	Id               int64                 `json:"id"`
-	ImageHash        *string               `json:"imageHash"`
-	Initials         string                `json:"initials"`
-	InitialsOverride *string               `json:"initialsOverride"`
-	IsDefault        bool                  `json:"isDefault"`
-	Key              string                `json:"key"`
-	Name             string                `json:"name"`
-	TrashCount       *int64                `json:"trashCount,omitempty"`
+	ActivePageCount  *int64                   `json:"activePageCount,omitempty"`
+	ArchivedCount    *int64                   `json:"archivedCount,omitempty"`
+	Color            string                   `json:"color"`
+	DefaultAccess    SpaceResultDefaultAccess `json:"defaultAccess"`
+	DeletedAt        *time.Time               `json:"deletedAt,omitempty"`
+	Hidden           bool                     `json:"hidden"`
+	Id               int64                    `json:"id"`
+	ImageHash        *string                  `json:"imageHash"`
+	Initials         string                   `json:"initials"`
+	InitialsOverride *string                  `json:"initialsOverride"`
+	IsDefault        bool                     `json:"isDefault"`
+	Key              string                   `json:"key"`
+	Name             string                   `json:"name"`
+	TrashCount       *int64                   `json:"trashCount,omitempty"`
 }
 
-// SpaceResultAccessMode defines model for SpaceResult.AccessMode.
-type SpaceResultAccessMode string
+// SpaceResultDefaultAccess defines model for SpaceResult.DefaultAccess.
+type SpaceResultDefaultAccess string
 
 // SpaceRoleResult defines model for SpaceRoleResult.
 type SpaceRoleResult struct {
-	DirectRole    *SpaceRoleResultDirectRole   `json:"directRole,omitempty"`
-	EffectiveRole SpaceRoleResultEffectiveRole `json:"effectiveRole"`
-	Space         SpaceRef                     `json:"space"`
-	ViaGroups     []GroupRoleSource            `json:"viaGroups"`
+	AccessMissing  bool                            `json:"accessMissing"`
+	DirectRoles    []SpaceRoleResultDirectRoles    `json:"directRoles"`
+	EffectiveRoles []SpaceRoleResultEffectiveRoles `json:"effectiveRoles"`
+	Space          SpaceRef                        `json:"space"`
+	ViaGroups      []GroupRoleSource               `json:"viaGroups"`
 }
 
-// SpaceRoleResultDirectRole defines model for SpaceRoleResult.DirectRole.
-type SpaceRoleResultDirectRole string
+// SpaceRoleResultDirectRoles defines model for SpaceRoleResult.DirectRoles.
+type SpaceRoleResultDirectRoles string
 
-// SpaceRoleResultEffectiveRole defines model for SpaceRoleResult.EffectiveRole.
-type SpaceRoleResultEffectiveRole string
+// SpaceRoleResultEffectiveRoles defines model for SpaceRoleResult.EffectiveRoles.
+type SpaceRoleResultEffectiveRoles string
 
 // SpaceUserGrantForm defines model for SpaceUserGrantForm.
 type SpaceUserGrantForm struct {
@@ -4826,11 +6457,20 @@ type TransferVerificationForm struct {
 
 // TransitionForm defines model for TransitionForm.
 type TransitionForm struct {
-	Comment      *string                    `json:"comment,omitempty"`
+	// Action How to move an IN_REVIEW version back to STORED: RETURN (Reviewer with read access, non-empty comment required, also for own work) or RETRACT (Read & write access, no comment required). Omitted means RETURN. Not allowed for any other transition.
+	Action *TransitionFormAction `json:"action,omitempty"`
+
+	// Comment Reason for the transition. Required when returning a version to the author.
+	Comment *string `json:"comment,omitempty"`
+
+	// TargetStatus The status the working version moves to.
 	TargetStatus TransitionFormTargetStatus `json:"targetStatus"`
 }
 
-// TransitionFormTargetStatus defines model for TransitionForm.TargetStatus.
+// TransitionFormAction How to move an IN_REVIEW version back to STORED: RETURN (Reviewer with read access, non-empty comment required, also for own work) or RETRACT (Read & write access, no comment required). Omitted means RETURN. Not allowed for any other transition.
+type TransitionFormAction string
+
+// TransitionFormTargetStatus The status the working version moves to.
 type TransitionFormTargetStatus string
 
 // TrashWithBreadcrumbResult defines model for TrashWithBreadcrumbResult.
@@ -4870,39 +6510,40 @@ type UserForm struct {
 	DisplayName  string                `json:"displayName"`
 	Email        openapi_types.Email   `json:"email"`
 	Password     *string               `json:"password,omitempty"`
-	Role         UserFormRole          `json:"role"`
+	Roles        []UserFormRoles       `json:"roles"`
 }
 
 // UserFormCreationMode defines model for UserForm.CreationMode.
 type UserFormCreationMode string
 
-// UserFormRole defines model for UserForm.Role.
-type UserFormRole string
+// UserFormRoles defines model for UserForm.Roles.
+type UserFormRoles string
 
 // UserGroupForm defines model for UserGroupForm.
 type UserGroupForm struct {
-	Description *string            `json:"description,omitempty"`
-	Name        string             `json:"name"`
-	Role        *UserGroupFormRole `json:"role,omitempty"`
+	Description *string               `json:"description,omitempty"`
+	Name        string                `json:"name"`
+	Roles       *[]UserGroupFormRoles `json:"roles,omitempty"`
 }
 
-// UserGroupFormRole defines model for UserGroupForm.Role.
-type UserGroupFormRole string
+// UserGroupFormRoles defines model for UserGroupForm.Roles.
+type UserGroupFormRoles string
 
 // UserGroupResult defines model for UserGroupResult.
 type UserGroupResult struct {
-	Description *string               `json:"description"`
-	Id          int64                 `json:"id"`
-	MemberCount int32                 `json:"memberCount"`
-	Members     *[]UserResult         `json:"members"`
-	Name        string                `json:"name"`
-	Role        *UserGroupResultRole  `json:"role"`
-	SpaceRoles  *[]SpaceRoleResult    `json:"spaceRoles,omitempty"`
-	Status      UserGroupResultStatus `json:"status"`
+	Description    *string                 `json:"description"`
+	EffectiveRoles *[]EffectiveAccountRole `json:"effectiveRoles"`
+	Id             int64                   `json:"id"`
+	MemberCount    int32                   `json:"memberCount"`
+	Members        *[]UserResult           `json:"members"`
+	Name           string                  `json:"name"`
+	Roles          []UserGroupResultRoles  `json:"roles"`
+	SpaceRoles     *[]SpaceRoleResult      `json:"spaceRoles,omitempty"`
+	Status         UserGroupResultStatus   `json:"status"`
 }
 
-// UserGroupResultRole defines model for UserGroupResult.Role.
-type UserGroupResultRole string
+// UserGroupResultRoles defines model for UserGroupResult.Roles.
+type UserGroupResultRoles string
 
 // UserGroupResultStatus defines model for UserGroupResult.Status.
 type UserGroupResultStatus string
@@ -4926,21 +6567,18 @@ type UserLinkResultStatus string
 
 // UserResult defines model for UserResult.
 type UserResult struct {
-	Authenticated bool                     `json:"authenticated"`
-	DisplayName   string                   `json:"displayName"`
-	EffectiveRole *UserResultEffectiveRole `json:"effectiveRole"`
-	Email         string                   `json:"email"`
-	Id            int64                    `json:"id"`
-	Role          UserResultRole           `json:"role"`
-	SpaceRoles    *[]SpaceRoleResult       `json:"spaceRoles,omitempty"`
-	Status        UserResultStatus         `json:"status"`
+	Authenticated  bool                    `json:"authenticated"`
+	DisplayName    string                  `json:"displayName"`
+	EffectiveRoles *[]EffectiveAccountRole `json:"effectiveRoles"`
+	Email          string                  `json:"email"`
+	Id             int64                   `json:"id"`
+	Roles          []UserResultRoles       `json:"roles"`
+	SpaceRoles     *[]SpaceRoleResult      `json:"spaceRoles,omitempty"`
+	Status         UserResultStatus        `json:"status"`
 }
 
-// UserResultEffectiveRole defines model for UserResult.EffectiveRole.
-type UserResultEffectiveRole string
-
-// UserResultRole defines model for UserResult.Role.
-type UserResultRole string
+// UserResultRoles defines model for UserResult.Roles.
+type UserResultRoles string
 
 // UserResultStatus defines model for UserResult.Status.
 type UserResultStatus string
@@ -5087,32 +6725,33 @@ type WorkflowItemResult struct {
 
 // WorkflowRoleForm defines model for WorkflowRoleForm.
 type WorkflowRoleForm struct {
-	WorkflowRole *WorkflowRoleFormWorkflowRole `json:"workflowRole,omitempty"`
+	Roles []WorkflowRoleFormRoles `json:"roles"`
 }
 
-// WorkflowRoleFormWorkflowRole defines model for WorkflowRoleForm.WorkflowRole.
-type WorkflowRoleFormWorkflowRole string
+// WorkflowRoleFormRoles defines model for WorkflowRoleForm.Roles.
+type WorkflowRoleFormRoles string
 
 // WorkflowRoleGroupResult defines model for WorkflowRoleGroupResult.
 type WorkflowRoleGroupResult struct {
-	Id           int64                                `json:"id"`
-	Name         string                               `json:"name"`
-	WorkflowRole *WorkflowRoleGroupResultWorkflowRole `json:"workflowRole"`
+	Id    int64                          `json:"id"`
+	Name  string                         `json:"name"`
+	Roles []WorkflowRoleGroupResultRoles `json:"roles"`
 }
 
-// WorkflowRoleGroupResultWorkflowRole defines model for WorkflowRoleGroupResult.WorkflowRole.
-type WorkflowRoleGroupResultWorkflowRole string
+// WorkflowRoleGroupResultRoles defines model for WorkflowRoleGroupResult.Roles.
+type WorkflowRoleGroupResultRoles string
 
 // WorkflowRoleResult defines model for WorkflowRoleResult.
 type WorkflowRoleResult struct {
-	DisplayName  string                          `json:"displayName"`
-	Email        string                          `json:"email"`
-	Id           int64                           `json:"id"`
-	WorkflowRole *WorkflowRoleResultWorkflowRole `json:"workflowRole"`
+	AccessMissing bool                      `json:"accessMissing"`
+	DisplayName   string                    `json:"displayName"`
+	Email         string                    `json:"email"`
+	Id            int64                     `json:"id"`
+	Roles         []WorkflowRoleResultRoles `json:"roles"`
 }
 
-// WorkflowRoleResultWorkflowRole defines model for WorkflowRoleResult.WorkflowRole.
-type WorkflowRoleResultWorkflowRole string
+// WorkflowRoleResultRoles defines model for WorkflowRoleResult.Roles.
+type WorkflowRoleResultRoles string
 
 // bearerContextKey is the context key for bearer security scheme
 type bearerContextKey string
@@ -5152,6 +6791,99 @@ type ListTrashParams struct {
 	// Space Key of the space whose trash to list. Needs an administrator account or an administrator of that space. Without it all spaces are listed (administrator account only).
 	Space *string `form:"space,omitempty" json:"space,omitempty"`
 
+	// Page Zero-based page index (0..N)
+	Page *int `form:"page,omitempty" json:"page,omitempty"`
+
+	// Size The size of the page to be returned
+	Size *int `form:"size,omitempty" json:"size,omitempty"`
+
+	// Sort Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.
+	Sort *[]string `form:"sort,omitempty" json:"sort,omitempty"`
+}
+
+// PreviewAssetSchemaAccessImpactParams defines parameters for PreviewAssetSchemaAccessImpact.
+type PreviewAssetSchemaAccessImpactParams struct {
+	DefaultAccess PreviewAssetSchemaAccessImpactParamsDefaultAccess `form:"defaultAccess" json:"defaultAccess"`
+	UserIds       *[]int64                                          `form:"userIds,omitempty" json:"userIds,omitempty"`
+	GroupIds      *[]int64                                          `form:"groupIds,omitempty" json:"groupIds,omitempty"`
+}
+
+// PreviewAssetSchemaAccessImpactParamsDefaultAccess defines parameters for PreviewAssetSchemaAccessImpact.
+type PreviewAssetSchemaAccessImpactParamsDefaultAccess string
+
+// ListAssetsParams defines parameters for ListAssets.
+type ListAssetsParams struct {
+	// Nql The NQL query. A missing or null query is the empty query: all assets in scope.
+	Nql *string `form:"nql,omitempty" json:"nql,omitempty"`
+
+	// Schema The asset schema id. Without schema and type, all assets you can read are in scope.
+	Schema *int64 `form:"schema,omitempty" json:"schema,omitempty"`
+
+	// Type The asset list in the app filters on exactly this type. The API and the CLI include its subtypes, like @type in NQL.
+	Type *int64 `form:"type,omitempty" json:"type,omitempty"`
+
+	// Inactive include also lists inactive assets. Ignored by the hidden count, which counts what include would add.
+	Inactive *ListAssetsParamsInactive `form:"inactive,omitempty" json:"inactive,omitempty"`
+	Archived *bool                     `form:"archived,omitempty" json:"archived,omitempty"`
+
+	// Page Zero-based page index (0..N)
+	Page *int `form:"page,omitempty" json:"page,omitempty"`
+
+	// Size The size of the page to be returned
+	Size *int `form:"size,omitempty" json:"size,omitempty"`
+
+	// Sort Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.
+	Sort *[]string `form:"sort,omitempty" json:"sort,omitempty"`
+}
+
+// ListAssetsParamsInactive defines parameters for ListAssets.
+type ListAssetsParamsInactive string
+
+// CountHiddenAssetsParams defines parameters for CountHiddenAssets.
+type CountHiddenAssetsParams struct {
+	// Nql The NQL query. A missing or null query is the empty query: all assets in scope.
+	Nql *string `form:"nql,omitempty" json:"nql,omitempty"`
+
+	// Schema The asset schema id. Without schema and type, all assets you can read are in scope.
+	Schema *int64 `form:"schema,omitempty" json:"schema,omitempty"`
+
+	// Type The asset list in the app filters on exactly this type. The API and the CLI include its subtypes, like @type in NQL.
+	Type *int64 `form:"type,omitempty" json:"type,omitempty"`
+
+	// Inactive include also lists inactive assets. Ignored by the hidden count, which counts what include would add.
+	Inactive *CountHiddenAssetsParamsInactive `form:"inactive,omitempty" json:"inactive,omitempty"`
+	Archived *bool                            `form:"archived,omitempty" json:"archived,omitempty"`
+}
+
+// CountHiddenAssetsParamsInactive defines parameters for CountHiddenAssets.
+type CountHiddenAssetsParamsInactive string
+
+// GetAssetNqlDocsParams defines parameters for GetAssetNqlDocs.
+type GetAssetNqlDocsParams struct {
+	// Topic One topic, such as grammar or operators. Without topic, all topics. An unknown topic yields 400 with the valid topics.
+	Topic *string `form:"topic,omitempty" json:"topic,omitempty"`
+
+	// Type The asset type id: adds the fields of the type. The asset list in the app filters on exactly this type. The API and the CLI include its subtypes, like @type in NQL.
+	Type *int64 `form:"type,omitempty" json:"type,omitempty"`
+
+	// Schema The asset schema id: adds the fields of its asset types.
+	Schema *int64 `form:"schema,omitempty" json:"schema,omitempty"`
+}
+
+// SearchAssetsParams defines parameters for SearchAssets.
+type SearchAssetsParams struct {
+	// Page Zero-based page index (0..N)
+	Page *int `form:"page,omitempty" json:"page,omitempty"`
+
+	// Size The size of the page to be returned
+	Size *int `form:"size,omitempty" json:"size,omitempty"`
+
+	// Sort Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.
+	Sort *[]string `form:"sort,omitempty" json:"sort,omitempty"`
+}
+
+// ListAssetChangesParams defines parameters for ListAssetChanges.
+type ListAssetChangesParams struct {
 	// Page Zero-based page index (0..N)
 	Page *int `form:"page,omitempty" json:"page,omitempty"`
 
@@ -5348,6 +7080,16 @@ type GetPageRevisionsParams struct {
 	Compare *string `form:"compare,omitempty" json:"compare,omitempty"`
 }
 
+// RestorePageVersionParams defines parameters for RestorePageVersion.
+type RestorePageVersionParams struct {
+	ConfirmReplaceDraft *bool `form:"confirmReplaceDraft,omitempty" json:"confirmReplaceDraft,omitempty"`
+}
+
+// RestorePageVersionAsDraftParams defines parameters for RestorePageVersionAsDraft.
+type RestorePageVersionAsDraftParams struct {
+	ConfirmReplaceDraft *bool `form:"confirmReplaceDraft,omitempty" json:"confirmReplaceDraft,omitempty"`
+}
+
 // ListPageFileAttachmentsParams defines parameters for ListPageFileAttachments.
 type ListPageFileAttachmentsParams struct {
 	// Page Zero-based page index (0..N)
@@ -5402,13 +7144,13 @@ type UpdateSpaceParams struct {
 
 // PreviewSpaceAccessImpactParams defines parameters for PreviewSpaceAccessImpact.
 type PreviewSpaceAccessImpactParams struct {
-	AccessMode PreviewSpaceAccessImpactParamsAccessMode `form:"accessMode" json:"accessMode"`
-	UserIds    *[]int64                                 `form:"userIds,omitempty" json:"userIds,omitempty"`
-	GroupIds   *[]int64                                 `form:"groupIds,omitempty" json:"groupIds,omitempty"`
+	DefaultAccess PreviewSpaceAccessImpactParamsDefaultAccess `form:"defaultAccess" json:"defaultAccess"`
+	UserIds       *[]int64                                    `form:"userIds,omitempty" json:"userIds,omitempty"`
+	GroupIds      *[]int64                                    `form:"groupIds,omitempty" json:"groupIds,omitempty"`
 }
 
-// PreviewSpaceAccessImpactParamsAccessMode defines parameters for PreviewSpaceAccessImpact.
-type PreviewSpaceAccessImpactParamsAccessMode string
+// PreviewSpaceAccessImpactParamsDefaultAccess defines parameters for PreviewSpaceAccessImpact.
+type PreviewSpaceAccessImpactParamsDefaultAccess string
 
 // DownloadSpaceImageParams defines parameters for DownloadSpaceImage.
 type DownloadSpaceImageParams struct {
@@ -5423,6 +7165,16 @@ type SetSpaceImageMultipartBody struct {
 // UpdateSpaceLandingParams defines parameters for UpdateSpaceLanding.
 type UpdateSpaceLandingParams struct {
 	XNormatikSettingsToken *string `json:"X-Normatik-Settings-Token,omitempty"`
+}
+
+// UploadSpaceLandingImageMultipartBody defines parameters for UploadSpaceLandingImage.
+type UploadSpaceLandingImageMultipartBody struct {
+	File openapi_types.File `json:"file"`
+}
+
+// DownloadSpaceLandingImageParams defines parameters for DownloadSpaceLandingImage.
+type DownloadSpaceLandingImageParams struct {
+	IfNoneMatch *string `json:"If-None-Match,omitempty"`
 }
 
 // ListUsersParams defines parameters for ListUsers.
@@ -5587,6 +7339,51 @@ type GetWorkflowReviewItemsParams struct {
 	// Sort Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.
 	Sort *[]string `form:"sort,omitempty" json:"sort,omitempty"`
 }
+
+// CreateAssetSchemaJSONRequestBody defines body for CreateAssetSchema for application/json ContentType.
+type CreateAssetSchemaJSONRequestBody = AssetSchemaCreateForm
+
+// UpdateAssetSchemaJSONRequestBody defines body for UpdateAssetSchema for application/json ContentType.
+type UpdateAssetSchemaJSONRequestBody = AssetSchemaForm
+
+// UpdateAssetSchemaAccessJSONRequestBody defines body for UpdateAssetSchemaAccess for application/json ContentType.
+type UpdateAssetSchemaAccessJSONRequestBody = AssetSchemaAccessForm
+
+// CreateAssetTypeJSONRequestBody defines body for CreateAssetType for application/json ContentType.
+type CreateAssetTypeJSONRequestBody = AssetTypeForm
+
+// UpdateAssetTypeJSONRequestBody defines body for UpdateAssetType for application/json ContentType.
+type UpdateAssetTypeJSONRequestBody = AssetTypeForm
+
+// CreateAssetPropertyDescriptorJSONRequestBody defines body for CreateAssetPropertyDescriptor for application/json ContentType.
+type CreateAssetPropertyDescriptorJSONRequestBody = AssetPropertyDescriptorForm
+
+// UpdateAssetPropertyDescriptorLayoutJSONRequestBody defines body for UpdateAssetPropertyDescriptorLayout for application/json ContentType.
+type UpdateAssetPropertyDescriptorLayoutJSONRequestBody = AssetPropertyDescriptorLayoutForm
+
+// UpdateAssetPropertyDescriptorJSONRequestBody defines body for UpdateAssetPropertyDescriptor for application/json ContentType.
+type UpdateAssetPropertyDescriptorJSONRequestBody = AssetPropertyDescriptorForm
+
+// SetAssetPropertyDefaultJSONRequestBody defines body for SetAssetPropertyDefault for application/json ContentType.
+type SetAssetPropertyDefaultJSONRequestBody = DefaultValueSetForm
+
+// SetAssetPropertyDescriptorHiddenJSONRequestBody defines body for SetAssetPropertyDescriptorHidden for application/json ContentType.
+type SetAssetPropertyDescriptorHiddenJSONRequestBody = AssetPropertyDescriptorHiddenForm
+
+// CreateAssetJSONRequestBody defines body for CreateAsset for application/json ContentType.
+type CreateAssetJSONRequestBody = AssetForm
+
+// ValidateAssetNqlJSONRequestBody defines body for ValidateAssetNql for application/json ContentType.
+type ValidateAssetNqlJSONRequestBody = AssetNqlValidateForm
+
+// SearchAssetsJSONRequestBody defines body for SearchAssets for application/json ContentType.
+type SearchAssetsJSONRequestBody = AssetNqlSearchForm
+
+// CountHiddenSearchAssetsJSONRequestBody defines body for CountHiddenSearchAssets for application/json ContentType.
+type CountHiddenSearchAssetsJSONRequestBody = AssetNqlSearchForm
+
+// PatchAssetJSONRequestBody defines body for PatchAsset for application/json ContentType.
+type PatchAssetJSONRequestBody = AssetPatchForm
 
 // ValidateContentJSONRequestBody defines body for ValidateContent for application/json ContentType.
 type ValidateContentJSONRequestBody = PublicContentValidationForm
@@ -5756,6 +7553,9 @@ type SetSpaceImageMultipartRequestBody SetSpaceImageMultipartBody
 // UpdateSpaceLandingJSONRequestBody defines body for UpdateSpaceLanding for application/json ContentType.
 type UpdateSpaceLandingJSONRequestBody = LandingSettingsForm
 
+// UploadSpaceLandingImageMultipartRequestBody defines body for UploadSpaceLandingImage for multipart/form-data ContentType.
+type UploadSpaceLandingImageMultipartRequestBody UploadSpaceLandingImageMultipartBody
+
 // CreateSpacePageTypeJSONRequestBody defines body for CreateSpacePageType for application/json ContentType.
 type CreateSpacePageTypeJSONRequestBody = PageTypeForm
 
@@ -5873,6 +7673,147 @@ type ClientInterface interface {
 
 	// ListTrash request
 	ListTrash(ctx context.Context, params *ListTrashParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAssetSchemas request
+	ListAssetSchemas(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAssetSchemaWithBody request with any body
+	CreateAssetSchemaWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreateAssetSchema(ctx context.Context, body CreateAssetSchemaJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAssetSchema request
+	DeleteAssetSchema(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAssetSchemaWithBody request with any body
+	UpdateAssetSchemaWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdateAssetSchema(ctx context.Context, id int64, body UpdateAssetSchemaJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAssetSchemaAccess request
+	GetAssetSchemaAccess(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAssetSchemaAccessWithBody request with any body
+	UpdateAssetSchemaAccessWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdateAssetSchemaAccess(ctx context.Context, id int64, body UpdateAssetSchemaAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PreviewAssetSchemaAccessImpact request
+	PreviewAssetSchemaAccessImpact(ctx context.Context, id int64, params *PreviewAssetSchemaAccessImpactParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAssetTypes request
+	ListAssetTypes(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAssetTypeWithBody request with any body
+	CreateAssetTypeWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreateAssetType(ctx context.Context, body CreateAssetTypeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAssetType request
+	DeleteAssetType(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAssetType request
+	GetAssetType(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAssetTypeWithBody request with any body
+	UpdateAssetTypeWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdateAssetType(ctx context.Context, id int64, body UpdateAssetTypeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAssetTypePropertyDescriptors request
+	ListAssetTypePropertyDescriptors(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAssetPropertyDescriptorWithBody request with any body
+	CreateAssetPropertyDescriptorWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreateAssetPropertyDescriptor(ctx context.Context, id int64, body CreateAssetPropertyDescriptorJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAssetPropertyDataTypes request
+	ListAssetPropertyDataTypes(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAssetPropertyDefaults request
+	ListAssetPropertyDefaults(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAssetPropertyDescriptorLayout request
+	GetAssetPropertyDescriptorLayout(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAssetPropertyDescriptorLayoutWithBody request with any body
+	UpdateAssetPropertyDescriptorLayoutWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdateAssetPropertyDescriptorLayout(ctx context.Context, id int64, body UpdateAssetPropertyDescriptorLayoutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAssetPropertyDescriptor request
+	DeleteAssetPropertyDescriptor(ctx context.Context, id int64, descriptorId int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAssetPropertyDescriptorWithBody request with any body
+	UpdateAssetPropertyDescriptorWithBody(ctx context.Context, id int64, descriptorId int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdateAssetPropertyDescriptor(ctx context.Context, id int64, descriptorId int64, body UpdateAssetPropertyDescriptorJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// InheritAssetPropertyDefault request
+	InheritAssetPropertyDefault(ctx context.Context, id int64, descriptorId int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetAssetPropertyDefaultWithBody request with any body
+	SetAssetPropertyDefaultWithBody(ctx context.Context, id int64, descriptorId int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	SetAssetPropertyDefault(ctx context.Context, id int64, descriptorId int64, body SetAssetPropertyDefaultJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SetAssetPropertyDescriptorHiddenWithBody request with any body
+	SetAssetPropertyDescriptorHiddenWithBody(ctx context.Context, id int64, descriptorId int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	SetAssetPropertyDescriptorHidden(ctx context.Context, id int64, descriptorId int64, body SetAssetPropertyDescriptorHiddenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAssets request
+	ListAssets(ctx context.Context, params *ListAssetsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAssetWithBody request with any body
+	CreateAssetWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreateAsset(ctx context.Context, body CreateAssetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAssetByKey request
+	GetAssetByKey(ctx context.Context, key string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CountHiddenAssets request
+	CountHiddenAssets(ctx context.Context, params *CountHiddenAssetsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAssetNqlDocs request
+	GetAssetNqlDocs(ctx context.Context, params *GetAssetNqlDocsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ValidateAssetNqlWithBody request with any body
+	ValidateAssetNqlWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	ValidateAssetNql(ctx context.Context, body ValidateAssetNqlJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SearchAssetsWithBody request with any body
+	SearchAssetsWithBody(ctx context.Context, params *SearchAssetsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	SearchAssets(ctx context.Context, params *SearchAssetsParams, body SearchAssetsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CountHiddenSearchAssetsWithBody request with any body
+	CountHiddenSearchAssetsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CountHiddenSearchAssets(ctx context.Context, body CountHiddenSearchAssetsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAsset request
+	DeleteAsset(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAsset request
+	GetAsset(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PatchAssetWithBody request with any body
+	PatchAssetWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	PatchAsset(ctx context.Context, id int64, body PatchAssetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ArchiveAsset request
+	ArchiveAsset(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAssetChanges request
+	ListAssetChanges(ctx context.Context, id int64, params *ListAssetChangesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UnarchiveAsset request
+	UnarchiveAsset(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListContentMacros request
 	ListContentMacros(ctx context.Context, params *ListContentMacrosParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -6212,7 +8153,10 @@ type ClientInterface interface {
 	TransitionPageRevision(ctx context.Context, id int64, body TransitionPageRevisionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RestorePageVersion request
-	RestorePageVersion(ctx context.Context, id int64, revisionNumber int32, reqEditors ...RequestEditorFn) (*http.Response, error)
+	RestorePageVersion(ctx context.Context, id int64, revisionNumber int32, params *RestorePageVersionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RestorePageVersionAsDraft request
+	RestorePageVersionAsDraft(ctx context.Context, id int64, revisionNumber int32, params *RestorePageVersionAsDraftParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListPageFileAttachments request
 	ListPageFileAttachments(ctx context.Context, pageId int64, params *ListPageFileAttachmentsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -6397,6 +8341,18 @@ type ClientInterface interface {
 
 	UpdateSpaceLanding(ctx context.Context, id int64, params *UpdateSpaceLandingParams, body UpdateSpaceLandingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListSpaceLandingImages request
+	ListSpaceLandingImages(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UploadSpaceLandingImageWithBody request with any body
+	UploadSpaceLandingImageWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RemoveSpaceLandingImage request
+	RemoveSpaceLandingImage(ctx context.Context, id int64, imageId int64, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DownloadSpaceLandingImage request
+	DownloadSpaceLandingImage(ctx context.Context, id int64, imageId int64, params *DownloadSpaceLandingImageParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListSpacePageTypes request
 	ListSpacePageTypes(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -6547,6 +8503,630 @@ func (c *Client) ListAuditLog(ctx context.Context, params *ListAuditLogParams, r
 
 func (c *Client) ListTrash(ctx context.Context, params *ListTrashParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListTrashRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListAssetSchemas(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAssetSchemasRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateAssetSchemaWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAssetSchemaRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateAssetSchema(ctx context.Context, body CreateAssetSchemaJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAssetSchemaRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DeleteAssetSchema(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteAssetSchemaRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateAssetSchemaWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAssetSchemaRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateAssetSchema(ctx context.Context, id int64, body UpdateAssetSchemaJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAssetSchemaRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetAssetSchemaAccess(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAssetSchemaAccessRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateAssetSchemaAccessWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAssetSchemaAccessRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateAssetSchemaAccess(ctx context.Context, id int64, body UpdateAssetSchemaAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAssetSchemaAccessRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PreviewAssetSchemaAccessImpact(ctx context.Context, id int64, params *PreviewAssetSchemaAccessImpactParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPreviewAssetSchemaAccessImpactRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListAssetTypes(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAssetTypesRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateAssetTypeWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAssetTypeRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateAssetType(ctx context.Context, body CreateAssetTypeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAssetTypeRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DeleteAssetType(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteAssetTypeRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetAssetType(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAssetTypeRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateAssetTypeWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAssetTypeRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateAssetType(ctx context.Context, id int64, body UpdateAssetTypeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAssetTypeRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListAssetTypePropertyDescriptors(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAssetTypePropertyDescriptorsRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateAssetPropertyDescriptorWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAssetPropertyDescriptorRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateAssetPropertyDescriptor(ctx context.Context, id int64, body CreateAssetPropertyDescriptorJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAssetPropertyDescriptorRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListAssetPropertyDataTypes(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAssetPropertyDataTypesRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListAssetPropertyDefaults(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAssetPropertyDefaultsRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetAssetPropertyDescriptorLayout(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAssetPropertyDescriptorLayoutRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateAssetPropertyDescriptorLayoutWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAssetPropertyDescriptorLayoutRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateAssetPropertyDescriptorLayout(ctx context.Context, id int64, body UpdateAssetPropertyDescriptorLayoutJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAssetPropertyDescriptorLayoutRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DeleteAssetPropertyDescriptor(ctx context.Context, id int64, descriptorId int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteAssetPropertyDescriptorRequest(c.Server, id, descriptorId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateAssetPropertyDescriptorWithBody(ctx context.Context, id int64, descriptorId int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAssetPropertyDescriptorRequestWithBody(c.Server, id, descriptorId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateAssetPropertyDescriptor(ctx context.Context, id int64, descriptorId int64, body UpdateAssetPropertyDescriptorJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAssetPropertyDescriptorRequest(c.Server, id, descriptorId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) InheritAssetPropertyDefault(ctx context.Context, id int64, descriptorId int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewInheritAssetPropertyDefaultRequest(c.Server, id, descriptorId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SetAssetPropertyDefaultWithBody(ctx context.Context, id int64, descriptorId int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetAssetPropertyDefaultRequestWithBody(c.Server, id, descriptorId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SetAssetPropertyDefault(ctx context.Context, id int64, descriptorId int64, body SetAssetPropertyDefaultJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetAssetPropertyDefaultRequest(c.Server, id, descriptorId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SetAssetPropertyDescriptorHiddenWithBody(ctx context.Context, id int64, descriptorId int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetAssetPropertyDescriptorHiddenRequestWithBody(c.Server, id, descriptorId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SetAssetPropertyDescriptorHidden(ctx context.Context, id int64, descriptorId int64, body SetAssetPropertyDescriptorHiddenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSetAssetPropertyDescriptorHiddenRequest(c.Server, id, descriptorId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListAssets(ctx context.Context, params *ListAssetsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAssetsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateAssetWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAssetRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateAsset(ctx context.Context, body CreateAssetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAssetRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetAssetByKey(ctx context.Context, key string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAssetByKeyRequest(c.Server, key)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CountHiddenAssets(ctx context.Context, params *CountHiddenAssetsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCountHiddenAssetsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetAssetNqlDocs(ctx context.Context, params *GetAssetNqlDocsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAssetNqlDocsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ValidateAssetNqlWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewValidateAssetNqlRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ValidateAssetNql(ctx context.Context, body ValidateAssetNqlJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewValidateAssetNqlRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SearchAssetsWithBody(ctx context.Context, params *SearchAssetsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSearchAssetsRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SearchAssets(ctx context.Context, params *SearchAssetsParams, body SearchAssetsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSearchAssetsRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CountHiddenSearchAssetsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCountHiddenSearchAssetsRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CountHiddenSearchAssets(ctx context.Context, body CountHiddenSearchAssetsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCountHiddenSearchAssetsRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DeleteAsset(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteAssetRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetAsset(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAssetRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PatchAssetWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchAssetRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PatchAsset(ctx context.Context, id int64, body PatchAssetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchAssetRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ArchiveAsset(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewArchiveAssetRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListAssetChanges(ctx context.Context, id int64, params *ListAssetChangesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAssetChangesRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UnarchiveAsset(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUnarchiveAssetRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -8045,8 +10625,20 @@ func (c *Client) TransitionPageRevision(ctx context.Context, id int64, body Tran
 	return c.Client.Do(req)
 }
 
-func (c *Client) RestorePageVersion(ctx context.Context, id int64, revisionNumber int32, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewRestorePageVersionRequest(c.Server, id, revisionNumber)
+func (c *Client) RestorePageVersion(ctx context.Context, id int64, revisionNumber int32, params *RestorePageVersionParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRestorePageVersionRequest(c.Server, id, revisionNumber, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RestorePageVersionAsDraft(ctx context.Context, id int64, revisionNumber int32, params *RestorePageVersionAsDraftParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRestorePageVersionAsDraftRequest(c.Server, id, revisionNumber, params)
 	if err != nil {
 		return nil, err
 	}
@@ -8851,6 +11443,54 @@ func (c *Client) UpdateSpaceLandingWithBody(ctx context.Context, id int64, param
 
 func (c *Client) UpdateSpaceLanding(ctx context.Context, id int64, params *UpdateSpaceLandingParams, body UpdateSpaceLandingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateSpaceLandingRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListSpaceLandingImages(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListSpaceLandingImagesRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UploadSpaceLandingImageWithBody(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUploadSpaceLandingImageRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RemoveSpaceLandingImage(ctx context.Context, id int64, imageId int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemoveSpaceLandingImageRequest(c.Server, id, imageId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DownloadSpaceLandingImage(ctx context.Context, id int64, imageId int64, params *DownloadSpaceLandingImageParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDownloadSpaceLandingImageRequest(c.Server, id, imageId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -9672,6 +12312,1803 @@ func NewListTrashRequest(server string, params *ListTrashParams) (*http.Request,
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListAssetSchemasRequest generates requests for ListAssetSchemas
+func NewListAssetSchemasRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-schemas")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateAssetSchemaRequest calls the generic CreateAssetSchema builder with application/json body
+func NewCreateAssetSchemaRequest(server string, body CreateAssetSchemaJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateAssetSchemaRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateAssetSchemaRequestWithBody generates requests for CreateAssetSchema with any type of body
+func NewCreateAssetSchemaRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-schemas")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteAssetSchemaRequest generates requests for DeleteAssetSchema
+func NewDeleteAssetSchemaRequest(server string, id int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-schemas/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateAssetSchemaRequest calls the generic UpdateAssetSchema builder with application/json body
+func NewUpdateAssetSchemaRequest(server string, id int64, body UpdateAssetSchemaJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateAssetSchemaRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewUpdateAssetSchemaRequestWithBody generates requests for UpdateAssetSchema with any type of body
+func NewUpdateAssetSchemaRequestWithBody(server string, id int64, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-schemas/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetAssetSchemaAccessRequest generates requests for GetAssetSchemaAccess
+func NewGetAssetSchemaAccessRequest(server string, id int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-schemas/%s/access", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateAssetSchemaAccessRequest calls the generic UpdateAssetSchemaAccess builder with application/json body
+func NewUpdateAssetSchemaAccessRequest(server string, id int64, body UpdateAssetSchemaAccessJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateAssetSchemaAccessRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewUpdateAssetSchemaAccessRequestWithBody generates requests for UpdateAssetSchemaAccess with any type of body
+func NewUpdateAssetSchemaAccessRequestWithBody(server string, id int64, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-schemas/%s/access", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPreviewAssetSchemaAccessImpactRequest generates requests for PreviewAssetSchemaAccessImpact
+func NewPreviewAssetSchemaAccessImpactRequest(server string, id int64, params *PreviewAssetSchemaAccessImpactParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-schemas/%s/access-impact", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "defaultAccess", params.DefaultAccess, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.UserIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "userIds", *params.UserIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.GroupIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "groupIds", *params.GroupIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListAssetTypesRequest generates requests for ListAssetTypes
+func NewListAssetTypesRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-types")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateAssetTypeRequest calls the generic CreateAssetType builder with application/json body
+func NewCreateAssetTypeRequest(server string, body CreateAssetTypeJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateAssetTypeRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateAssetTypeRequestWithBody generates requests for CreateAssetType with any type of body
+func NewCreateAssetTypeRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-types")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteAssetTypeRequest generates requests for DeleteAssetType
+func NewDeleteAssetTypeRequest(server string, id int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-types/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAssetTypeRequest generates requests for GetAssetType
+func NewGetAssetTypeRequest(server string, id int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-types/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateAssetTypeRequest calls the generic UpdateAssetType builder with application/json body
+func NewUpdateAssetTypeRequest(server string, id int64, body UpdateAssetTypeJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateAssetTypeRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewUpdateAssetTypeRequestWithBody generates requests for UpdateAssetType with any type of body
+func NewUpdateAssetTypeRequestWithBody(server string, id int64, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-types/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListAssetTypePropertyDescriptorsRequest generates requests for ListAssetTypePropertyDescriptors
+func NewListAssetTypePropertyDescriptorsRequest(server string, id int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-types/%s/property-descriptors", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateAssetPropertyDescriptorRequest calls the generic CreateAssetPropertyDescriptor builder with application/json body
+func NewCreateAssetPropertyDescriptorRequest(server string, id int64, body CreateAssetPropertyDescriptorJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateAssetPropertyDescriptorRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewCreateAssetPropertyDescriptorRequestWithBody generates requests for CreateAssetPropertyDescriptor with any type of body
+func NewCreateAssetPropertyDescriptorRequestWithBody(server string, id int64, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-types/%s/property-descriptors", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListAssetPropertyDataTypesRequest generates requests for ListAssetPropertyDataTypes
+func NewListAssetPropertyDataTypesRequest(server string, id int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-types/%s/property-descriptors/data-types", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListAssetPropertyDefaultsRequest generates requests for ListAssetPropertyDefaults
+func NewListAssetPropertyDefaultsRequest(server string, id int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-types/%s/property-descriptors/defaults", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAssetPropertyDescriptorLayoutRequest generates requests for GetAssetPropertyDescriptorLayout
+func NewGetAssetPropertyDescriptorLayoutRequest(server string, id int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-types/%s/property-descriptors/layout", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateAssetPropertyDescriptorLayoutRequest calls the generic UpdateAssetPropertyDescriptorLayout builder with application/json body
+func NewUpdateAssetPropertyDescriptorLayoutRequest(server string, id int64, body UpdateAssetPropertyDescriptorLayoutJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateAssetPropertyDescriptorLayoutRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewUpdateAssetPropertyDescriptorLayoutRequestWithBody generates requests for UpdateAssetPropertyDescriptorLayout with any type of body
+func NewUpdateAssetPropertyDescriptorLayoutRequestWithBody(server string, id int64, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-types/%s/property-descriptors/layout", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteAssetPropertyDescriptorRequest generates requests for DeleteAssetPropertyDescriptor
+func NewDeleteAssetPropertyDescriptorRequest(server string, id int64, descriptorId int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "descriptorId", descriptorId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-types/%s/property-descriptors/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateAssetPropertyDescriptorRequest calls the generic UpdateAssetPropertyDescriptor builder with application/json body
+func NewUpdateAssetPropertyDescriptorRequest(server string, id int64, descriptorId int64, body UpdateAssetPropertyDescriptorJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateAssetPropertyDescriptorRequestWithBody(server, id, descriptorId, "application/json", bodyReader)
+}
+
+// NewUpdateAssetPropertyDescriptorRequestWithBody generates requests for UpdateAssetPropertyDescriptor with any type of body
+func NewUpdateAssetPropertyDescriptorRequestWithBody(server string, id int64, descriptorId int64, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "descriptorId", descriptorId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-types/%s/property-descriptors/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewInheritAssetPropertyDefaultRequest generates requests for InheritAssetPropertyDefault
+func NewInheritAssetPropertyDefaultRequest(server string, id int64, descriptorId int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "descriptorId", descriptorId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-types/%s/property-descriptors/%s/default", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSetAssetPropertyDefaultRequest calls the generic SetAssetPropertyDefault builder with application/json body
+func NewSetAssetPropertyDefaultRequest(server string, id int64, descriptorId int64, body SetAssetPropertyDefaultJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetAssetPropertyDefaultRequestWithBody(server, id, descriptorId, "application/json", bodyReader)
+}
+
+// NewSetAssetPropertyDefaultRequestWithBody generates requests for SetAssetPropertyDefault with any type of body
+func NewSetAssetPropertyDefaultRequestWithBody(server string, id int64, descriptorId int64, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "descriptorId", descriptorId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-types/%s/property-descriptors/%s/default", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewSetAssetPropertyDescriptorHiddenRequest calls the generic SetAssetPropertyDescriptorHidden builder with application/json body
+func NewSetAssetPropertyDescriptorHiddenRequest(server string, id int64, descriptorId int64, body SetAssetPropertyDescriptorHiddenJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSetAssetPropertyDescriptorHiddenRequestWithBody(server, id, descriptorId, "application/json", bodyReader)
+}
+
+// NewSetAssetPropertyDescriptorHiddenRequestWithBody generates requests for SetAssetPropertyDescriptorHidden with any type of body
+func NewSetAssetPropertyDescriptorHiddenRequestWithBody(server string, id int64, descriptorId int64, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "descriptorId", descriptorId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/asset-types/%s/property-descriptors/%s/hidden", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListAssetsRequest generates requests for ListAssets
+func NewListAssetsRequest(server string, params *ListAssetsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/assets")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Nql != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "nql", *params.Nql, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Schema != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "schema", *params.Schema, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Type != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "type", *params.Type, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Inactive != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "inactive", *params.Inactive, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Archived != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "archived", *params.Archived, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Size != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "size", *params.Size, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Sort != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sort", *params.Sort, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateAssetRequest calls the generic CreateAsset builder with application/json body
+func NewCreateAssetRequest(server string, body CreateAssetJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateAssetRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateAssetRequestWithBody generates requests for CreateAsset with any type of body
+func NewCreateAssetRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/assets")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetAssetByKeyRequest generates requests for GetAssetByKey
+func NewGetAssetByKeyRequest(server string, key string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "key", key, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/assets/by-key/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCountHiddenAssetsRequest generates requests for CountHiddenAssets
+func NewCountHiddenAssetsRequest(server string, params *CountHiddenAssetsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/assets/hidden-count")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Nql != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "nql", *params.Nql, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Schema != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "schema", *params.Schema, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Type != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "type", *params.Type, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Inactive != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "inactive", *params.Inactive, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Archived != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "archived", *params.Archived, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAssetNqlDocsRequest generates requests for GetAssetNqlDocs
+func NewGetAssetNqlDocsRequest(server string, params *GetAssetNqlDocsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/assets/nql/docs")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Topic != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "topic", *params.Topic, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Type != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "type", *params.Type, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Schema != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "schema", *params.Schema, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewValidateAssetNqlRequest calls the generic ValidateAssetNql builder with application/json body
+func NewValidateAssetNqlRequest(server string, body ValidateAssetNqlJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewValidateAssetNqlRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewValidateAssetNqlRequestWithBody generates requests for ValidateAssetNql with any type of body
+func NewValidateAssetNqlRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/assets/nql/validate")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewSearchAssetsRequest calls the generic SearchAssets builder with application/json body
+func NewSearchAssetsRequest(server string, params *SearchAssetsParams, body SearchAssetsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSearchAssetsRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewSearchAssetsRequestWithBody generates requests for SearchAssets with any type of body
+func NewSearchAssetsRequestWithBody(server string, params *SearchAssetsParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/assets/search")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Size != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "size", *params.Size, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Sort != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sort", *params.Sort, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCountHiddenSearchAssetsRequest calls the generic CountHiddenSearchAssets builder with application/json body
+func NewCountHiddenSearchAssetsRequest(server string, body CountHiddenSearchAssetsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCountHiddenSearchAssetsRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCountHiddenSearchAssetsRequestWithBody generates requests for CountHiddenSearchAssets with any type of body
+func NewCountHiddenSearchAssetsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/assets/search/hidden-count")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteAssetRequest generates requests for DeleteAsset
+func NewDeleteAssetRequest(server string, id int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/assets/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAssetRequest generates requests for GetAsset
+func NewGetAssetRequest(server string, id int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/assets/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPatchAssetRequest calls the generic PatchAsset builder with application/json body
+func NewPatchAssetRequest(server string, id int64, body PatchAssetJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPatchAssetRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewPatchAssetRequestWithBody generates requests for PatchAsset with any type of body
+func NewPatchAssetRequestWithBody(server string, id int64, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/assets/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewArchiveAssetRequest generates requests for ArchiveAsset
+func NewArchiveAssetRequest(server string, id int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/assets/%s/archive", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListAssetChangesRequest generates requests for ListAssetChanges
+func NewListAssetChangesRequest(server string, id int64, params *ListAssetChangesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/assets/%s/changes", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Size != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "size", *params.Size, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Sort != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sort", *params.Sort, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUnarchiveAssetRequest generates requests for UnarchiveAsset
+func NewUnarchiveAssetRequest(server string, id int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/assets/%s/unarchive", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -13799,7 +18236,7 @@ func NewTransitionPageRevisionRequestWithBody(server string, id int64, contentTy
 }
 
 // NewRestorePageVersionRequest generates requests for RestorePageVersion
-func NewRestorePageVersionRequest(server string, id int64, revisionNumber int32) (*http.Request, error) {
+func NewRestorePageVersionRequest(server string, id int64, revisionNumber int32, params *RestorePageVersionParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -13829,6 +18266,101 @@ func NewRestorePageVersionRequest(server string, id int64, revisionNumber int32)
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.ConfirmReplaceDraft != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "confirmReplaceDraft", *params.ConfirmReplaceDraft, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRestorePageVersionAsDraftRequest generates requests for RestorePageVersionAsDraft
+func NewRestorePageVersionAsDraftRequest(server string, id int64, revisionNumber int32, params *RestorePageVersionAsDraftParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "revisionNumber", revisionNumber, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int32"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/pages/%s/revisions/versions/%s/restore-as-draft", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.ConfirmReplaceDraft != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "confirmReplaceDraft", *params.ConfirmReplaceDraft, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
@@ -15585,7 +20117,7 @@ func NewPreviewSpaceAccessImpactRequest(server string, id int64, params *Preview
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
 
-		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "accessMode", params.AccessMode, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "defaultAccess", params.DefaultAccess, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 			return nil, err
 		} else {
 			for _, qp := range strings.Split(queryFrag, "&") {
@@ -16035,6 +20567,173 @@ func NewUpdateSpaceLandingRequestWithBody(server string, id int64, params *Updat
 			}
 
 			req.Header.Set("X-Normatik-Settings-Token", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewListSpaceLandingImagesRequest generates requests for ListSpaceLandingImages
+func NewListSpaceLandingImagesRequest(server string, id int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/spaces/%s/landing/images", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUploadSpaceLandingImageRequestWithBody generates requests for UploadSpaceLandingImage with any type of body
+func NewUploadSpaceLandingImageRequestWithBody(server string, id int64, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/spaces/%s/landing/images", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRemoveSpaceLandingImageRequest generates requests for RemoveSpaceLandingImage
+func NewRemoveSpaceLandingImageRequest(server string, id int64, imageId int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "imageId", imageId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/spaces/%s/landing/images/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDownloadSpaceLandingImageRequest generates requests for DownloadSpaceLandingImage
+func NewDownloadSpaceLandingImageRequest(server string, id int64, imageId int64, params *DownloadSpaceLandingImageParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "imageId", imageId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/v1/spaces/%s/landing/images/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.IfNoneMatch != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "If-None-Match", *params.IfNoneMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("If-None-Match", headerParam0)
 		}
 
 	}
@@ -18065,6 +22764,147 @@ type ClientWithResponsesInterface interface {
 	// ListTrashWithResponse request
 	ListTrashWithResponse(ctx context.Context, params *ListTrashParams, reqEditors ...RequestEditorFn) (*ListTrashResponse, error)
 
+	// ListAssetSchemasWithResponse request
+	ListAssetSchemasWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListAssetSchemasResponse, error)
+
+	// CreateAssetSchemaWithBodyWithResponse request with any body
+	CreateAssetSchemaWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAssetSchemaResponse, error)
+
+	CreateAssetSchemaWithResponse(ctx context.Context, body CreateAssetSchemaJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAssetSchemaResponse, error)
+
+	// DeleteAssetSchemaWithResponse request
+	DeleteAssetSchemaWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*DeleteAssetSchemaResponse, error)
+
+	// UpdateAssetSchemaWithBodyWithResponse request with any body
+	UpdateAssetSchemaWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAssetSchemaResponse, error)
+
+	UpdateAssetSchemaWithResponse(ctx context.Context, id int64, body UpdateAssetSchemaJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAssetSchemaResponse, error)
+
+	// GetAssetSchemaAccessWithResponse request
+	GetAssetSchemaAccessWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*GetAssetSchemaAccessResponse, error)
+
+	// UpdateAssetSchemaAccessWithBodyWithResponse request with any body
+	UpdateAssetSchemaAccessWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAssetSchemaAccessResponse, error)
+
+	UpdateAssetSchemaAccessWithResponse(ctx context.Context, id int64, body UpdateAssetSchemaAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAssetSchemaAccessResponse, error)
+
+	// PreviewAssetSchemaAccessImpactWithResponse request
+	PreviewAssetSchemaAccessImpactWithResponse(ctx context.Context, id int64, params *PreviewAssetSchemaAccessImpactParams, reqEditors ...RequestEditorFn) (*PreviewAssetSchemaAccessImpactResponse, error)
+
+	// ListAssetTypesWithResponse request
+	ListAssetTypesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListAssetTypesResponse, error)
+
+	// CreateAssetTypeWithBodyWithResponse request with any body
+	CreateAssetTypeWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAssetTypeResponse, error)
+
+	CreateAssetTypeWithResponse(ctx context.Context, body CreateAssetTypeJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAssetTypeResponse, error)
+
+	// DeleteAssetTypeWithResponse request
+	DeleteAssetTypeWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*DeleteAssetTypeResponse, error)
+
+	// GetAssetTypeWithResponse request
+	GetAssetTypeWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*GetAssetTypeResponse, error)
+
+	// UpdateAssetTypeWithBodyWithResponse request with any body
+	UpdateAssetTypeWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAssetTypeResponse, error)
+
+	UpdateAssetTypeWithResponse(ctx context.Context, id int64, body UpdateAssetTypeJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAssetTypeResponse, error)
+
+	// ListAssetTypePropertyDescriptorsWithResponse request
+	ListAssetTypePropertyDescriptorsWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*ListAssetTypePropertyDescriptorsResponse, error)
+
+	// CreateAssetPropertyDescriptorWithBodyWithResponse request with any body
+	CreateAssetPropertyDescriptorWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAssetPropertyDescriptorResponse, error)
+
+	CreateAssetPropertyDescriptorWithResponse(ctx context.Context, id int64, body CreateAssetPropertyDescriptorJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAssetPropertyDescriptorResponse, error)
+
+	// ListAssetPropertyDataTypesWithResponse request
+	ListAssetPropertyDataTypesWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*ListAssetPropertyDataTypesResponse, error)
+
+	// ListAssetPropertyDefaultsWithResponse request
+	ListAssetPropertyDefaultsWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*ListAssetPropertyDefaultsResponse, error)
+
+	// GetAssetPropertyDescriptorLayoutWithResponse request
+	GetAssetPropertyDescriptorLayoutWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*GetAssetPropertyDescriptorLayoutResponse, error)
+
+	// UpdateAssetPropertyDescriptorLayoutWithBodyWithResponse request with any body
+	UpdateAssetPropertyDescriptorLayoutWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAssetPropertyDescriptorLayoutResponse, error)
+
+	UpdateAssetPropertyDescriptorLayoutWithResponse(ctx context.Context, id int64, body UpdateAssetPropertyDescriptorLayoutJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAssetPropertyDescriptorLayoutResponse, error)
+
+	// DeleteAssetPropertyDescriptorWithResponse request
+	DeleteAssetPropertyDescriptorWithResponse(ctx context.Context, id int64, descriptorId int64, reqEditors ...RequestEditorFn) (*DeleteAssetPropertyDescriptorResponse, error)
+
+	// UpdateAssetPropertyDescriptorWithBodyWithResponse request with any body
+	UpdateAssetPropertyDescriptorWithBodyWithResponse(ctx context.Context, id int64, descriptorId int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAssetPropertyDescriptorResponse, error)
+
+	UpdateAssetPropertyDescriptorWithResponse(ctx context.Context, id int64, descriptorId int64, body UpdateAssetPropertyDescriptorJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAssetPropertyDescriptorResponse, error)
+
+	// InheritAssetPropertyDefaultWithResponse request
+	InheritAssetPropertyDefaultWithResponse(ctx context.Context, id int64, descriptorId int64, reqEditors ...RequestEditorFn) (*InheritAssetPropertyDefaultResponse, error)
+
+	// SetAssetPropertyDefaultWithBodyWithResponse request with any body
+	SetAssetPropertyDefaultWithBodyWithResponse(ctx context.Context, id int64, descriptorId int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetAssetPropertyDefaultResponse, error)
+
+	SetAssetPropertyDefaultWithResponse(ctx context.Context, id int64, descriptorId int64, body SetAssetPropertyDefaultJSONRequestBody, reqEditors ...RequestEditorFn) (*SetAssetPropertyDefaultResponse, error)
+
+	// SetAssetPropertyDescriptorHiddenWithBodyWithResponse request with any body
+	SetAssetPropertyDescriptorHiddenWithBodyWithResponse(ctx context.Context, id int64, descriptorId int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetAssetPropertyDescriptorHiddenResponse, error)
+
+	SetAssetPropertyDescriptorHiddenWithResponse(ctx context.Context, id int64, descriptorId int64, body SetAssetPropertyDescriptorHiddenJSONRequestBody, reqEditors ...RequestEditorFn) (*SetAssetPropertyDescriptorHiddenResponse, error)
+
+	// ListAssetsWithResponse request
+	ListAssetsWithResponse(ctx context.Context, params *ListAssetsParams, reqEditors ...RequestEditorFn) (*ListAssetsResponse, error)
+
+	// CreateAssetWithBodyWithResponse request with any body
+	CreateAssetWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAssetResponse, error)
+
+	CreateAssetWithResponse(ctx context.Context, body CreateAssetJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAssetResponse, error)
+
+	// GetAssetByKeyWithResponse request
+	GetAssetByKeyWithResponse(ctx context.Context, key string, reqEditors ...RequestEditorFn) (*GetAssetByKeyResponse, error)
+
+	// CountHiddenAssetsWithResponse request
+	CountHiddenAssetsWithResponse(ctx context.Context, params *CountHiddenAssetsParams, reqEditors ...RequestEditorFn) (*CountHiddenAssetsResponse, error)
+
+	// GetAssetNqlDocsWithResponse request
+	GetAssetNqlDocsWithResponse(ctx context.Context, params *GetAssetNqlDocsParams, reqEditors ...RequestEditorFn) (*GetAssetNqlDocsResponse, error)
+
+	// ValidateAssetNqlWithBodyWithResponse request with any body
+	ValidateAssetNqlWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ValidateAssetNqlResponse, error)
+
+	ValidateAssetNqlWithResponse(ctx context.Context, body ValidateAssetNqlJSONRequestBody, reqEditors ...RequestEditorFn) (*ValidateAssetNqlResponse, error)
+
+	// SearchAssetsWithBodyWithResponse request with any body
+	SearchAssetsWithBodyWithResponse(ctx context.Context, params *SearchAssetsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SearchAssetsResponse, error)
+
+	SearchAssetsWithResponse(ctx context.Context, params *SearchAssetsParams, body SearchAssetsJSONRequestBody, reqEditors ...RequestEditorFn) (*SearchAssetsResponse, error)
+
+	// CountHiddenSearchAssetsWithBodyWithResponse request with any body
+	CountHiddenSearchAssetsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CountHiddenSearchAssetsResponse, error)
+
+	CountHiddenSearchAssetsWithResponse(ctx context.Context, body CountHiddenSearchAssetsJSONRequestBody, reqEditors ...RequestEditorFn) (*CountHiddenSearchAssetsResponse, error)
+
+	// DeleteAssetWithResponse request
+	DeleteAssetWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*DeleteAssetResponse, error)
+
+	// GetAssetWithResponse request
+	GetAssetWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*GetAssetResponse, error)
+
+	// PatchAssetWithBodyWithResponse request with any body
+	PatchAssetWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchAssetResponse, error)
+
+	PatchAssetWithResponse(ctx context.Context, id int64, body PatchAssetJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchAssetResponse, error)
+
+	// ArchiveAssetWithResponse request
+	ArchiveAssetWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*ArchiveAssetResponse, error)
+
+	// ListAssetChangesWithResponse request
+	ListAssetChangesWithResponse(ctx context.Context, id int64, params *ListAssetChangesParams, reqEditors ...RequestEditorFn) (*ListAssetChangesResponse, error)
+
+	// UnarchiveAssetWithResponse request
+	UnarchiveAssetWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*UnarchiveAssetResponse, error)
+
 	// ListContentMacrosWithResponse request
 	ListContentMacrosWithResponse(ctx context.Context, params *ListContentMacrosParams, reqEditors ...RequestEditorFn) (*ListContentMacrosResponse, error)
 
@@ -18403,7 +23243,10 @@ type ClientWithResponsesInterface interface {
 	TransitionPageRevisionWithResponse(ctx context.Context, id int64, body TransitionPageRevisionJSONRequestBody, reqEditors ...RequestEditorFn) (*TransitionPageRevisionResponse, error)
 
 	// RestorePageVersionWithResponse request
-	RestorePageVersionWithResponse(ctx context.Context, id int64, revisionNumber int32, reqEditors ...RequestEditorFn) (*RestorePageVersionResponse, error)
+	RestorePageVersionWithResponse(ctx context.Context, id int64, revisionNumber int32, params *RestorePageVersionParams, reqEditors ...RequestEditorFn) (*RestorePageVersionResponse, error)
+
+	// RestorePageVersionAsDraftWithResponse request
+	RestorePageVersionAsDraftWithResponse(ctx context.Context, id int64, revisionNumber int32, params *RestorePageVersionAsDraftParams, reqEditors ...RequestEditorFn) (*RestorePageVersionAsDraftResponse, error)
 
 	// ListPageFileAttachmentsWithResponse request
 	ListPageFileAttachmentsWithResponse(ctx context.Context, pageId int64, params *ListPageFileAttachmentsParams, reqEditors ...RequestEditorFn) (*ListPageFileAttachmentsResponse, error)
@@ -18587,6 +23430,18 @@ type ClientWithResponsesInterface interface {
 	UpdateSpaceLandingWithBodyWithResponse(ctx context.Context, id int64, params *UpdateSpaceLandingParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateSpaceLandingResponse, error)
 
 	UpdateSpaceLandingWithResponse(ctx context.Context, id int64, params *UpdateSpaceLandingParams, body UpdateSpaceLandingJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateSpaceLandingResponse, error)
+
+	// ListSpaceLandingImagesWithResponse request
+	ListSpaceLandingImagesWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*ListSpaceLandingImagesResponse, error)
+
+	// UploadSpaceLandingImageWithBodyWithResponse request with any body
+	UploadSpaceLandingImageWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UploadSpaceLandingImageResponse, error)
+
+	// RemoveSpaceLandingImageWithResponse request
+	RemoveSpaceLandingImageWithResponse(ctx context.Context, id int64, imageId int64, reqEditors ...RequestEditorFn) (*RemoveSpaceLandingImageResponse, error)
+
+	// DownloadSpaceLandingImageWithResponse request
+	DownloadSpaceLandingImageWithResponse(ctx context.Context, id int64, imageId int64, params *DownloadSpaceLandingImageParams, reqEditors ...RequestEditorFn) (*DownloadSpaceLandingImageResponse, error)
 
 	// ListSpacePageTypesWithResponse request
 	ListSpacePageTypesWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*ListSpacePageTypesResponse, error)
@@ -18803,6 +23658,1257 @@ func (r ListTrashResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ListTrashResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAssetSchemasResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAssetSchemasResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAssetSchemasResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAssetSchemasResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateAssetSchemaResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateAssetSchemaResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateAssetSchemaResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateAssetSchemaResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteAssetSchemaResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON409 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteAssetSchemaResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteAssetSchemaResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteAssetSchemaResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateAssetSchemaResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON409 *ProblemDetail
+	ApplicationproblemJSON428 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateAssetSchemaResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateAssetSchemaResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateAssetSchemaResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAssetSchemaAccessResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAssetSchemaAccessResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAssetSchemaAccessResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAssetSchemaAccessResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateAssetSchemaAccessResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON409 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateAssetSchemaAccessResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateAssetSchemaAccessResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateAssetSchemaAccessResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PreviewAssetSchemaAccessImpactResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r PreviewAssetSchemaAccessImpactResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PreviewAssetSchemaAccessImpactResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PreviewAssetSchemaAccessImpactResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAssetTypesResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAssetTypesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAssetTypesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAssetTypesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateAssetTypeResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON409 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateAssetTypeResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateAssetTypeResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateAssetTypeResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteAssetTypeResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON409 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteAssetTypeResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteAssetTypeResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteAssetTypeResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAssetTypeResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAssetTypeResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAssetTypeResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAssetTypeResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateAssetTypeResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON409 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateAssetTypeResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateAssetTypeResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateAssetTypeResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAssetTypePropertyDescriptorsResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAssetTypePropertyDescriptorsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAssetTypePropertyDescriptorsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAssetTypePropertyDescriptorsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateAssetPropertyDescriptorResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON409 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateAssetPropertyDescriptorResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateAssetPropertyDescriptorResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateAssetPropertyDescriptorResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAssetPropertyDataTypesResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAssetPropertyDataTypesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAssetPropertyDataTypesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAssetPropertyDataTypesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAssetPropertyDefaultsResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAssetPropertyDefaultsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAssetPropertyDefaultsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAssetPropertyDefaultsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAssetPropertyDescriptorLayoutResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAssetPropertyDescriptorLayoutResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAssetPropertyDescriptorLayoutResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAssetPropertyDescriptorLayoutResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateAssetPropertyDescriptorLayoutResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON409 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateAssetPropertyDescriptorLayoutResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateAssetPropertyDescriptorLayoutResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateAssetPropertyDescriptorLayoutResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteAssetPropertyDescriptorResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteAssetPropertyDescriptorResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteAssetPropertyDescriptorResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteAssetPropertyDescriptorResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateAssetPropertyDescriptorResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON409 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateAssetPropertyDescriptorResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateAssetPropertyDescriptorResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateAssetPropertyDescriptorResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type InheritAssetPropertyDefaultResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r InheritAssetPropertyDefaultResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r InheritAssetPropertyDefaultResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r InheritAssetPropertyDefaultResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetAssetPropertyDefaultResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON409 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r SetAssetPropertyDefaultResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetAssetPropertyDefaultResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetAssetPropertyDefaultResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SetAssetPropertyDescriptorHiddenResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r SetAssetPropertyDescriptorHiddenResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SetAssetPropertyDescriptorHiddenResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SetAssetPropertyDescriptorHiddenResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAssetsResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAssetsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAssetsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAssetsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateAssetResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON409 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateAssetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateAssetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateAssetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAssetByKeyResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAssetByKeyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAssetByKeyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAssetByKeyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CountHiddenAssetsResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r CountHiddenAssetsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CountHiddenAssetsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CountHiddenAssetsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAssetNqlDocsResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAssetNqlDocsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAssetNqlDocsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAssetNqlDocsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ValidateAssetNqlResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r ValidateAssetNqlResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ValidateAssetNqlResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ValidateAssetNqlResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SearchAssetsResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r SearchAssetsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SearchAssetsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SearchAssetsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CountHiddenSearchAssetsResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r CountHiddenSearchAssetsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CountHiddenSearchAssetsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CountHiddenSearchAssetsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteAssetResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON409 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteAssetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteAssetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteAssetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAssetResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAssetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAssetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAssetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PatchAssetResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON409 *ProblemDetail
+	ApplicationproblemJSON428 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r PatchAssetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PatchAssetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PatchAssetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ArchiveAssetResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r ArchiveAssetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ArchiveAssetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ArchiveAssetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAssetChangesResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *ProblemDetail
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAssetChangesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAssetChangesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAssetChangesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UnarchiveAssetResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r UnarchiveAssetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UnarchiveAssetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UnarchiveAssetResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -19114,6 +25220,7 @@ type UpdateDomainEnumResponse struct {
 	ApplicationproblemJSON401 *ProblemDetail
 	ApplicationproblemJSON403 *ProblemDetail
 	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON409 *ProblemDetail
 	ApplicationproblemJSON429 *ProblemDetail
 }
 
@@ -21798,6 +27905,39 @@ func (r RestorePageVersionResponse) ContentType() string {
 	return ""
 }
 
+type RestorePageVersionAsDraftResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r RestorePageVersionAsDraftResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RestorePageVersionAsDraftResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RestorePageVersionAsDraftResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListPageFileAttachmentsResponse struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
@@ -23429,6 +29569,138 @@ func (r UpdateSpaceLandingResponse) ContentType() string {
 	return ""
 }
 
+type ListSpaceLandingImagesResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r ListSpaceLandingImagesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListSpaceLandingImagesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListSpaceLandingImagesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UploadSpaceLandingImageResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r UploadSpaceLandingImageResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UploadSpaceLandingImageResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UploadSpaceLandingImageResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RemoveSpaceLandingImageResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r RemoveSpaceLandingImageResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RemoveSpaceLandingImageResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RemoveSpaceLandingImageResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DownloadSpaceLandingImageResponse struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *ProblemDetail
+	ApplicationproblemJSON403 *ProblemDetail
+	ApplicationproblemJSON404 *ProblemDetail
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// Status returns HTTPResponse.Status
+func (r DownloadSpaceLandingImageResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DownloadSpaceLandingImageResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DownloadSpaceLandingImageResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListSpacePageTypesResponse struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
@@ -24547,6 +30819,459 @@ func (c *ClientWithResponses) ListTrashWithResponse(ctx context.Context, params 
 	return ParseListTrashResponse(rsp)
 }
 
+// ListAssetSchemasWithResponse request returning *ListAssetSchemasResponse
+func (c *ClientWithResponses) ListAssetSchemasWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListAssetSchemasResponse, error) {
+	rsp, err := c.ListAssetSchemas(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAssetSchemasResponse(rsp)
+}
+
+// CreateAssetSchemaWithBodyWithResponse request with arbitrary body returning *CreateAssetSchemaResponse
+func (c *ClientWithResponses) CreateAssetSchemaWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAssetSchemaResponse, error) {
+	rsp, err := c.CreateAssetSchemaWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAssetSchemaResponse(rsp)
+}
+
+func (c *ClientWithResponses) CreateAssetSchemaWithResponse(ctx context.Context, body CreateAssetSchemaJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAssetSchemaResponse, error) {
+	rsp, err := c.CreateAssetSchema(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAssetSchemaResponse(rsp)
+}
+
+// DeleteAssetSchemaWithResponse request returning *DeleteAssetSchemaResponse
+func (c *ClientWithResponses) DeleteAssetSchemaWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*DeleteAssetSchemaResponse, error) {
+	rsp, err := c.DeleteAssetSchema(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteAssetSchemaResponse(rsp)
+}
+
+// UpdateAssetSchemaWithBodyWithResponse request with arbitrary body returning *UpdateAssetSchemaResponse
+func (c *ClientWithResponses) UpdateAssetSchemaWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAssetSchemaResponse, error) {
+	rsp, err := c.UpdateAssetSchemaWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAssetSchemaResponse(rsp)
+}
+
+func (c *ClientWithResponses) UpdateAssetSchemaWithResponse(ctx context.Context, id int64, body UpdateAssetSchemaJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAssetSchemaResponse, error) {
+	rsp, err := c.UpdateAssetSchema(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAssetSchemaResponse(rsp)
+}
+
+// GetAssetSchemaAccessWithResponse request returning *GetAssetSchemaAccessResponse
+func (c *ClientWithResponses) GetAssetSchemaAccessWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*GetAssetSchemaAccessResponse, error) {
+	rsp, err := c.GetAssetSchemaAccess(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAssetSchemaAccessResponse(rsp)
+}
+
+// UpdateAssetSchemaAccessWithBodyWithResponse request with arbitrary body returning *UpdateAssetSchemaAccessResponse
+func (c *ClientWithResponses) UpdateAssetSchemaAccessWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAssetSchemaAccessResponse, error) {
+	rsp, err := c.UpdateAssetSchemaAccessWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAssetSchemaAccessResponse(rsp)
+}
+
+func (c *ClientWithResponses) UpdateAssetSchemaAccessWithResponse(ctx context.Context, id int64, body UpdateAssetSchemaAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAssetSchemaAccessResponse, error) {
+	rsp, err := c.UpdateAssetSchemaAccess(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAssetSchemaAccessResponse(rsp)
+}
+
+// PreviewAssetSchemaAccessImpactWithResponse request returning *PreviewAssetSchemaAccessImpactResponse
+func (c *ClientWithResponses) PreviewAssetSchemaAccessImpactWithResponse(ctx context.Context, id int64, params *PreviewAssetSchemaAccessImpactParams, reqEditors ...RequestEditorFn) (*PreviewAssetSchemaAccessImpactResponse, error) {
+	rsp, err := c.PreviewAssetSchemaAccessImpact(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePreviewAssetSchemaAccessImpactResponse(rsp)
+}
+
+// ListAssetTypesWithResponse request returning *ListAssetTypesResponse
+func (c *ClientWithResponses) ListAssetTypesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListAssetTypesResponse, error) {
+	rsp, err := c.ListAssetTypes(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAssetTypesResponse(rsp)
+}
+
+// CreateAssetTypeWithBodyWithResponse request with arbitrary body returning *CreateAssetTypeResponse
+func (c *ClientWithResponses) CreateAssetTypeWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAssetTypeResponse, error) {
+	rsp, err := c.CreateAssetTypeWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAssetTypeResponse(rsp)
+}
+
+func (c *ClientWithResponses) CreateAssetTypeWithResponse(ctx context.Context, body CreateAssetTypeJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAssetTypeResponse, error) {
+	rsp, err := c.CreateAssetType(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAssetTypeResponse(rsp)
+}
+
+// DeleteAssetTypeWithResponse request returning *DeleteAssetTypeResponse
+func (c *ClientWithResponses) DeleteAssetTypeWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*DeleteAssetTypeResponse, error) {
+	rsp, err := c.DeleteAssetType(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteAssetTypeResponse(rsp)
+}
+
+// GetAssetTypeWithResponse request returning *GetAssetTypeResponse
+func (c *ClientWithResponses) GetAssetTypeWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*GetAssetTypeResponse, error) {
+	rsp, err := c.GetAssetType(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAssetTypeResponse(rsp)
+}
+
+// UpdateAssetTypeWithBodyWithResponse request with arbitrary body returning *UpdateAssetTypeResponse
+func (c *ClientWithResponses) UpdateAssetTypeWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAssetTypeResponse, error) {
+	rsp, err := c.UpdateAssetTypeWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAssetTypeResponse(rsp)
+}
+
+func (c *ClientWithResponses) UpdateAssetTypeWithResponse(ctx context.Context, id int64, body UpdateAssetTypeJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAssetTypeResponse, error) {
+	rsp, err := c.UpdateAssetType(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAssetTypeResponse(rsp)
+}
+
+// ListAssetTypePropertyDescriptorsWithResponse request returning *ListAssetTypePropertyDescriptorsResponse
+func (c *ClientWithResponses) ListAssetTypePropertyDescriptorsWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*ListAssetTypePropertyDescriptorsResponse, error) {
+	rsp, err := c.ListAssetTypePropertyDescriptors(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAssetTypePropertyDescriptorsResponse(rsp)
+}
+
+// CreateAssetPropertyDescriptorWithBodyWithResponse request with arbitrary body returning *CreateAssetPropertyDescriptorResponse
+func (c *ClientWithResponses) CreateAssetPropertyDescriptorWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAssetPropertyDescriptorResponse, error) {
+	rsp, err := c.CreateAssetPropertyDescriptorWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAssetPropertyDescriptorResponse(rsp)
+}
+
+func (c *ClientWithResponses) CreateAssetPropertyDescriptorWithResponse(ctx context.Context, id int64, body CreateAssetPropertyDescriptorJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAssetPropertyDescriptorResponse, error) {
+	rsp, err := c.CreateAssetPropertyDescriptor(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAssetPropertyDescriptorResponse(rsp)
+}
+
+// ListAssetPropertyDataTypesWithResponse request returning *ListAssetPropertyDataTypesResponse
+func (c *ClientWithResponses) ListAssetPropertyDataTypesWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*ListAssetPropertyDataTypesResponse, error) {
+	rsp, err := c.ListAssetPropertyDataTypes(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAssetPropertyDataTypesResponse(rsp)
+}
+
+// ListAssetPropertyDefaultsWithResponse request returning *ListAssetPropertyDefaultsResponse
+func (c *ClientWithResponses) ListAssetPropertyDefaultsWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*ListAssetPropertyDefaultsResponse, error) {
+	rsp, err := c.ListAssetPropertyDefaults(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAssetPropertyDefaultsResponse(rsp)
+}
+
+// GetAssetPropertyDescriptorLayoutWithResponse request returning *GetAssetPropertyDescriptorLayoutResponse
+func (c *ClientWithResponses) GetAssetPropertyDescriptorLayoutWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*GetAssetPropertyDescriptorLayoutResponse, error) {
+	rsp, err := c.GetAssetPropertyDescriptorLayout(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAssetPropertyDescriptorLayoutResponse(rsp)
+}
+
+// UpdateAssetPropertyDescriptorLayoutWithBodyWithResponse request with arbitrary body returning *UpdateAssetPropertyDescriptorLayoutResponse
+func (c *ClientWithResponses) UpdateAssetPropertyDescriptorLayoutWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAssetPropertyDescriptorLayoutResponse, error) {
+	rsp, err := c.UpdateAssetPropertyDescriptorLayoutWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAssetPropertyDescriptorLayoutResponse(rsp)
+}
+
+func (c *ClientWithResponses) UpdateAssetPropertyDescriptorLayoutWithResponse(ctx context.Context, id int64, body UpdateAssetPropertyDescriptorLayoutJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAssetPropertyDescriptorLayoutResponse, error) {
+	rsp, err := c.UpdateAssetPropertyDescriptorLayout(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAssetPropertyDescriptorLayoutResponse(rsp)
+}
+
+// DeleteAssetPropertyDescriptorWithResponse request returning *DeleteAssetPropertyDescriptorResponse
+func (c *ClientWithResponses) DeleteAssetPropertyDescriptorWithResponse(ctx context.Context, id int64, descriptorId int64, reqEditors ...RequestEditorFn) (*DeleteAssetPropertyDescriptorResponse, error) {
+	rsp, err := c.DeleteAssetPropertyDescriptor(ctx, id, descriptorId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteAssetPropertyDescriptorResponse(rsp)
+}
+
+// UpdateAssetPropertyDescriptorWithBodyWithResponse request with arbitrary body returning *UpdateAssetPropertyDescriptorResponse
+func (c *ClientWithResponses) UpdateAssetPropertyDescriptorWithBodyWithResponse(ctx context.Context, id int64, descriptorId int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAssetPropertyDescriptorResponse, error) {
+	rsp, err := c.UpdateAssetPropertyDescriptorWithBody(ctx, id, descriptorId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAssetPropertyDescriptorResponse(rsp)
+}
+
+func (c *ClientWithResponses) UpdateAssetPropertyDescriptorWithResponse(ctx context.Context, id int64, descriptorId int64, body UpdateAssetPropertyDescriptorJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAssetPropertyDescriptorResponse, error) {
+	rsp, err := c.UpdateAssetPropertyDescriptor(ctx, id, descriptorId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAssetPropertyDescriptorResponse(rsp)
+}
+
+// InheritAssetPropertyDefaultWithResponse request returning *InheritAssetPropertyDefaultResponse
+func (c *ClientWithResponses) InheritAssetPropertyDefaultWithResponse(ctx context.Context, id int64, descriptorId int64, reqEditors ...RequestEditorFn) (*InheritAssetPropertyDefaultResponse, error) {
+	rsp, err := c.InheritAssetPropertyDefault(ctx, id, descriptorId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseInheritAssetPropertyDefaultResponse(rsp)
+}
+
+// SetAssetPropertyDefaultWithBodyWithResponse request with arbitrary body returning *SetAssetPropertyDefaultResponse
+func (c *ClientWithResponses) SetAssetPropertyDefaultWithBodyWithResponse(ctx context.Context, id int64, descriptorId int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetAssetPropertyDefaultResponse, error) {
+	rsp, err := c.SetAssetPropertyDefaultWithBody(ctx, id, descriptorId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetAssetPropertyDefaultResponse(rsp)
+}
+
+func (c *ClientWithResponses) SetAssetPropertyDefaultWithResponse(ctx context.Context, id int64, descriptorId int64, body SetAssetPropertyDefaultJSONRequestBody, reqEditors ...RequestEditorFn) (*SetAssetPropertyDefaultResponse, error) {
+	rsp, err := c.SetAssetPropertyDefault(ctx, id, descriptorId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetAssetPropertyDefaultResponse(rsp)
+}
+
+// SetAssetPropertyDescriptorHiddenWithBodyWithResponse request with arbitrary body returning *SetAssetPropertyDescriptorHiddenResponse
+func (c *ClientWithResponses) SetAssetPropertyDescriptorHiddenWithBodyWithResponse(ctx context.Context, id int64, descriptorId int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SetAssetPropertyDescriptorHiddenResponse, error) {
+	rsp, err := c.SetAssetPropertyDescriptorHiddenWithBody(ctx, id, descriptorId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetAssetPropertyDescriptorHiddenResponse(rsp)
+}
+
+func (c *ClientWithResponses) SetAssetPropertyDescriptorHiddenWithResponse(ctx context.Context, id int64, descriptorId int64, body SetAssetPropertyDescriptorHiddenJSONRequestBody, reqEditors ...RequestEditorFn) (*SetAssetPropertyDescriptorHiddenResponse, error) {
+	rsp, err := c.SetAssetPropertyDescriptorHidden(ctx, id, descriptorId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSetAssetPropertyDescriptorHiddenResponse(rsp)
+}
+
+// ListAssetsWithResponse request returning *ListAssetsResponse
+func (c *ClientWithResponses) ListAssetsWithResponse(ctx context.Context, params *ListAssetsParams, reqEditors ...RequestEditorFn) (*ListAssetsResponse, error) {
+	rsp, err := c.ListAssets(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAssetsResponse(rsp)
+}
+
+// CreateAssetWithBodyWithResponse request with arbitrary body returning *CreateAssetResponse
+func (c *ClientWithResponses) CreateAssetWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAssetResponse, error) {
+	rsp, err := c.CreateAssetWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAssetResponse(rsp)
+}
+
+func (c *ClientWithResponses) CreateAssetWithResponse(ctx context.Context, body CreateAssetJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAssetResponse, error) {
+	rsp, err := c.CreateAsset(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAssetResponse(rsp)
+}
+
+// GetAssetByKeyWithResponse request returning *GetAssetByKeyResponse
+func (c *ClientWithResponses) GetAssetByKeyWithResponse(ctx context.Context, key string, reqEditors ...RequestEditorFn) (*GetAssetByKeyResponse, error) {
+	rsp, err := c.GetAssetByKey(ctx, key, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAssetByKeyResponse(rsp)
+}
+
+// CountHiddenAssetsWithResponse request returning *CountHiddenAssetsResponse
+func (c *ClientWithResponses) CountHiddenAssetsWithResponse(ctx context.Context, params *CountHiddenAssetsParams, reqEditors ...RequestEditorFn) (*CountHiddenAssetsResponse, error) {
+	rsp, err := c.CountHiddenAssets(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCountHiddenAssetsResponse(rsp)
+}
+
+// GetAssetNqlDocsWithResponse request returning *GetAssetNqlDocsResponse
+func (c *ClientWithResponses) GetAssetNqlDocsWithResponse(ctx context.Context, params *GetAssetNqlDocsParams, reqEditors ...RequestEditorFn) (*GetAssetNqlDocsResponse, error) {
+	rsp, err := c.GetAssetNqlDocs(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAssetNqlDocsResponse(rsp)
+}
+
+// ValidateAssetNqlWithBodyWithResponse request with arbitrary body returning *ValidateAssetNqlResponse
+func (c *ClientWithResponses) ValidateAssetNqlWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ValidateAssetNqlResponse, error) {
+	rsp, err := c.ValidateAssetNqlWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseValidateAssetNqlResponse(rsp)
+}
+
+func (c *ClientWithResponses) ValidateAssetNqlWithResponse(ctx context.Context, body ValidateAssetNqlJSONRequestBody, reqEditors ...RequestEditorFn) (*ValidateAssetNqlResponse, error) {
+	rsp, err := c.ValidateAssetNql(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseValidateAssetNqlResponse(rsp)
+}
+
+// SearchAssetsWithBodyWithResponse request with arbitrary body returning *SearchAssetsResponse
+func (c *ClientWithResponses) SearchAssetsWithBodyWithResponse(ctx context.Context, params *SearchAssetsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SearchAssetsResponse, error) {
+	rsp, err := c.SearchAssetsWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSearchAssetsResponse(rsp)
+}
+
+func (c *ClientWithResponses) SearchAssetsWithResponse(ctx context.Context, params *SearchAssetsParams, body SearchAssetsJSONRequestBody, reqEditors ...RequestEditorFn) (*SearchAssetsResponse, error) {
+	rsp, err := c.SearchAssets(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSearchAssetsResponse(rsp)
+}
+
+// CountHiddenSearchAssetsWithBodyWithResponse request with arbitrary body returning *CountHiddenSearchAssetsResponse
+func (c *ClientWithResponses) CountHiddenSearchAssetsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CountHiddenSearchAssetsResponse, error) {
+	rsp, err := c.CountHiddenSearchAssetsWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCountHiddenSearchAssetsResponse(rsp)
+}
+
+func (c *ClientWithResponses) CountHiddenSearchAssetsWithResponse(ctx context.Context, body CountHiddenSearchAssetsJSONRequestBody, reqEditors ...RequestEditorFn) (*CountHiddenSearchAssetsResponse, error) {
+	rsp, err := c.CountHiddenSearchAssets(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCountHiddenSearchAssetsResponse(rsp)
+}
+
+// DeleteAssetWithResponse request returning *DeleteAssetResponse
+func (c *ClientWithResponses) DeleteAssetWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*DeleteAssetResponse, error) {
+	rsp, err := c.DeleteAsset(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteAssetResponse(rsp)
+}
+
+// GetAssetWithResponse request returning *GetAssetResponse
+func (c *ClientWithResponses) GetAssetWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*GetAssetResponse, error) {
+	rsp, err := c.GetAsset(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAssetResponse(rsp)
+}
+
+// PatchAssetWithBodyWithResponse request with arbitrary body returning *PatchAssetResponse
+func (c *ClientWithResponses) PatchAssetWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchAssetResponse, error) {
+	rsp, err := c.PatchAssetWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePatchAssetResponse(rsp)
+}
+
+func (c *ClientWithResponses) PatchAssetWithResponse(ctx context.Context, id int64, body PatchAssetJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchAssetResponse, error) {
+	rsp, err := c.PatchAsset(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePatchAssetResponse(rsp)
+}
+
+// ArchiveAssetWithResponse request returning *ArchiveAssetResponse
+func (c *ClientWithResponses) ArchiveAssetWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*ArchiveAssetResponse, error) {
+	rsp, err := c.ArchiveAsset(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseArchiveAssetResponse(rsp)
+}
+
+// ListAssetChangesWithResponse request returning *ListAssetChangesResponse
+func (c *ClientWithResponses) ListAssetChangesWithResponse(ctx context.Context, id int64, params *ListAssetChangesParams, reqEditors ...RequestEditorFn) (*ListAssetChangesResponse, error) {
+	rsp, err := c.ListAssetChanges(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAssetChangesResponse(rsp)
+}
+
+// UnarchiveAssetWithResponse request returning *UnarchiveAssetResponse
+func (c *ClientWithResponses) UnarchiveAssetWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*UnarchiveAssetResponse, error) {
+	rsp, err := c.UnarchiveAsset(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUnarchiveAssetResponse(rsp)
+}
+
 // ListContentMacrosWithResponse request returning *ListContentMacrosResponse
 func (c *ClientWithResponses) ListContentMacrosWithResponse(ctx context.Context, params *ListContentMacrosParams, reqEditors ...RequestEditorFn) (*ListContentMacrosResponse, error) {
 	rsp, err := c.ListContentMacros(ctx, params, reqEditors...)
@@ -25629,12 +32354,21 @@ func (c *ClientWithResponses) TransitionPageRevisionWithResponse(ctx context.Con
 }
 
 // RestorePageVersionWithResponse request returning *RestorePageVersionResponse
-func (c *ClientWithResponses) RestorePageVersionWithResponse(ctx context.Context, id int64, revisionNumber int32, reqEditors ...RequestEditorFn) (*RestorePageVersionResponse, error) {
-	rsp, err := c.RestorePageVersion(ctx, id, revisionNumber, reqEditors...)
+func (c *ClientWithResponses) RestorePageVersionWithResponse(ctx context.Context, id int64, revisionNumber int32, params *RestorePageVersionParams, reqEditors ...RequestEditorFn) (*RestorePageVersionResponse, error) {
+	rsp, err := c.RestorePageVersion(ctx, id, revisionNumber, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseRestorePageVersionResponse(rsp)
+}
+
+// RestorePageVersionAsDraftWithResponse request returning *RestorePageVersionAsDraftResponse
+func (c *ClientWithResponses) RestorePageVersionAsDraftWithResponse(ctx context.Context, id int64, revisionNumber int32, params *RestorePageVersionAsDraftParams, reqEditors ...RequestEditorFn) (*RestorePageVersionAsDraftResponse, error) {
+	rsp, err := c.RestorePageVersionAsDraft(ctx, id, revisionNumber, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRestorePageVersionAsDraftResponse(rsp)
 }
 
 // ListPageFileAttachmentsWithResponse request returning *ListPageFileAttachmentsResponse
@@ -26222,6 +32956,42 @@ func (c *ClientWithResponses) UpdateSpaceLandingWithResponse(ctx context.Context
 	return ParseUpdateSpaceLandingResponse(rsp)
 }
 
+// ListSpaceLandingImagesWithResponse request returning *ListSpaceLandingImagesResponse
+func (c *ClientWithResponses) ListSpaceLandingImagesWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*ListSpaceLandingImagesResponse, error) {
+	rsp, err := c.ListSpaceLandingImages(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListSpaceLandingImagesResponse(rsp)
+}
+
+// UploadSpaceLandingImageWithBodyWithResponse request with arbitrary body returning *UploadSpaceLandingImageResponse
+func (c *ClientWithResponses) UploadSpaceLandingImageWithBodyWithResponse(ctx context.Context, id int64, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UploadSpaceLandingImageResponse, error) {
+	rsp, err := c.UploadSpaceLandingImageWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUploadSpaceLandingImageResponse(rsp)
+}
+
+// RemoveSpaceLandingImageWithResponse request returning *RemoveSpaceLandingImageResponse
+func (c *ClientWithResponses) RemoveSpaceLandingImageWithResponse(ctx context.Context, id int64, imageId int64, reqEditors ...RequestEditorFn) (*RemoveSpaceLandingImageResponse, error) {
+	rsp, err := c.RemoveSpaceLandingImage(ctx, id, imageId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRemoveSpaceLandingImageResponse(rsp)
+}
+
+// DownloadSpaceLandingImageWithResponse request returning *DownloadSpaceLandingImageResponse
+func (c *ClientWithResponses) DownloadSpaceLandingImageWithResponse(ctx context.Context, id int64, imageId int64, params *DownloadSpaceLandingImageParams, reqEditors ...RequestEditorFn) (*DownloadSpaceLandingImageResponse, error) {
+	rsp, err := c.DownloadSpaceLandingImage(ctx, id, imageId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDownloadSpaceLandingImageResponse(rsp)
+}
+
 // ListSpacePageTypesWithResponse request returning *ListSpacePageTypesResponse
 func (c *ClientWithResponses) ListSpacePageTypesWithResponse(ctx context.Context, id int64, reqEditors ...RequestEditorFn) (*ListSpacePageTypesResponse, error) {
 	rsp, err := c.ListSpacePageTypes(ctx, id, reqEditors...)
@@ -26742,6 +33512,1955 @@ func ParseListTrashResponse(rsp *http.Response) (*ListTrashResponse, error) {
 	return response, nil
 }
 
+// ParseListAssetSchemasResponse parses an HTTP response from a ListAssetSchemasWithResponse call
+func ParseListAssetSchemasResponse(rsp *http.Response) (*ListAssetSchemasResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAssetSchemasResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateAssetSchemaResponse parses an HTTP response from a CreateAssetSchemaWithResponse call
+func ParseCreateAssetSchemaResponse(rsp *http.Response) (*CreateAssetSchemaResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateAssetSchemaResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteAssetSchemaResponse parses an HTTP response from a DeleteAssetSchemaWithResponse call
+func ParseDeleteAssetSchemaResponse(rsp *http.Response) (*DeleteAssetSchemaResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteAssetSchemaResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateAssetSchemaResponse parses an HTTP response from a UpdateAssetSchemaWithResponse call
+func ParseUpdateAssetSchemaResponse(rsp *http.Response) (*UpdateAssetSchemaResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateAssetSchemaResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 428:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON428 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAssetSchemaAccessResponse parses an HTTP response from a GetAssetSchemaAccessWithResponse call
+func ParseGetAssetSchemaAccessResponse(rsp *http.Response) (*GetAssetSchemaAccessResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAssetSchemaAccessResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateAssetSchemaAccessResponse parses an HTTP response from a UpdateAssetSchemaAccessWithResponse call
+func ParseUpdateAssetSchemaAccessResponse(rsp *http.Response) (*UpdateAssetSchemaAccessResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateAssetSchemaAccessResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePreviewAssetSchemaAccessImpactResponse parses an HTTP response from a PreviewAssetSchemaAccessImpactWithResponse call
+func ParsePreviewAssetSchemaAccessImpactResponse(rsp *http.Response) (*PreviewAssetSchemaAccessImpactResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PreviewAssetSchemaAccessImpactResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAssetTypesResponse parses an HTTP response from a ListAssetTypesWithResponse call
+func ParseListAssetTypesResponse(rsp *http.Response) (*ListAssetTypesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAssetTypesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateAssetTypeResponse parses an HTTP response from a CreateAssetTypeWithResponse call
+func ParseCreateAssetTypeResponse(rsp *http.Response) (*CreateAssetTypeResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateAssetTypeResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteAssetTypeResponse parses an HTTP response from a DeleteAssetTypeWithResponse call
+func ParseDeleteAssetTypeResponse(rsp *http.Response) (*DeleteAssetTypeResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteAssetTypeResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAssetTypeResponse parses an HTTP response from a GetAssetTypeWithResponse call
+func ParseGetAssetTypeResponse(rsp *http.Response) (*GetAssetTypeResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAssetTypeResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateAssetTypeResponse parses an HTTP response from a UpdateAssetTypeWithResponse call
+func ParseUpdateAssetTypeResponse(rsp *http.Response) (*UpdateAssetTypeResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateAssetTypeResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAssetTypePropertyDescriptorsResponse parses an HTTP response from a ListAssetTypePropertyDescriptorsWithResponse call
+func ParseListAssetTypePropertyDescriptorsResponse(rsp *http.Response) (*ListAssetTypePropertyDescriptorsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAssetTypePropertyDescriptorsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateAssetPropertyDescriptorResponse parses an HTTP response from a CreateAssetPropertyDescriptorWithResponse call
+func ParseCreateAssetPropertyDescriptorResponse(rsp *http.Response) (*CreateAssetPropertyDescriptorResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateAssetPropertyDescriptorResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAssetPropertyDataTypesResponse parses an HTTP response from a ListAssetPropertyDataTypesWithResponse call
+func ParseListAssetPropertyDataTypesResponse(rsp *http.Response) (*ListAssetPropertyDataTypesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAssetPropertyDataTypesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAssetPropertyDefaultsResponse parses an HTTP response from a ListAssetPropertyDefaultsWithResponse call
+func ParseListAssetPropertyDefaultsResponse(rsp *http.Response) (*ListAssetPropertyDefaultsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAssetPropertyDefaultsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAssetPropertyDescriptorLayoutResponse parses an HTTP response from a GetAssetPropertyDescriptorLayoutWithResponse call
+func ParseGetAssetPropertyDescriptorLayoutResponse(rsp *http.Response) (*GetAssetPropertyDescriptorLayoutResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAssetPropertyDescriptorLayoutResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateAssetPropertyDescriptorLayoutResponse parses an HTTP response from a UpdateAssetPropertyDescriptorLayoutWithResponse call
+func ParseUpdateAssetPropertyDescriptorLayoutResponse(rsp *http.Response) (*UpdateAssetPropertyDescriptorLayoutResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateAssetPropertyDescriptorLayoutResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteAssetPropertyDescriptorResponse parses an HTTP response from a DeleteAssetPropertyDescriptorWithResponse call
+func ParseDeleteAssetPropertyDescriptorResponse(rsp *http.Response) (*DeleteAssetPropertyDescriptorResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteAssetPropertyDescriptorResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateAssetPropertyDescriptorResponse parses an HTTP response from a UpdateAssetPropertyDescriptorWithResponse call
+func ParseUpdateAssetPropertyDescriptorResponse(rsp *http.Response) (*UpdateAssetPropertyDescriptorResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateAssetPropertyDescriptorResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseInheritAssetPropertyDefaultResponse parses an HTTP response from a InheritAssetPropertyDefaultWithResponse call
+func ParseInheritAssetPropertyDefaultResponse(rsp *http.Response) (*InheritAssetPropertyDefaultResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &InheritAssetPropertyDefaultResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetAssetPropertyDefaultResponse parses an HTTP response from a SetAssetPropertyDefaultWithResponse call
+func ParseSetAssetPropertyDefaultResponse(rsp *http.Response) (*SetAssetPropertyDefaultResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetAssetPropertyDefaultResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSetAssetPropertyDescriptorHiddenResponse parses an HTTP response from a SetAssetPropertyDescriptorHiddenWithResponse call
+func ParseSetAssetPropertyDescriptorHiddenResponse(rsp *http.Response) (*SetAssetPropertyDescriptorHiddenResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SetAssetPropertyDescriptorHiddenResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAssetsResponse parses an HTTP response from a ListAssetsWithResponse call
+func ParseListAssetsResponse(rsp *http.Response) (*ListAssetsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAssetsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateAssetResponse parses an HTTP response from a CreateAssetWithResponse call
+func ParseCreateAssetResponse(rsp *http.Response) (*CreateAssetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateAssetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAssetByKeyResponse parses an HTTP response from a GetAssetByKeyWithResponse call
+func ParseGetAssetByKeyResponse(rsp *http.Response) (*GetAssetByKeyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAssetByKeyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCountHiddenAssetsResponse parses an HTTP response from a CountHiddenAssetsWithResponse call
+func ParseCountHiddenAssetsResponse(rsp *http.Response) (*CountHiddenAssetsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CountHiddenAssetsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAssetNqlDocsResponse parses an HTTP response from a GetAssetNqlDocsWithResponse call
+func ParseGetAssetNqlDocsResponse(rsp *http.Response) (*GetAssetNqlDocsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAssetNqlDocsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseValidateAssetNqlResponse parses an HTTP response from a ValidateAssetNqlWithResponse call
+func ParseValidateAssetNqlResponse(rsp *http.Response) (*ValidateAssetNqlResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ValidateAssetNqlResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSearchAssetsResponse parses an HTTP response from a SearchAssetsWithResponse call
+func ParseSearchAssetsResponse(rsp *http.Response) (*SearchAssetsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SearchAssetsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCountHiddenSearchAssetsResponse parses an HTTP response from a CountHiddenSearchAssetsWithResponse call
+func ParseCountHiddenSearchAssetsResponse(rsp *http.Response) (*CountHiddenSearchAssetsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CountHiddenSearchAssetsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteAssetResponse parses an HTTP response from a DeleteAssetWithResponse call
+func ParseDeleteAssetResponse(rsp *http.Response) (*DeleteAssetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteAssetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAssetResponse parses an HTTP response from a GetAssetWithResponse call
+func ParseGetAssetResponse(rsp *http.Response) (*GetAssetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAssetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePatchAssetResponse parses an HTTP response from a PatchAssetWithResponse call
+func ParsePatchAssetResponse(rsp *http.Response) (*PatchAssetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PatchAssetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 428:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON428 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseArchiveAssetResponse parses an HTTP response from a ArchiveAssetWithResponse call
+func ParseArchiveAssetResponse(rsp *http.Response) (*ArchiveAssetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ArchiveAssetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAssetChangesResponse parses an HTTP response from a ListAssetChangesWithResponse call
+func ParseListAssetChangesResponse(rsp *http.Response) (*ListAssetChangesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAssetChangesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUnarchiveAssetResponse parses an HTTP response from a UnarchiveAssetWithResponse call
+func ParseUnarchiveAssetResponse(rsp *http.Response) (*UnarchiveAssetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UnarchiveAssetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListContentMacrosResponse parses an HTTP response from a ListContentMacrosWithResponse call
 func ParseListContentMacrosResponse(rsp *http.Response) (*ListContentMacrosResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -27213,6 +35932,13 @@ func ParseUpdateDomainEnumResponse(rsp *http.Response) (*UpdateDomainEnumRespons
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest ProblemDetail
@@ -31105,6 +39831,53 @@ func ParseRestorePageVersionResponse(rsp *http.Response) (*RestorePageVersionRes
 	return response, nil
 }
 
+// ParseRestorePageVersionAsDraftResponse parses an HTTP response from a RestorePageVersionAsDraftWithResponse call
+func ParseRestorePageVersionAsDraftResponse(rsp *http.Response) (*RestorePageVersionAsDraftResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RestorePageVersionAsDraftResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListPageFileAttachmentsResponse parses an HTTP response from a ListPageFileAttachmentsWithResponse call
 func ParseListPageFileAttachmentsResponse(rsp *http.Response) (*ListPageFileAttachmentsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -33473,6 +42246,194 @@ func ParseUpdateSpaceLandingResponse(rsp *http.Response) (*UpdateSpaceLandingRes
 		}
 		response.ApplicationproblemJSON400 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListSpaceLandingImagesResponse parses an HTTP response from a ListSpaceLandingImagesWithResponse call
+func ParseListSpaceLandingImagesResponse(rsp *http.Response) (*ListSpaceLandingImagesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListSpaceLandingImagesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUploadSpaceLandingImageResponse parses an HTTP response from a UploadSpaceLandingImageWithResponse call
+func ParseUploadSpaceLandingImageResponse(rsp *http.Response) (*UploadSpaceLandingImageResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UploadSpaceLandingImageResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRemoveSpaceLandingImageResponse parses an HTTP response from a RemoveSpaceLandingImageWithResponse call
+func ParseRemoveSpaceLandingImageResponse(rsp *http.Response) (*RemoveSpaceLandingImageResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RemoveSpaceLandingImageResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDownloadSpaceLandingImageResponse parses an HTTP response from a DownloadSpaceLandingImageWithResponse call
+func ParseDownloadSpaceLandingImageResponse(rsp *http.Response) (*DownloadSpaceLandingImageResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DownloadSpaceLandingImageResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest ProblemDetail
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {

@@ -13,6 +13,8 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
+	"regexp"
 	"strconv"
 	"sync"
 	"time"
@@ -72,11 +74,14 @@ var ErrTokenTransport = errors.New("token request failed in transit")
 const callbackCompleteHTML = "<!doctype html><p>Login complete. You can close this tab.</p>"
 const callbackFailedMessage = "Login failed. Run `normatik login` again."
 
+var handoffNoncePattern = regexp.MustCompile("^[A-Za-z0-9_-]{43}$")
+
 // BrowserLogin is an in-flight loopback login: the CLI listens on 127.0.0.1
 // and exchanges the one-time code when the browser hits /callback.
 type BrowserLogin struct {
 	BaseURL        string
 	BrowserURL     string
+	clientVersion  string
 	deviceVerifier string
 	state          string
 	hc             *http.Client
@@ -94,7 +99,7 @@ type tokenResult struct {
 // StartBrowserLogin listens on 127.0.0.1:0, then GETs /cli-auth/authorize
 // without following the redirect. The Location header is the page to open.
 // The callback server is already serving before that GET returns.
-func StartBrowserLogin(ctx context.Context, site string, hc *http.Client) (*BrowserLogin, error) {
+func StartBrowserLogin(ctx context.Context, site string, hc *http.Client, clientVersion string) (*BrowserLogin, error) {
 	site = httpx.CanonicalSiteURL(site)
 	if err := httpx.ValidateBaseURL(site); err != nil {
 		return nil, err
@@ -122,12 +127,14 @@ func StartBrowserLogin(ctx context.Context, site string, hc *http.Client) (*Brow
 	port := ln.Addr().(*net.TCPAddr).Port
 	flow := &BrowserLogin{
 		BaseURL:        site,
+		clientVersion:  clientVersion,
 		deviceVerifier: deviceVerifier,
 		state:          state,
 		hc:             hc,
 		done:           make(chan tokenResult, 1),
 	}
 	mux := http.NewServeMux()
+	mux.HandleFunc("/ready", flow.serveReady)
 	mux.HandleFunc("/callback", flow.serveCallback)
 	flow.server = &http.Server{Handler: mux, ReadHeaderTimeout: 10 * time.Second}
 	go func() { _ = flow.server.Serve(ln) }()
@@ -145,6 +152,7 @@ func StartBrowserLogin(ctx context.Context, site string, hc *http.Client) (*Brow
 	query.Set("port", strconv.Itoa(port))
 	query.Set("state", state)
 	query.Set("challenge", codeChallenge)
+	query.Set("handoff", "1")
 	endpoint := httpx.APIBaseURL(site) + "/cli-auth/authorize?" + query.Encode()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
@@ -161,7 +169,9 @@ func StartBrowserLogin(ctx context.Context, site string, hc *http.Client) (*Brow
 		if location == "" {
 			return fail(fmt.Errorf("unexpected /cli-auth/authorize response from %s", site))
 		}
+		flow.mu.Lock()
 		flow.BrowserURL = location
+		flow.mu.Unlock()
 		return flow, nil
 	case http.StatusNotFound, http.StatusMethodNotAllowed:
 		return fail(ErrBrowserLoginUnsupported)
@@ -172,8 +182,32 @@ func StartBrowserLogin(ctx context.Context, site string, hc *http.Client) (*Brow
 	}
 }
 
+func (b *BrowserLogin) serveReady(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, http.StatusText(http.StatusMethodNotAllowed), http.StatusMethodNotAllowed)
+		return
+	}
+	n := r.PostFormValue("n")
+	if r.PostFormValue("state") != b.state || !handoffNoncePattern.MatchString(n) {
+		http.Error(w, callbackFailedMessage, http.StatusBadRequest)
+		return
+	}
+	b.mu.Lock()
+	browserURL := b.BrowserURL
+	b.mu.Unlock()
+	host, err := os.Hostname()
+	if err != nil || host == "" {
+		host = "unknown"
+	}
+	params := url.Values{}
+	params.Set("n", n)
+	params.Set("cli", b.clientVersion)
+	params.Set("host", host)
+	http.Redirect(w, r, browserURL+"&"+params.Encode(), http.StatusSeeOther)
+}
+
 func (b *BrowserLogin) serveCallback(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Query().Get("state") != b.state {
+	if r.FormValue("state") != b.state {
 		http.Error(w, callbackFailedMessage, http.StatusBadRequest)
 		return
 	}
@@ -186,7 +220,7 @@ func (b *BrowserLogin) serveCallback(w http.ResponseWriter, r *http.Request) {
 	b.exchanged = true
 	b.mu.Unlock()
 
-	key, err := b.exchange(r.Context(), r.URL.Query().Get("code"))
+	key, err := b.exchange(r.Context(), r.FormValue("code"))
 	if err != nil {
 		http.Error(w, callbackFailedMessage, http.StatusBadRequest)
 	} else {

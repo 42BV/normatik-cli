@@ -24,7 +24,7 @@ import (
 // discovery, first-space creation and module management stay usable before and
 // without the module.
 
-var spaceFields = []string{"id", "key", "name", "initials", "color", "isDefault", "hidden", "accessMode"}
+var spaceFields = []string{"id", "key", "name", "initials", "color", "isDefault", "hidden", "defaultAccess"}
 
 func init() {
 	command.Register(newSpacesCmd)
@@ -135,17 +135,17 @@ func newSpacesCmd() *cobra.Command {
 func newSpacesCreateCmd() *cobra.Command {
 	var key, name, color, initials, access string
 	cmd := &cobra.Command{
-		Use:   "create --key <key> --name <name> --access ALL_USERS|SELECTED",
+		Use:   "create --key <key> --name <name> --default-access NONE|READ|READ_WRITE",
 		Short: "Create a space (the first one is allowed while Spaces is disabled)",
 		Long: "Creates a space. The key is 2-20 ASCII letters or digits, is lowercased and never changes afterwards.\n" +
 			"The first space of an empty installation can be created while the Spaces module is disabled; further spaces need the module.",
-		Example: "  normatik spaces create --key home --name Home --access ALL_USERS\n" +
-			"  normatik spaces create --key privacy --name Privacy --access SELECTED --color blue --initials PR",
+		Example: "  normatik spaces create --key home --name Home --default-access READ_WRITE\n" +
+			"  normatik spaces create --key privacy --name Privacy --default-access NONE --color blue --initials PR",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			f := api.SpaceForm{
 				Key:              strings.ToLower(strings.TrimSpace(key)),
 				Name:             name,
-				AccessMode:       api.SpaceFormAccessMode(strings.ToUpper(access)),
+				DefaultAccess:    api.SpaceFormDefaultAccess(strings.ToUpper(access)),
 				Color:            changedStr(cmd, "color", color),
 				InitialsOverride: changedStr(cmd, "initials", initials),
 			}
@@ -160,20 +160,20 @@ func newSpacesCreateCmd() *cobra.Command {
 			writeResult(d, body, "Space created.", spaceFields...)
 			// The next step goes to stderr, so the -o json body on stdout stays pure JSON.
 			d.Printer.Message("Space created. You administer it.\n"+
-				"Access alone does not give a publishing role. A user needs Read & write access to the space and Contributor or higher before they can create pages:\n"+
+				"Access alone does not give a publishing role. A user needs Read & write access to the space before they can edit pages, and the Reviewer or Publisher role to review or publish them:\n"+
 				"  normatik spaces access get %s    (check access; 'spaces access set' replaces the complete lists)\n"+
-				"  normatik workflow-roles set-user <userId> --workflow-role CONTRIBUTOR --space %s", f.Key, f.Key)
+				"  normatik workflow-roles set-user <userId> --roles REVIEWER --space %s", f.Key, f.Key)
 			return nil
 		},
 	}
 	cmd.Flags().StringVar(&key, "key", "", "space key: 2-20 ASCII letters or digits (lowercased, immutable)")
 	cmd.Flags().StringVar(&name, "name", "", "space name")
-	cmd.Flags().StringVar(&access, "access", "", "access mode: ALL_USERS|SELECTED")
+	cmd.Flags().StringVar(&access, "default-access", "", "default access for every user: NONE|READ|READ_WRITE")
 	cmd.Flags().StringVar(&color, "color", "", "space colour (default: derived by the server)")
 	cmd.Flags().StringVar(&initials, "initials", "", "initials override (default: derived from the name)")
 	_ = cmd.MarkFlagRequired("key")
 	_ = cmd.MarkFlagRequired("name")
-	_ = cmd.MarkFlagRequired("access")
+	_ = cmd.MarkFlagRequired("default-access")
 	return cmd
 }
 
@@ -393,13 +393,13 @@ func newSpacesAccessCmd() *cobra.Command {
 	var adminUsers, adminGroups []int64
 	var confirmOwnLoss bool
 	set := &cobra.Command{
-		Use:   "set <key> --mode ALL_USERS|SELECTED",
-		Short: "Save the access mode and the COMPLETE grant lists of a space in one step",
+		Use:   "set <key> --default-access NONE|READ|READ_WRITE",
+		Short: "Save the default access and the COMPLETE grant lists of a space in one step",
 		Args:  cobra.ExactArgs(1),
-		Long: "Replaces the access of a space: the mode plus every user and group grant and every space administrator.\n" +
-			"Grants are <id>:<level> with level READ|READ_WRITE|ADMIN. Use -f to start from a JSON form (SpaceAccessForm); flags then override it.",
-		Example: "  normatik spaces access set privacy --mode SELECTED --user 12:READ_WRITE --group 3:READ --admin-user 7\n" +
-			"  normatik spaces access set home --mode ALL_USERS",
+		Long: "Replaces the access of a space: the default access plus every user and group grant and every space administrator.\n" +
+			"Grants are <id>:<level> with level READ|READ_WRITE (a space administrator has Read, listed with --admin-user/--admin-group). Use -f to start from a JSON form (SpaceAccessForm); flags then override it.",
+		Example: "  normatik spaces access set privacy --default-access NONE --user 12:READ_WRITE --group 3:READ --admin-user 7\n" +
+			"  normatik spaces access set home --default-access READ_WRITE",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			f := api.SpaceAccessForm{
 				AdministratorGroupIds: []int64{}, AdministratorUserIds: []int64{},
@@ -412,11 +412,11 @@ func newSpacesAccessCmd() *cobra.Command {
 				}
 				f = loaded
 			}
-			if cmd.Flags().Changed("mode") {
-				f.AccessMode = api.SpaceAccessFormAccessMode(strings.ToUpper(mode))
+			if cmd.Flags().Changed("default-access") {
+				f.DefaultAccess = api.SpaceAccessFormDefaultAccess(strings.ToUpper(mode))
 			}
-			if f.AccessMode == "" {
-				return cmdUsageError(cmd, "--mode is required (ALL_USERS|SELECTED)")
+			if f.DefaultAccess == "" {
+				return cmdUsageError(cmd, "--default-access is required (NONE|READ|READ_WRITE)")
 			}
 			if cmd.Flags().Changed("user") {
 				f.Users = nil
@@ -453,9 +453,9 @@ func newSpacesAccessCmd() *cobra.Command {
 				}))
 		},
 	}
-	set.Flags().StringVar(&mode, "mode", "", "access mode: ALL_USERS|SELECTED")
-	set.Flags().StringArrayVar(&users, "user", nil, "user grant <userId>:<READ|READ_WRITE|ADMIN> (repeatable)")
-	set.Flags().StringArrayVar(&groups, "group", nil, "group grant <groupId>:<READ|READ_WRITE|ADMIN> (repeatable)")
+	set.Flags().StringVar(&mode, "default-access", "", "default access for every user: NONE|READ|READ_WRITE")
+	set.Flags().StringArrayVar(&users, "user", nil, "user grant <userId>:<READ|READ_WRITE> (repeatable)")
+	set.Flags().StringArrayVar(&groups, "group", nil, "group grant <groupId>:<READ|READ_WRITE> (repeatable)")
 	set.Flags().Int64SliceVar(&adminUsers, "admin-user", nil, "space administrator user ids (comma-separated or repeated)")
 	set.Flags().Int64SliceVar(&adminGroups, "admin-group", nil, "space administrator group ids (comma-separated or repeated)")
 	set.Flags().BoolVar(&confirmOwnLoss, "confirm-own-loss", false, "confirm a change that removes your own access")
@@ -464,7 +464,7 @@ func newSpacesAccessCmd() *cobra.Command {
 	var impactMode string
 	var impactUsers, impactGroups []int64
 	impact := &cobra.Command{
-		Use:   "impact <key> --mode ALL_USERS|SELECTED",
+		Use:   "impact <key> --default-access NONE|READ|READ_WRITE",
 		Short: "Preview how many users gain or lose access if this configuration is saved",
 		Args:  cobra.ExactArgs(1),
 		Long:  "Pass every user and group that would hold a grant, administrators included.",
@@ -475,10 +475,10 @@ func newSpacesAccessCmd() *cobra.Command {
 				}))
 		},
 	}
-	impact.Flags().StringVar(&impactMode, "mode", "", "access mode: ALL_USERS|SELECTED")
+	impact.Flags().StringVar(&impactMode, "default-access", "", "default access for every user: NONE|READ|READ_WRITE")
 	impact.Flags().Int64SliceVar(&impactUsers, "user-id", nil, "ids of every user that would hold a grant (comma-separated or repeated)")
 	impact.Flags().Int64SliceVar(&impactGroups, "group-id", nil, "ids of every group that would hold a grant (comma-separated or repeated)")
-	_ = impact.MarkFlagRequired("mode")
+	_ = impact.MarkFlagRequired("default-access")
 
 	c.AddCommand(get, impact)
 	addWriteCommands(c, set)
@@ -490,8 +490,8 @@ func parseGrant(v string) (int64, string, error) {
 	idPart, level, ok := strings.Cut(v, ":")
 	id, err := strconv.ParseInt(strings.TrimSpace(idPart), 10, 64)
 	level = strings.ToUpper(strings.TrimSpace(level))
-	if !ok || err != nil || id <= 0 || (level != "READ" && level != "READ_WRITE" && level != "ADMIN") {
-		return 0, "", fmt.Errorf("%q must be <id>:<READ|READ_WRITE|ADMIN>", v)
+	if !ok || err != nil || id <= 0 || (level != "READ" && level != "READ_WRITE") {
+		return 0, "", fmt.Errorf("%q must be <id>:<READ|READ_WRITE>", v)
 	}
 	return id, level, nil
 }
@@ -499,7 +499,8 @@ func parseGrant(v string) (int64, string, error) {
 // ---- landing ----
 
 func newSpacesLandingCmd() *cobra.Command {
-	c := parent("landing", "Landing page settings of a space by key (get, set, validate)")
+	c := parent("landing", "Landing page settings of a space by key (get, set, validate, images)")
+	c.AddCommand(newSpacesLandingImagesCmd())
 	get := &cobra.Command{
 		Use: "get <key>", Short: "Get the landing page settings of a space, also of a hidden or deleted one", Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -555,6 +556,91 @@ func newSpacesLandingCmd() *cobra.Command {
 	_ = validate.MarkFlagRequired("file")
 	c.AddCommand(get, validate)
 	addWriteCommands(c, set)
+	return c
+}
+
+var landingImageFields = []string{"id", "filename", "size", "contentType", "url"}
+
+// newSpacesLandingImagesCmd manages the images of the landing page of a space
+// (NORM-498). The content refers to one as ::image{id="…" store="landing"};
+// `spaces landing set` removes the images the saved content does not use.
+func newSpacesLandingImagesCmd() *cobra.Command {
+	c := parent("images", "Images of the landing page of a space (list, download, upload, delete)")
+
+	list := &cobra.Command{
+		Use: "list <key>", Short: "List the images of the landing page of a space", Args: cobra.ExactArgs(1),
+		Example: "  normatik spaces landing images list home",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return runList(cmd, "normatik spaces landing images list", withSpace(cmd, "normatik spaces landing images list", args,
+				func(d *command.Deps, sp api.SpaceResult) ([]byte, *client.APIError) {
+					return d.Client.ListSpaceLandingImages(cmd.Context(), sp.Id)
+				}), landingImageFields...)
+		},
+	}
+
+	var out, inm string
+	download := &cobra.Command{
+		Use: "download <key> <imageId>", Short: "Download an image of the landing page of a space (binary)", Args: cobra.ExactArgs(2),
+		Example: "  normatik spaces landing images download home 12 --output-file banner.png",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			imageID, err := idArg(cmd, args[1])
+			if err != nil {
+				return cmdUsageError(cmd, fmt.Sprintf("<imageId> must be a number, got %q", args[1]))
+			}
+			return writeBinary(cmd, "normatik spaces landing images download", out, func(d *command.Deps) (io.ReadCloser, bool, *client.APIError) {
+				sp, apiErr := spaceByKey(cmd.Context(), d, args[0])
+				if apiErr != nil {
+					return nil, false, apiErr
+				}
+				return d.Client.DownloadSpaceLandingImage(cmd.Context(), sp.Id, imageID, inm)
+			})
+		},
+	}
+	download.Flags().StringVar(&out, "output-file", "", "write to file (otherwise stdout)")
+	download.Flags().StringVar(&inm, "if-none-match", "", "ETag for a conditional download")
+
+	var imageContentType string
+	upload := &cobra.Command{
+		Use:     "upload <key> <file>",
+		Short:   "Upload an image for the landing page of a space (PNG or JPEG, at most 10 MB; administrators of that space)",
+		Long:    "Upload an image for the landing page of a space. Use the returned id in the landing page content as\n::image{id=\"<id>\" store=\"landing\"}. An image the saved content does not use is removed when the landing page is saved.",
+		Args:    cobra.ExactArgs(2),
+		Example: "  normatik spaces landing images upload home banner.png",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if imageContentType != "" && imageContentType != "image/png" && imageContentType != "image/jpeg" {
+				return cmdUsageError(cmd, "content type must be image/png or image/jpeg")
+			}
+			// Same early refusal as the page uploads: a symlink, FIFO, device or directory never reaches the network.
+			if fi, statErr := os.Lstat(args[1]); statErr != nil || !fi.Mode().IsRegular() {
+				return cmdUsageError(cmd, fmt.Sprintf("file %q not found, or not a regular file (symlinks and special files are refused)", args[1]))
+			}
+			return runWrite(cmd, "normatik spaces landing images upload", "Landing image uploaded.", withSpace(cmd, "normatik spaces landing images upload", args,
+				func(d *command.Deps, sp api.SpaceResult) ([]byte, *client.APIError) {
+					return d.Client.UploadSpaceLandingImage(cmd.Context(), sp.Id, args[1], imageContentType)
+				}), landingImageFields...)
+		},
+	}
+	upload.Flags().StringVar(&imageContentType, "content-type", "", "file media type (image/png or image/jpeg; inferred from filename when omitted)")
+
+	del := &cobra.Command{
+		Use:     "delete <key> <imageId>",
+		Short:   "Delete an image of the landing page of a space (administrators of that space)",
+		Args:    cobra.ExactArgs(2),
+		Example: "  normatik spaces landing images delete home 12",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			imageID, err := idArg(cmd, args[1])
+			if err != nil {
+				return cmdUsageError(cmd, fmt.Sprintf("<imageId> must be a number, got %q", args[1]))
+			}
+			return runWrite(cmd, "normatik spaces landing images delete", "Landing image deleted.", withSpace(cmd, "normatik spaces landing images delete", args,
+				func(d *command.Deps, sp api.SpaceResult) ([]byte, *client.APIError) {
+					return d.Client.DeleteSpaceLandingImage(cmd.Context(), sp.Id, imageID)
+				}))
+		},
+	}
+
+	c.AddCommand(list, download)
+	addWriteCommands(c, upload, del)
 	return c
 }
 
@@ -644,7 +730,9 @@ func newModulesCmd() *cobra.Command {
 		}
 	}
 	enable := mk("enable", true, "Enable a module (system administrator); Spaces needs a visible default space", "Module enabled.")
-	disable := mk("disable", false, "Disable a module (system administrator); spaces, pages and rights are kept", "Module disabled.")
+	disable := mk("disable", false,
+		"Disable a module (system administrator); spaces, pages and rights are kept; Assets cannot be disabled while assets or asset properties on page types exist",
+		"Module disabled.")
 	c.AddCommand(list)
 	addWriteCommands(c, enable, disable)
 	return c
@@ -675,7 +763,7 @@ func newAdminCmd() *cobra.Command {
 					return nil, &client.APIError{Malformed: true, Body: body}
 				}
 				return d.Client.GrantUserSysAdmin(cmd.Context(), u.ID)
-			}, "id", "displayName", "email", "role")
+			}, "id", "displayName", "email", "roles")
 		},
 	}
 	sysAdmin.Flags().StringVar(&email, "email", "", "e-mail address of the user to make system administrator")

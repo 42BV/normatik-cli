@@ -464,9 +464,9 @@ func newPagesDescribePropertiesCmd() *cobra.Command {
 	var pageTypeID, pageID int64
 	cmd := &cobra.Command{
 		Use:   "describe-properties",
-		Short: "Describe a page type's properties (name, dataType, writable, hint, enum values, numeric config, example)",
+		Short: "Describe a page type's properties (name, dataType, writable, required, hint, enum values, numeric config, example)",
 		Long: "Self-contained discovery for `--property`: each property lists its dataType, " +
-			"whether it is writable, a lookup hint, an ENUM's allowed values, a NUMBER's " +
+			"whether it is writable or required, a lookup hint, an ENUM's allowed values, a NUMBER's " +
 			"min/max/decimals/format, and a ready-to-paste name=value example. Use --output " +
 			"json for the structured enumValues/minValue/maxValue/decimals/numberFormat/example fields.",
 		Example: "  normatik pages describe-properties --page-type 3\n" +
@@ -512,7 +512,7 @@ func newPagesDescribePropertiesCmd() *cobra.Command {
 				return rowsErr
 			}
 			body, _ := json.Marshal(rows)
-			d.Printer.List(body, "name", "dataType", "writable", "lookupHint", "example")
+			d.Printer.List(body, "name", "dataType", "writable", "required", "lookupHint", "example")
 			return nil
 		},
 	}
@@ -533,6 +533,7 @@ type describePropertyRow struct {
 	Name         string   `json:"name"`
 	DataType     string   `json:"dataType"`
 	Writable     bool     `json:"writable"`
+	Required     bool     `json:"required"`
 	LookupHint   string   `json:"lookupHint"`
 	EnumValues   []string `json:"enumValues,omitempty"`
 	MinValue     *float64 `json:"minValue,omitempty"`
@@ -558,6 +559,7 @@ func describePropertyRows(ctx context.Context, descriptors []api.PropertyDescrip
 			Name:       desc.Name,
 			DataType:   string(dt),
 			Writable:   writableDataType(dt),
+			Required:   desc.Required,
 			LookupHint: describeHint(desc, enumValues),
 			EnumValues: enumValues,
 			Example:    describeExample(desc, enumValues),

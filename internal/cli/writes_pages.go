@@ -29,7 +29,7 @@ func addPagesWrites(parent *cobra.Command) {
 		Example: "  normatik pages update 7 --name \"New title\"\n" +
 			"  normatik pages update 7 --property \"Status=Approved\" --property \"Owner=email:a@b.nl\"\n" +
 			"      # Owner is a USER_LIST property: pass email:<addr> for an account or ext:<name> for an external user (there is no separate 'user' type)\n" +
-			"  normatik pages update 7 --unset-property \"Owner\"   # clears the stored value\n" +
+			"  normatik pages update 7 --unset-property \"Affected assets\"   # removes every asset link, including frozen ones\n" +
 			"  normatik pages update 7 -f page.json --property X=1  # flags layer over the form",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -134,7 +134,7 @@ func addPagesWrites(parent *cobra.Command) {
 	update.Flags().Int64Var(&version, "version", 0, "required for a real update: the lockVersion read from `pages tree` or `pages get` (optimistic locking; missing → 428, stale → 409)")
 	update.Flags().StringVarP(&file, "file", "f", "", "JSON file with PageEditForm (incl. propertyValues); PUT merge — omitted/null fields are kept, empty string is an explicit write. Use --property/--unset-property for PATCH (unset removes a property)")
 	update.Flags().StringArrayVar(&props, "property", nil, "set a property: \"name=value\" (repeatable; ENUM_LIST is comma-separated names or id:<n>; routes via PATCH; see `pages describe-properties`)")
-	update.Flags().StringArrayVar(&unsets, "unset-property", nil, "clear a property by name (repeatable; routes via PATCH)")
+	update.Flags().StringArrayVar(&unsets, "unset-property", nil, "clear a property by name (repeatable; routes via PATCH). For an asset property this removes every link, including frozen ones")
 	update.Flags().StringVar(&timezone, "timezone", "", "IANA zone for DATE_TIME properties (default: host local zone)")
 	update.Flags().BoolVar(&dryRun, "dry-run", false, "preview without saving: validate --content via /content/validate and/or print the resolved --property PATCH payload")
 	command.URLFlag(update)
@@ -561,8 +561,46 @@ func addRevisionsWrites(rc *cobra.Command) {
 	_ = transition.MarkFlagRequired("to")
 	command.URLFlag(transition)
 
-	restore := &cobra.Command{
-		Use: "restore <id> <revisionNumber>", Short: "Restore an earlier version as a new publication", Args: cobra.ExactArgs(2),
+	restoreAsDraft := versionRestoreCmd("restore-as-draft <id> <revisionNumber>",
+		"Restore an earlier version as a new draft (does not publish)",
+		"Opens an editable draft with the content of an earlier version. Nothing is published: submit the draft through the normal workflow.\n"+
+			"Needs Read & write access. An existing draft is replaced only with --confirm-replace-draft.",
+		"normatik pages revisions restore-as-draft", "Version restored as draft.",
+		func(d *command.Deps, ctx context.Context, id int64, rev int32, confirm bool) ([]byte, *client.APIError) {
+			return d.Client.RestoreVersionAsDraft(ctx, id, rev, confirm)
+		})
+	republish := versionRestoreCmd("republish <id> <revisionNumber>",
+		"Republish an earlier published version",
+		"Publishes the content of a version that was published before as a new publication, without approval. Any other version is refused: use restore-as-draft.\n"+
+			"Needs the Publisher role and Read access. The content must pass the current validation. An existing draft is replaced only with --confirm-replace-draft.",
+		"normatik pages revisions republish", "Version republished.",
+		func(d *command.Deps, ctx context.Context, id int64, rev int32, confirm bool) ([]byte, *client.APIError) {
+			return d.Client.RepublishVersion(ctx, id, rev, confirm)
+		})
+
+	discard := idWriteURL("discard <id>", "Discard the working revision (reverts to published, or PERMANENTLY deletes a draft-only page)", "normatik pages revisions discard", "Working revision discarded.", "hard",
+		func(d *command.Deps, ctx context.Context, id int64) ([]byte, *client.APIError) {
+			return d.Client.DiscardWorkingRevision(ctx, id)
+		}, weburl.Page)
+
+	migratePublish := idWriteURL("migrate-publish <id>", "Publish the STORED working revision of a page that was never published (one-time migration operation, PUBLISHER)", "normatik pages revisions migrate-publish", "Revision published.", "none",
+		func(d *command.Deps, ctx context.Context, id int64) ([]byte, *client.APIError) {
+			return d.Client.MigratePublish(ctx, id)
+		}, weburl.Page)
+
+	addWriteCommands(rc, start, transition, restoreAsDraft, republish, discard, migratePublish)
+}
+
+// versionRestoreCmd builds `pages revisions restore-as-draft|republish <id> <revisionNumber>`: the
+// two S20 operations differ only in the client call, so they share argument validation and the
+// explicit --confirm-replace-draft (a draft is never replaced silently).
+func versionRestoreCmd(use, short, long, invocation, success string,
+	call func(*command.Deps, context.Context, int64, int32, bool) ([]byte, *client.APIError)) *cobra.Command {
+	var confirmReplaceDraft bool
+	cmd := &cobra.Command{
+		Use: use, Short: short, Long: long, Args: cobra.ExactArgs(2),
+		Example: "  normatik pages revisions " + strings.Fields(use)[0] + " 42 3\n" +
+			"  normatik pages revisions " + strings.Fields(use)[0] + " --confirm-replace-draft 42 3   # flags go before the page id",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, e1 := command.ParseID(args[0])
 			rev, e2 := command.ParseID(args[1])
@@ -582,34 +620,23 @@ func addRevisionsWrites(rc *cobra.Command) {
 			if err != nil {
 				return err
 			}
-			body, apiErr := d.Client.RestoreVersion(cmd.Context(), id, revisionNumber)
+			body, apiErr := call(d, cmd.Context(), id, revisionNumber, confirmReplaceDraft)
 			if apiErr != nil {
-				return command.RenderError(d.Printer, apiErr, "normatik pages revisions restore")
+				return command.RenderError(d.Printer, apiErr, invocation)
 			}
 			if command.PrintURL(d, cmd, weburl.Page(id)) {
 				return nil
 			}
-			writeResult(d, body, "Version restored.")
+			writeResult(d, body, success)
 			return nil
 		},
 	}
-	// Restore has no local flags. Stop flag parsing after the page id so a
-	// negative revision reaches the explicit range guard instead of being
-	// interpreted as an unknown shorthand flag by pflag.
-	restore.Flags().SetInterspersed(false)
-	command.URLFlag(restore)
-
-	discard := idWriteURL("discard <id>", "Discard the working revision (reverts to published, or PERMANENTLY deletes a draft-only page)", "normatik pages revisions discard", "Working revision discarded.", "hard",
-		func(d *command.Deps, ctx context.Context, id int64) ([]byte, *client.APIError) {
-			return d.Client.DiscardWorkingRevision(ctx, id)
-		}, weburl.Page)
-
-	migratePublish := idWriteURL("migrate-publish <id>", "Publish the STORED working revision of a page that was never published (one-time migration operation, PUBLISHER)", "normatik pages revisions migrate-publish", "Revision published.", "none",
-		func(d *command.Deps, ctx context.Context, id int64) ([]byte, *client.APIError) {
-			return d.Client.MigratePublish(ctx, id)
-		}, weburl.Page)
-
-	addWriteCommands(rc, start, transition, restore, discard, migratePublish)
+	cmd.Flags().BoolVar(&confirmReplaceDraft, "confirm-replace-draft", false, "confirm that an existing draft of the page is replaced")
+	// No positional flags: stop parsing after the page id so a negative revision reaches the
+	// explicit range guard instead of being read as an unknown shorthand flag by pflag.
+	cmd.Flags().SetInterspersed(false)
+	command.URLFlag(cmd)
+	return cmd
 }
 
 // newPagesRestrictionCmd builds the `pages restriction` subtree.

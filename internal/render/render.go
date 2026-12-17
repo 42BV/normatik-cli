@@ -4,6 +4,7 @@
 package render
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -32,6 +33,11 @@ type Printer struct {
 	Fields []string
 	// Quiet drops the header row and the pagination/meta footer in table mode.
 	Quiet bool
+	// ExactNumbers keeps every number of a body in JSON mode as the server wrote
+	// it, so 9007199254740993 and 1250000.50 stay. Set for the asset commands
+	// (command.ExactNumbersAnnotation); the other commands re-encode numbers
+	// through float64.
+	ExactNumbers bool
 }
 
 func New(output string) *Printer {
@@ -98,8 +104,7 @@ func (p *Printer) PageList(list *api.PagePageListResult) {
 // summary of selected fields in table mode.
 func (p *Printer) Raw(body []byte, humanFields ...string) {
 	if p.Mode == JSON {
-		var v any
-		if json.Unmarshal(body, &v) == nil {
+		if v, ok := p.decodeBody(body); ok {
 			p.json(p.Out, v)
 		} else {
 			fmt.Fprintln(p.Out, terminalLine(string(body)))
@@ -121,6 +126,9 @@ func (p *Printer) Raw(body []byte, humanFields ...string) {
 		}
 	}
 	_ = tw.Flush()
+	if len(p.Fields) == 0 {
+		p.accountRoleSections(m)
+	}
 }
 
 // Problem renders a decoded ProblemDetail with hint + a synthesized next command.
@@ -133,6 +141,11 @@ func (p *Printer) Problem(pr *problem.Problem, suggestion string) {
 	fmt.Fprintf(p.Err, "Error [%s] (HTTP %d): %s\n", terminalLine(pr.ErrorCode), pr.Status, terminalLine(pr.Detail))
 	if pr.Hint != "" {
 		fmt.Fprintf(p.Err, "  Hint: %s\n", terminalLine(pr.Hint))
+	}
+	// A schema or type in use names the rule that refused the delete (D-API-32);
+	// other codes keep their reason JSON-only.
+	if pr.Reason != "" && (pr.ErrorCode == "ASSET_SCHEMA_IN_USE" || pr.ErrorCode == "ASSET_TYPE_IN_USE") {
+		fmt.Fprintf(p.Err, "  reason: %s\n", terminalLine(pr.Reason))
 	}
 	if len(pr.ValidKeys) > 0 {
 		fmt.Fprintf(p.Err, "  Valid keys: %v\n", terminalLines(pr.ValidKeys))
@@ -299,9 +312,28 @@ func rowKeys(rows []map[string]any) map[string]bool {
 	return present
 }
 
-func (p *Printer) rawDump(body []byte) {
+// decodeBody decodes a JSON body for re-encoding. Without ExactNumbers this is
+// json.Unmarshal, numbers become float64; with it numbers stay json.Number, and
+// data after the value is refused as json.Unmarshal does.
+func (p *Printer) decodeBody(body []byte) (any, bool) {
 	var v any
-	if json.Unmarshal(body, &v) == nil {
+	if !p.ExactNumbers {
+		err := json.Unmarshal(body, &v)
+		return v, err == nil
+	}
+	dec := json.NewDecoder(bytes.NewReader(body))
+	dec.UseNumber()
+	if dec.Decode(&v) != nil {
+		return nil, false
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		return nil, false
+	}
+	return v, true
+}
+
+func (p *Printer) rawDump(body []byte) {
+	if v, ok := p.decodeBody(body); ok {
 		// Valid JSON: json.Encoder escapet control-bytes in string-waarden al.
 		p.json(p.Out, v)
 	} else {
@@ -340,7 +372,7 @@ func extractRows(body []byte) ([]map[string]any, string) {
 	return rows, meta
 }
 
-var preferredFields = []string{"id", "slug", "name", "displayName", "title", "email", "status", "role", "workflowRole", "pageTypeName", "parentId"}
+var preferredFields = []string{"id", "slug", "name", "displayName", "title", "email", "status", "role", "pageTypeName", "parentId"}
 
 func deriveFields(rows []map[string]any) []string {
 	if len(rows) == 0 {
@@ -395,6 +427,9 @@ func cell(v any) string {
 	case float64:
 		return numStr(t)
 	default:
+		if roles, ok := roleList(v); ok {
+			return roles // a set of names, such as roles: ["SITE_ADMIN"]
+		}
 		return "…" // nested object/array: use --output json
 	}
 }

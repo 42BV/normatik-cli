@@ -147,12 +147,14 @@ func renderPageRich(m map[string]any, values map[int64][]map[string]any) string 
 
 // richPropValue is propValue for the rich renderer: a MARKDOWN value goes
 // through the inline renderer line by line, so the table shows the text the
-// web shows instead of the stored markdown ("09\\:00", "**_x_**").
+// web shows instead of the stored markdown ("09\\:00", "**_x_**"). :asset
+// reads the value's own macroData (forPropertyAssets).
 func richPropValue(pm map[string]any, idx *macroIndex) string {
 	text := gtext(pm, "textValue")
 	if gstr(pm, "dataType") != "MARKDOWN" || text == "" {
 		return propValue(pm)
 	}
+	idx = idx.forPropertyAssets(pm)
 	var lines []string
 	for _, line := range strings.Split(text, "\n") {
 		if strings.TrimSpace(line) == "" {
@@ -209,6 +211,7 @@ func init() {
 		"image":           renderImage,
 		"jira-assets":     renderJiraAssets,
 		"jira-issues":     renderJiraIssues,
+		"assets":          renderAssets,
 	}
 }
 
@@ -268,7 +271,8 @@ func renderTextBlock(s string, idx *macroIndex, width int) string {
 			continue
 		}
 		if prefix, name, attrs, ok := leafLine(line); ok {
-			out = append(out, renderLeafLine(prefix, &dnode{name: name, attrs: attrs}, idx, width))
+			source := strings.TrimRight(line[len(prefix):], " \t\r")
+			out = append(out, renderLeafLine(prefix, &dnode{name: name, attrs: attrs, source: source}, idx, width))
 			continue
 		}
 		if m := headingRe.FindStringSubmatch(trimmed); m != nil {

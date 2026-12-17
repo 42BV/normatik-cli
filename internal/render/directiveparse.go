@@ -30,6 +30,9 @@ type dnode struct {
 	// diagnostics lists, on the root only, what the grammar leaves over: blocks
 	// that never close and closers without a block, with the shared messages.
 	diagnostics []grammarMessage
+	// source is the raw text of a leaf directive line, without its markdown
+	// prefix (set by renderTextBlock; ::assets shows it, D-MAC-74).
+	source string
 }
 
 // grammarMessage is a message of the shared block grammar, in the wording of
@@ -291,6 +294,7 @@ func isAttrNameStart(c byte) bool { return isASCIILetter(c) || c == '_' || c == 
 // their own indentation), then "::name", an optional "[label]" and an optional
 // "{attrs}", and nothing else. The prefix is returned so a renderer can keep a
 // leaf inside its list item or quote. "::::name" and ":::name" are not leaves.
+// The attributes of ::assets are not read (rawAttrsEnd): attrs stays empty.
 func leafLine(line string) (prefix, name string, attrs map[string]string, ok bool) {
 	body := strings.TrimRight(line, " \t\r")
 	i := leafPrefixEnd(body)
@@ -320,12 +324,38 @@ func leafLine(line string) (prefix, name string, attrs map[string]string, ok boo
 		}
 		var closed bool
 		var end int
-		attrs, end, closed = scanAttrs(rest, j+1)
+		if name == "assets" {
+			end, closed = rawAttrsEnd(rest, j+1)
+		} else {
+			attrs, end, closed = scanAttrs(rest, j+1)
+		}
 		if !closed || strings.TrimSpace(rest[end:]) != "" {
 			return "", "", nil, false
 		}
 	}
 	return body[:i], name, attrs, true
+}
+
+// rawAttrsEnd returns the index after the "}" that closes the attribute block
+// of ::assets, read as the server and the web read that macro: a quoted value
+// ends at the first equal quote and a backslash is a plain character. It reads
+// no value: the CLI shows the block as its source (D-MAC-74, decision of the
+// lead 2026-12-11).
+func rawAttrsEnd(s string, i int) (int, bool) {
+	var quote byte
+	for ; i < len(s); i++ {
+		switch c := s[i]; {
+		case quote != 0:
+			if c == quote {
+				quote = 0
+			}
+		case c == '"' || c == '\'':
+			quote = c
+		case c == '}':
+			return i + 1, true
+		}
+	}
+	return i, false
 }
 
 // leafPrefixEnd returns the index where the content of a line starts after its

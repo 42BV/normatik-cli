@@ -92,16 +92,16 @@ func runBrowserLogin(cmd *cobra.Command, p *render.Printer, profile, site string
 	// The server version picks the method: a recognized version before 1.17.0
 	// uses the legacy start/poll login, everything else (also an unknown
 	// version) only the loopback login.
-	version := auth.ServerVersion(ctx, site, nil)
+	serverVersion := auth.ServerVersion(ctx, site, nil)
 	if ctx.Err() != nil {
 		p.Message("Login cancelled — nothing was stored.")
 		return command.Handled(130)
 	}
-	if auth.UsesLegacyBrowserLogin(version) {
-		return runLegacyBrowserLogin(ctx, cmd, p, profile, site, version, noBrowser)
+	if auth.UsesLegacyBrowserLogin(serverVersion) {
+		return runLegacyBrowserLogin(ctx, cmd, p, profile, site, serverVersion, noBrowser)
 	}
 
-	start, err := auth.StartBrowserLogin(ctx, site, nil)
+	start, err := auth.StartBrowserLogin(ctx, site, nil, version)
 	if err != nil {
 		if errors.Is(err, context.Canceled) {
 			p.Message("Login cancelled — nothing was stored.")
@@ -109,12 +109,12 @@ func runBrowserLogin(cmd *cobra.Command, p *render.Printer, profile, site string
 		}
 		var statusErr *auth.UnexpectedStatusError
 		unauthorized := errors.As(err, &statusErr) && statusErr.Status == http.StatusUnauthorized
-		if version == "" && (unauthorized || errors.Is(err, auth.ErrBrowserLoginUnsupported)) {
+		if serverVersion == "" && (unauthorized || errors.Is(err, auth.ErrBrowserLoginUnsupported)) {
 			p.Message("Error [LOGIN_FAILED]: could not determine the version of this Normatik server, and it does not accept this browser login. Browser login needs Normatik 1.17.0 or later; an older server needs its version readable at /api/actuator/info.")
 			p.Message("  Try:  normatik login --url %s --paste  (paste an existing API key securely)", site)
 			return command.Handled(4)
 		}
-		return browserLoginStartError(p, site, version, err)
+		return browserLoginStartError(p, site, serverVersion, err)
 	}
 
 	waitCtx, cancel := context.WithTimeout(ctx, browserLoginTimeout)
@@ -150,9 +150,9 @@ func runBrowserLogin(cmd *cobra.Command, p *render.Printer, profile, site string
 		p.Message("%s", danglingKeyNote)
 		return command.Handled(4)
 	case errors.Is(err, auth.ErrBrowserLoginUnsupported):
-		return browserLoginStartError(p, site, version, err)
+		return browserLoginStartError(p, site, serverVersion, err)
 	case errors.Is(err, auth.ErrRateLimited):
-		return browserLoginStartError(p, site, version, err)
+		return browserLoginStartError(p, site, serverVersion, err)
 	case errors.Is(err, auth.ErrTokenTransport):
 		p.Message("Error [LOGIN_FAILED]: the connection dropped while confirming the login.")
 		p.Message("%s", danglingKeyNote)

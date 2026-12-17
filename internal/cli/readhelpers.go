@@ -16,9 +16,15 @@ type paging struct {
 }
 
 func addPaging(cmd *cobra.Command, pg *paging) {
+	addPageSize(cmd, pg)
+	cmd.Flags().StringArrayVar(&pg.sort, "sort", nil, "sort expression, e.g. name,asc (repeatable; server-side whitelist)")
+}
+
+// addPageSize registers --page and --size without --sort, for a list that
+// sorts only through its query (assets: ORDER BY in NQL).
+func addPageSize(cmd *cobra.Command, pg *paging) {
 	cmd.Flags().IntVar(&pg.page, "page", 1, "page number (one-based)")
 	cmd.Flags().IntVar(&pg.size, "size", 10, "items per page")
-	cmd.Flags().StringArrayVar(&pg.sort, "sort", nil, "sort expression, e.g. name,asc (repeatable; server-side whitelist)")
 }
 
 // runList builds deps, calls fn and renders the body as a list/table.

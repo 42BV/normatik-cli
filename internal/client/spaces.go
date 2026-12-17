@@ -85,6 +85,36 @@ func (c *Client) UpdateSpaceLanding(ctx context.Context, id int64, f api.Landing
 	})
 }
 
+// ---- Images of the landing page of a space (NORM-498) ----
+
+// UploadSpaceLandingImage uploads an image for the landing page of a space —
+// POST /public/v1/spaces/{id}/landing/images (multipart field "file").
+func (c *Client) UploadSpaceLandingImage(ctx context.Context, id int64, filePath, imageContentType string) ([]byte, *APIError) {
+	payload, contentType, err := multipartFileWithContentType(filePath, imageContentType)
+	if err != nil {
+		return nil, &APIError{Transport: err}
+	}
+	return c.DoRaw(func() (*http.Response, error) {
+		return c.api.UploadSpaceLandingImageWithBody(ctx, id, contentType, bytes.NewReader(payload))
+	})
+}
+
+func (c *Client) ListSpaceLandingImages(ctx context.Context, id int64) ([]byte, *APIError) {
+	return c.DoRaw(func() (*http.Response, error) { return c.api.ListSpaceLandingImages(ctx, id) })
+}
+
+func (c *Client) DeleteSpaceLandingImage(ctx context.Context, id, imageID int64) ([]byte, *APIError) {
+	return c.DoRaw(func() (*http.Response, error) { return c.api.RemoveSpaceLandingImage(ctx, id, imageID) })
+}
+
+func (c *Client) DownloadSpaceLandingImage(ctx context.Context, id, imageID int64, ifNoneMatch string) (io.ReadCloser, bool, *APIError) {
+	params := &api.DownloadSpaceLandingImageParams{}
+	if ifNoneMatch != "" {
+		params.IfNoneMatch = &ifNoneMatch
+	}
+	return c.DoDownload(func() (*http.Response, error) { return c.api.DownloadSpaceLandingImage(ctx, id, imageID, params) })
+}
+
 // ---- Image of a space ----
 
 // SetSpaceImage sets or replaces the image of a space — PUT /public/v1/spaces/{id}/image
@@ -223,8 +253,8 @@ func (c *Client) GetPageSpaceKey(ctx context.Context, id int64) (string, *APIErr
 
 // PreviewSpaceAccessImpact — GET /public/v1/spaces/{id}/access-impact: how many
 // users gain or lose access if this configuration is saved.
-func (c *Client) PreviewSpaceAccessImpact(ctx context.Context, id int64, accessMode string, userIDs, groupIDs []int64) ([]byte, *APIError) {
-	params := &api.PreviewSpaceAccessImpactParams{AccessMode: api.PreviewSpaceAccessImpactParamsAccessMode(accessMode)}
+func (c *Client) PreviewSpaceAccessImpact(ctx context.Context, id int64, defaultAccess string, userIDs, groupIDs []int64) ([]byte, *APIError) {
+	params := &api.PreviewSpaceAccessImpactParams{DefaultAccess: api.PreviewSpaceAccessImpactParamsDefaultAccess(defaultAccess)}
 	if len(userIDs) > 0 {
 		params.UserIds = &userIDs
 	}

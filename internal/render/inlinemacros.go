@@ -10,4 +10,5 @@ var inlineDirectiveNames = map[string]bool{
 	"color":      true,
 	"jira-asset": true,
 	"jira-issue": true,
+	"asset":      true,
 }

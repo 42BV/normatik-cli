@@ -141,7 +141,7 @@ func newUsersCmd() *cobra.Command {
 			}
 			return runObjectURL(cmd, "normatik users get", weburl.AdminUser(id), func(d *command.Deps) ([]byte, *client.APIError) {
 				return d.Client.GetUser(cmd.Context(), id, expand)
-			}, "id", "displayName", "email", "role")
+			}, "id", "displayName", "email", "roles")
 		},
 	}
 	get.Flags().StringSliceVar(&expand, "expand", nil, "sections: groups")
@@ -189,7 +189,7 @@ func newGroupsCmd() *cobra.Command {
 			}
 			return runObjectURL(cmd, "normatik groups get", weburl.AdminGroup(id), func(d *command.Deps) ([]byte, *client.APIError) {
 				return d.Client.GetGroup(cmd.Context(), id)
-			}, "id", "name", "status", "role")
+			}, "id", "name", "status", "roles")
 		},
 	}
 	command.URLFlag(get)

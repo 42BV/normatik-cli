@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
@@ -68,6 +69,27 @@ func loadForm[T any](path string) (T, error) {
 	}
 	err = json.Unmarshal(data, &v)
 	return v, err
+}
+
+// loadStrictForm is loadForm for a form that replaces everything: a field that
+// T does not know, also in a nested object, is an error that names the field,
+// so a misspelled key is never sent as a missing (empty) one. loadForm keeps
+// ignoring unknown fields for the other commands.
+func loadStrictForm[T any](path string) (T, error) {
+	var v T
+	data, err := localfile.ReadBounded(path, maxFormFileBytes)
+	if err != nil {
+		return v, err
+	}
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&v); err != nil {
+		return v, err
+	}
+	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
+		return v, errors.New("unexpected data after the JSON form")
+	}
+	return v, nil
 }
 
 // formHasKey reports whether the JSON object in a -f form file carries the given

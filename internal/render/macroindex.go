@@ -25,6 +25,50 @@ type macroIndex struct {
 	// values is an optional per-page property-values lookup (pageId → rows).
 	// Nil means no injection: reference-table display cells stay em-dash.
 	values map[int64][]map[string]any
+	// propertyAssets is set for a MARKDOWN property value: :asset then reads
+	// the value's own macroData (assetLinks), never the page's (NORM-320).
+	propertyAssets    bool
+	propertyMacroData map[string]any
+}
+
+// forPropertyAssets returns a copy of idx whose :asset lookups read the own
+// macroData of property value pm (PropertyValueResult.macroData, built per
+// value by the server). Null macroData (unresolved) means no macro data at
+// all. Other macros keep reading idx.
+func (idx *macroIndex) forPropertyAssets(pm map[string]any) *macroIndex {
+	c := *idx
+	c.propertyAssets = true
+	c.propertyMacroData = gmap(pm, "macroData")
+	return &c
+}
+
+// assetLinks returns the assetLinks map :asset reads, and whether there is
+// macroData for this text at all (false when it is null or absent: nothing
+// was looked up, D-MAC-24).
+func (idx *macroIndex) assetLinks() (map[string]any, bool) {
+	md := idx.raw
+	if idx.propertyAssets {
+		md = idx.propertyMacroData
+	}
+	links, _ := md["assetLinks"].(map[string]any)
+	return links, md != nil
+}
+
+// assetHidden reports whether macroData lists id in hiddenAssetIds: an asset
+// that exists in a schema the reader does not read (NORM-441 D-RPS-27,
+// D-RPS-31). The server sends only the id, nothing else of the asset.
+func (idx *macroIndex) assetHidden(id string) bool {
+	md := idx.raw
+	if idx.propertyAssets {
+		md = idx.propertyMacroData
+	}
+	hidden, _ := md["hiddenAssetIds"].([]any)
+	for _, h := range hidden {
+		if n, ok := h.(float64); ok && strconv.FormatFloat(n, 'f', -1, 64) == id {
+			return true
+		}
+	}
+	return false
 }
 
 func newMacroIndex(m map[string]any) *macroIndex {

@@ -76,6 +76,230 @@
     "staticHint": "This key is read-only. Create a key with Full access in the Normatik UI under API keys, or run normatik login again and choose Full access on the approval page."
   },
   {
+    "name": "ASSET_ARCHIVED",
+    "status": 409,
+    "title": "Asset is archived",
+    "userMessage": "This asset is archived and cannot be changed.",
+    "hintKind": "NO_HINT",
+    "exitCode": 7
+  },
+  {
+    "name": "ASSET_KEY_EXISTS",
+    "status": 400,
+    "title": "Asset key already exists",
+    "userMessage": "An asset with this key already exists.",
+    "hintKind": "NO_HINT",
+    "exitCode": 3
+  },
+  {
+    "name": "ASSET_KEY_PREFIX_IMMUTABLE",
+    "status": 409,
+    "title": "Key prefix cannot be changed",
+    "userMessage": "The key prefix can't be changed once a key has been issued in this schema.",
+    "hintKind": "NO_HINT",
+    "exitCode": 7
+  },
+  {
+    "name": "ASSET_LINK_INVALID",
+    "status": 400,
+    "title": "Invalid asset link",
+    "userMessage": "This asset can't be linked. Choose an existing, active asset of the allowed type.",
+    "hintKind": "NO_HINT",
+    "exitCode": 3
+  },
+  {
+    "name": "ASSET_LIST_LIMIT_EXCEEDED",
+    "status": 400,
+    "title": "Too many asset lists",
+    "userMessage": "This asset list isn't shown because the page has more than 10 asset lists. Ask the page author to remove one.",
+    "hintKind": "NO_HINT",
+    "exitCode": 3
+  },
+  {
+    "name": "ASSET_MODULE_IN_USE",
+    "status": 409,
+    "title": "Assets module in use",
+    "userMessage": "The Assets module cannot be disabled while assets exist.",
+    "hintKind": "NO_HINT",
+    "exitCode": 7
+  },
+  {
+    "name": "ASSET_NOT_ARCHIVED",
+    "status": 409,
+    "title": "Asset is not archived",
+    "userMessage": "Archive this asset before deleting it.",
+    "hintKind": "NO_HINT",
+    "exitCode": 7
+  },
+  {
+    "name": "ASSET_NOT_FOUND",
+    "status": 404,
+    "title": "Asset not found",
+    "userMessage": "The asset doesn't exist or has been deleted.",
+    "hintKind": "NO_HINT",
+    "exitCode": 6
+  },
+  {
+    "name": "ASSET_PAGE_LINK_INVALID",
+    "status": 400,
+    "title": "Invalid page link",
+    "userMessage": "This page can't be linked. Choose an existing page that you can read and that has the allowed page type.",
+    "hintKind": "NO_HINT",
+    "exitCode": 3
+  },
+  {
+    "name": "ASSET_PLACEMENT_EXISTS",
+    "status": 400,
+    "title": "Placement already exists",
+    "userMessage": "This property already has a placement on this asset type.",
+    "hintKind": "NO_HINT",
+    "exitCode": 3
+  },
+  {
+    "name": "ASSET_PROPERTY_DESCRIPTOR_NOT_FOUND",
+    "status": 404,
+    "title": "Asset property not found",
+    "userMessage": "The asset property doesn't exist or has been deleted.",
+    "hintKind": "NO_HINT",
+    "exitCode": 6
+  },
+  {
+    "name": "ASSET_PROPERTY_MULTIPLE_IN_USE",
+    "status": 409,
+    "title": "Multiple values in use",
+    "userMessage": "Multiple values can't be turned off while an asset or a default has more than one value for this property.",
+    "hintKind": "NO_HINT",
+    "exitCode": 7
+  },
+  {
+    "name": "ASSET_PROPERTY_NAME_EXISTS",
+    "status": 400,
+    "title": "Property name already exists",
+    "userMessage": "A property with this name already exists on this asset type.",
+    "hintKind": "NO_HINT",
+    "exitCode": 3
+  },
+  {
+    "name": "ASSET_SCHEMA_ACCESS_CONFIRMATION_REQUIRED",
+    "status": 409,
+    "title": "Confirmation required",
+    "userMessage": "This change removes your own Schema admin role of this asset schema. Confirm to continue.",
+    "hintKind": "NO_HINT",
+    "exitCode": 7
+  },
+  {
+    "name": "ASSET_SCHEMA_ADMIN_REQUIRED",
+    "status": 403,
+    "title": "Schema admin required",
+    "userMessage": "You need the Schema admin role of this asset schema.",
+    "hintKind": "NO_HINT",
+    "exitCode": 5
+  },
+  {
+    "name": "ASSET_SCHEMA_IN_USE",
+    "status": 409,
+    "title": "Asset schema in use",
+    "userMessage": "This asset schema can't be deleted.",
+    "hintKind": "NO_HINT",
+    "exitCode": 7
+  },
+  {
+    "name": "ASSET_SCHEMA_KEY_PREFIX_EXISTS",
+    "status": 400,
+    "title": "Key prefix already in use",
+    "userMessage": "Another asset schema already uses this key prefix.",
+    "hintKind": "NO_HINT",
+    "exitCode": 3
+  },
+  {
+    "name": "ASSET_SCHEMA_NAME_EXISTS",
+    "status": 400,
+    "title": "Asset schema name already exists",
+    "userMessage": "An asset schema with this name already exists.",
+    "hintKind": "NO_HINT",
+    "exitCode": 3
+  },
+  {
+    "name": "ASSET_SCHEMA_NOT_FOUND",
+    "status": 404,
+    "title": "Asset schema not found",
+    "userMessage": "This asset schema does not exist.",
+    "hintKind": "NO_HINT",
+    "exitCode": 6
+  },
+  {
+    "name": "ASSET_SCHEMA_WRITE_ACCESS_REQUIRED",
+    "status": 403,
+    "title": "Read & write access required",
+    "userMessage": "You need Read & write access to this asset schema.",
+    "hintKind": "NO_HINT",
+    "exitCode": 5
+  },
+  {
+    "name": "ASSET_TYPE_ABSTRACT",
+    "status": 409,
+    "title": "Asset type is abstract",
+    "userMessage": "Assets can only be created for a concrete asset type.",
+    "hintKind": "NO_HINT",
+    "exitCode": 7
+  },
+  {
+    "name": "ASSET_TYPE_IN_USE",
+    "status": 409,
+    "title": "Asset type in use",
+    "userMessage": "This asset type cannot be deleted because it has child types or assets.",
+    "hintKind": "NO_HINT",
+    "exitCode": 7
+  },
+  {
+    "name": "ASSET_TYPE_NAME_EXISTS",
+    "status": 400,
+    "title": "Asset type name already exists",
+    "userMessage": "An asset type with this name already exists in this schema. Choose a different name.",
+    "hintKind": "NO_HINT",
+    "exitCode": 3
+  },
+  {
+    "name": "ASSET_TYPE_NOT_FOUND",
+    "status": 404,
+    "title": "Asset type not found",
+    "userMessage": "The asset type doesn't exist or has been deleted.",
+    "hintKind": "NO_HINT",
+    "exitCode": 6
+  },
+  {
+    "name": "ASSET_TYPE_ROOT_EXISTS",
+    "status": 409,
+    "title": "Root asset type already exists",
+    "userMessage": "An asset type needs a parent type. Each asset schema has one root type, created with the schema.",
+    "hintKind": "NO_HINT",
+    "exitCode": 7
+  },
+  {
+    "name": "ASSET_URL_DUPLICATE",
+    "status": 400,
+    "title": "Duplicate URL",
+    "userMessage": "This URL is already in the list. Remove the duplicate and try again.",
+    "hintKind": "NO_HINT",
+    "exitCode": 3
+  },
+  {
+    "name": "ASSET_URL_INVALID",
+    "status": 400,
+    "title": "Invalid URL",
+    "userMessage": "Enter a valid URL (http or https).",
+    "hintKind": "NO_HINT",
+    "exitCode": 3
+  },
+  {
+    "name": "ASSET_VISIBILITY_OVERRIDE_EXISTS",
+    "status": 400,
+    "title": "Visibility override already exists",
+    "userMessage": "This property already has a visibility override on this asset type.",
+    "hintKind": "NO_HINT",
+    "exitCode": 3
+  },
+  {
     "name": "AUDIT_LOG_ENTRY_NOT_FOUND",
     "status": 404,
     "title": "Audit log entry not found",
@@ -222,6 +446,38 @@
     "exitCode": 3
   },
   {
+    "name": "DRAFT_REPLACEMENT_NOT_CONFIRMED",
+    "status": 409,
+    "title": "Draft replacement not confirmed",
+    "userMessage": "This page has a draft that the restore would replace. Confirm the replacement to continue.",
+    "hintKind": "NO_HINT",
+    "exitCode": 7
+  },
+  {
+    "name": "DUPLICATE_ASSET_LINK",
+    "status": 409,
+    "title": "Duplicate asset link",
+    "userMessage": "This asset is already linked in this property, or another link holds the same position. Reload the asset and try again.",
+    "hintKind": "NO_HINT",
+    "exitCode": 7
+  },
+  {
+    "name": "DUPLICATE_ASSET_PAGE_LINK",
+    "status": 409,
+    "title": "Duplicate page link",
+    "userMessage": "This page is already linked in this property, or another link holds the same position. Reload the asset and try again.",
+    "hintKind": "NO_HINT",
+    "exitCode": 7
+  },
+  {
+    "name": "DUPLICATE_ASSET_PROPERTY_VALUE_ITEM",
+    "status": 409,
+    "title": "Duplicate property value position",
+    "userMessage": "Another value already holds this position in the property. Reload the asset and try again.",
+    "hintKind": "NO_HINT",
+    "exitCode": 7
+  },
+  {
     "name": "DUPLICATE_EMAIL",
     "status": 400,
     "title": "Email address already exists",
@@ -246,10 +502,18 @@
     "exitCode": 7
   },
   {
+    "name": "DUPLICATE_PAGE_ASSET_LINK",
+    "status": 409,
+    "title": "Duplicate asset link",
+    "userMessage": "This asset is already linked in this property, or another link holds the same position. Reload the page and try again.",
+    "hintKind": "NO_HINT",
+    "exitCode": 7
+  },
+  {
     "name": "DUPLICATE_PROPERTY_TYPE_DEFAULT",
     "status": 409,
     "title": "Duplicate property type default",
-    "userMessage": "A default value row for this page type and property descriptor already exists.",
+    "userMessage": "A default value row for this type and property already exists.",
     "hintKind": "NO_HINT",
     "exitCode": 7
   },
@@ -260,7 +524,7 @@
     "userMessage": "The requested endpoint does not exist on this API.",
     "hintKind": "STATIC",
     "exitCode": 6,
-    "staticHint": "This endpoint does not exist. Public API resources live under /public/v1: pages, page-types, property-descriptors, domain-enums, users, groups, workflow, workflow-roles, work-item-types, content, content-macros, landing-settings, release-notes, admin/trash, admin/archive, admin/audit."
+    "staticHint": "This endpoint does not exist. Public API resources live under /public/v1: pages, page-types, property-descriptors, domain-enums, users, groups, workflow, workflow-roles, work-item-types, content, content-macros, landing-settings, release-notes, admin/trash, admin/archive, admin/audit, asset-schemas, asset-types, assets."
   },
   {
     "name": "ENUM_CHANGE_NOT_ALLOWED",
@@ -299,7 +563,7 @@
     "name": "ENVIRONMENT_SEED_NO_ELIGIBLE_ADMIN",
     "status": 409,
     "title": "No eligible replacement admin",
-    "userMessage": "The environment seed cannot be completed because no other active user has a local password and an effective ADMIN role.",
+    "userMessage": "The environment seed cannot be completed because no other active user has a local password and both the Site admin and System admin roles.",
     "hintKind": "NO_HINT",
     "exitCode": 7
   },
@@ -334,6 +598,14 @@
     "userMessage": "The uploaded file exceeds the maximum allowed size.",
     "hintKind": "NO_HINT",
     "exitCode": 1
+  },
+  {
+    "name": "FOUR_EYES_APPROVAL_NOT_ALLOWED",
+    "status": 403,
+    "title": "Approval not allowed",
+    "userMessage": "This space requires four-eyes approval: an author of this working version cannot approve it. Ask another Reviewer to approve it.",
+    "hintKind": "NO_HINT",
+    "exitCode": 5
   },
   {
     "name": "GOOGLE_DOMAIN_NOT_ALLOWED",
@@ -666,6 +938,14 @@
     "exitCode": 6
   },
   {
+    "name": "LAST_ACCOUNT_ROLE_HOLDER",
+    "status": 409,
+    "title": "Last role holder",
+    "userMessage": "This change would leave no active account with the Site admin or System admin role. Give the role to another active account or group first.",
+    "hintKind": "NO_HINT",
+    "exitCode": 7
+  },
+  {
     "name": "METHOD_NOT_ALLOWED",
     "status": 405,
     "title": "Method not allowed",
@@ -689,6 +969,14 @@
     "userMessage": "Cannot migrate-publish: no STORED revision exists. The migrate-publish endpoint is intended for content migration only and operates outside the regular publishing workflow.",
     "hintKind": "NO_HINT",
     "exitCode": 7
+  },
+  {
+    "name": "MODULE_DISABLED",
+    "status": 404,
+    "title": "Module disabled",
+    "userMessage": "This feature is not available because the Assets module is disabled.",
+    "hintKind": "NO_HINT",
+    "exitCode": 6
   },
   {
     "name": "MODULE_NOT_FOUND",
@@ -723,6 +1011,14 @@
     "hintKind": "STATIC",
     "exitCode": 3,
     "staticHint": "One or more provided IDs are not root pages. Use GET /public/v1/pages/tree to list all root pages and their IDs."
+  },
+  {
+    "name": "NQL_INVALID",
+    "status": 400,
+    "title": "Invalid NQL query",
+    "userMessage": "The query is not valid. Fix it at the marked position and try again.",
+    "hintKind": "DYNAMIC",
+    "exitCode": 3
   },
   {
     "name": "NUMBER_OUT_OF_RANGE",
@@ -1199,6 +1495,14 @@
     "exitCode": 7
   },
   {
+    "name": "PROPERTY_NOT_RECOMPUTABLE",
+    "status": 400,
+    "title": "Property not recomputable",
+    "userMessage": "This property has a data type that is not recomputed.",
+    "hintKind": "NO_HINT",
+    "exitCode": 3
+  },
+  {
     "name": "PROPERTY_NOT_WRITABLE",
     "status": 400,
     "title": "Property not writable",
@@ -1293,6 +1597,15 @@
     "staticHint": "This user owns page restrictions and requires a replacement owner. Fetch eligible candidates via GET /public/v1/users/{id}/permanent-delete-replacements."
   },
   {
+    "name": "REQUIRED_PROPERTIES_EMPTY",
+    "status": 400,
+    "title": "Required properties are empty",
+    "userMessage": "These required properties are empty. Fill them in and try again.",
+    "hintKind": "STATIC",
+    "exitCode": 3,
+    "staticHint": "Set a value for each property in errors and try again. A PUT or PATCH also checks required properties that you did not change."
+  },
+  {
     "name": "RESTORE_TARGET_REQUIRED",
     "status": 400,
     "title": "Restore target required",
@@ -1324,6 +1637,14 @@
     "userMessage": "The requested revision does not exist.",
     "hintKind": "NO_HINT",
     "exitCode": 6
+  },
+  {
+    "name": "REVISION_NOT_REPUBLISHABLE",
+    "status": 409,
+    "title": "Version cannot be republished",
+    "userMessage": "Only a version that was published before can be republished. Use Restore as draft for any other version.",
+    "hintKind": "NO_HINT",
+    "exitCode": 7
   },
   {
     "name": "SERVICE_BUSY",
@@ -1515,10 +1836,10 @@
     "name": "UPDATE_PRECONDITION_REQUIRED",
     "status": 428,
     "title": "Update precondition required",
-    "userMessage": "This update requires the current lock version. Read the page or the page tree first and send its lockVersion as version.",
+    "userMessage": "This update requires the current version. Read the resource first and send its version unchanged.",
     "hintKind": "STATIC",
     "exitCode": 3,
-    "staticHint": "Page updates require the version field. Read lockVersion from GET /public/v1/pages/tree or GET /public/v1/pages/{id} and send it unchanged as version in the PUT or PATCH body."
+    "staticHint": "Updates require the version field. Read version from the GET of the same resource (lockVersion for pages; for asset schemas the list GET /public/v1/asset-schemas) and send it unchanged in the PUT or PATCH body, for example GET /public/v1/assets/{id}."
   },
   {
     "name": "USER_GROUP_NOT_FOUND",

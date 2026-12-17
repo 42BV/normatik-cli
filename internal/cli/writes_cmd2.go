@@ -27,10 +27,11 @@ func variadicIDs(args []string) ([]int64, bool) {
 
 func addPropertyDescriptorWrites(c *cobra.Command) {
 	const createPagesAllowedHelp = "allow creating new pages from this reference property (true/false); overrides the form; omit to keep the form's value"
+	const requiredHelp = "pages must have a value for this property (true/false); overrides the form; omit to keep the form's value"
 	var pageTypeID int64
-	var createCreatePagesAllowed bool
+	var createCreatePagesAllowed, createRequired bool
 	create := &cobra.Command{
-		Use: "create -f form.json", Short: "Add a property descriptor (--page-type-id, -f form.json, --create-pages-allowed)",
+		Use: "create -f form.json", Short: "Add a property descriptor (--page-type-id, -f form.json, --create-pages-allowed, --required)",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			d, err := command.Build(cmd)
 			if err != nil {
@@ -45,6 +46,9 @@ func addPropertyDescriptorWrites(c *cobra.Command) {
 			if v := changedBool(cmd, "create-pages-allowed", createCreatePagesAllowed); v != nil {
 				form.CreatePagesAllowed = v
 			}
+			if v := changedBool(cmd, "required", createRequired); v != nil {
+				form.Required = v
+			}
 			return runWriteURL(cmd, "normatik property-descriptors create", "Property descriptor created.", func(d *command.Deps) ([]byte, *client.APIError) {
 				return d.Client.CreatePropertyDescriptor(cmd.Context(), pageTypeID, form)
 			}, func([]byte) string { return lookupPageTypeURL(cmd, d, pageTypeID) }, "id", "name", "dataType")
@@ -53,13 +57,14 @@ func addPropertyDescriptorWrites(c *cobra.Command) {
 	create.Flags().Int64Var(&pageTypeID, "page-type-id", 0, "page type id (required)")
 	create.Flags().StringP("file", "f", "", "JSON file with the form (required)")
 	create.Flags().BoolVar(&createCreatePagesAllowed, "create-pages-allowed", false, createPagesAllowedHelp)
+	create.Flags().BoolVar(&createRequired, "required", false, requiredHelp)
 	_ = create.MarkFlagRequired("page-type-id")
 	_ = create.MarkFlagRequired("file")
 	command.URLFlag(create)
 
-	var updateCreatePagesAllowed bool
+	var updateCreatePagesAllowed, updateRequired bool
 	update := &cobra.Command{
-		Use: "update <id>", Short: "Update a property descriptor (-f form.json, --create-pages-allowed)", Args: cobra.ExactArgs(1),
+		Use: "update <id>", Short: "Update a property descriptor (-f form.json, --create-pages-allowed, --required)", Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, perr := command.ParseID(args[0])
 			if perr != nil {
@@ -78,6 +83,9 @@ func addPropertyDescriptorWrites(c *cobra.Command) {
 			if v := changedBool(cmd, "create-pages-allowed", updateCreatePagesAllowed); v != nil {
 				form.CreatePagesAllowed = v
 			}
+			if v := changedBool(cmd, "required", updateRequired); v != nil {
+				form.Required = v
+			}
 			body, apiErr := d.Client.UpdatePropertyDescriptor(cmd.Context(), id, form)
 			if apiErr != nil {
 				return command.RenderError(d.Printer, apiErr, "normatik property-descriptors update")
@@ -88,6 +96,7 @@ func addPropertyDescriptorWrites(c *cobra.Command) {
 	}
 	update.Flags().StringP("file", "f", "", "JSON file containing the form (required)")
 	update.Flags().BoolVar(&updateCreatePagesAllowed, "create-pages-allowed", false, createPagesAllowedHelp)
+	update.Flags().BoolVar(&updateRequired, "required", false, requiredHelp)
 	_ = update.MarkFlagRequired("file")
 	del := idWrite("delete <id>", "Delete a property descriptor", "normatik property-descriptors delete", "Property descriptor deleted.", "soft",
 		func(d *command.Deps, ctx context.Context, id int64) ([]byte, *client.APIError) {

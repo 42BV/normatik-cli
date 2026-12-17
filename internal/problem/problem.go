@@ -265,6 +265,30 @@ var synth = map[string]synthFunc{
 				return fmt.Sprintf("normatik pages get %s   # changed concurrently: reload, review the conflicting change, re-apply your change on the fresh content, then update again with the lockVersion from that reload", id)
 			}
 		}
+		// assets update <id|KEY> carries the reference the same way (D-API-18).
+		if strings.HasPrefix(base, "normatik assets update ") {
+			if ref := argAfter(base, "update"); ref != "" {
+				if p.CurrentVersion != "" {
+					return fmt.Sprintf("normatik assets get %s   # changed concurrently (now version %s): reload, review the conflicting change, re-apply your change, then update again with the version from that reload — do not retry blindly", ref, p.CurrentVersion)
+				}
+				return fmt.Sprintf("normatik assets get %s   # changed concurrently: reload, review the conflicting change, re-apply your change, then update again with the version from that reload", ref)
+			}
+		}
+		// asset-schemas update <id|PREFIX>: there is no schema detail, the version
+		// comes from the list (D-API-32).
+		if strings.HasPrefix(base, "normatik asset-schemas update ") {
+			if p.CurrentVersion != "" {
+				return fmt.Sprintf("normatik asset-schemas list   # changed concurrently (now version %s): reload, review the conflicting change, re-apply your change, then update again with the version from that reload — do not retry blindly", p.CurrentVersion)
+			}
+			return "normatik asset-schemas list   # changed concurrently: reload, review the conflicting change, re-apply your change, then update again with the version from that reload"
+		}
+		// layout set of an asset type has no version: both lists come from
+		// layout get of the same type (D-API-32).
+		if strings.HasPrefix(base, "normatik asset-property-descriptors layout set ") {
+			if typeID := argAfter(base, "--asset-type-id"); typeID != "" {
+				return "normatik asset-property-descriptors layout get --asset-type-id " + typeID + "   # the inherited order changed since you read it: read the layout again, then send both lists again"
+			}
+		}
 		if p.CurrentVersion != "" {
 			return fmt.Sprintf("re-GET the resource (current version %s), review the conflicting change and re-apply yours before writing again — do not retry blindly", p.CurrentVersion)
 		}
@@ -282,6 +306,40 @@ var synth = map[string]synthFunc{
 			return "normatik trash restore <id>   # the page is in the trash"
 		}
 		return ""
+	},
+	// The field hint names placeholders (--type <typeId> or --schema
+	// <schemaId>): fill in the scope of the invocation so the docs command is
+	// runnable. A topic hint is runnable already, and without a scope the hint
+	// says it all.
+	"NQL_INVALID": func(p *Problem, base string) string {
+		if !strings.Contains(p.Hint, "<typeId>") {
+			return ""
+		}
+		for _, flag := range []string{"--type", "--schema"} {
+			if v := argAfter(base, flag); v != "" {
+				return "normatik assets nql docs " + flag + " " + v
+			}
+		}
+		return ""
+	},
+	// D-API-18: on an asset command (assets, asset-types, asset-schemas) exit 6
+	// means the module is off, not that the asset does not exist.
+	"MODULE_DISABLED": func(_ *Problem, base string) string {
+		if strings.HasPrefix(base, "normatik asset") {
+			return "The Assets module is off on this site. Ask an administrator to turn it on (normatik modules list)."
+		}
+		return ""
+	},
+	// DELETE only works on an archived asset: the next step archives the asset
+	// of the failing delete.
+	"ASSET_NOT_ARCHIVED": func(_ *Problem, base string) string {
+		if ref := argAfter(base, "delete"); strings.HasPrefix(base, "normatik assets delete ") && ref != "" {
+			return "normatik assets archive " + ref
+		}
+		return ""
+	},
+	"ASSET_NOT_FOUND": func(_ *Problem, _ string) string {
+		return "normatik assets list --include-inactive --include-archived   # find the id or key; deleted assets are not listed"
 	},
 	"METHOD_NOT_ALLOWED": func(p *Problem, _ string) string {
 		if len(p.AllowedMethods) > 0 {

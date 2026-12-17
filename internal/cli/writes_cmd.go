@@ -290,30 +290,42 @@ func idFormFileWriteURL[T any](use, short, invocation, success string, fn func(*
 
 // ---- users ----
 
+// accountRoles splits a comma-separated account role list; an empty value is no role. The server
+// validates the names, so a mistyped role comes back as a 400 with the valid values.
+func accountRoles[T ~string](value string) []T {
+	roles := []T{}
+	for _, name := range strings.Split(value, ",") {
+		if name = strings.TrimSpace(name); name != "" {
+			roles = append(roles, T(name))
+		}
+	}
+	return roles
+}
+
 func addUsersWrites(c *cobra.Command) {
 	var dn, email string
 	var internal, external bool
-	var role string
+	var roles string
 	create := &cobra.Command{
 		Use:   "create",
-		Short: "Create a user (external by default, or --internal with a role)",
+		Short: "Create a user (external by default, or --internal with account roles)",
 		Example: "  normatik users create --display-name \"Jan\" --email jan@x.nl\n" +
-			"  normatik users create --internal --display-name \"Jan\" --email jan@x.nl --role USER",
+			"  normatik users create --internal --display-name \"Jan\" --email jan@x.nl --roles SITE_ADMIN",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if internal {
-				if email == "" || role == "" {
-					fmt.Fprintln(os.Stderr, "Error: --internal requires --email and --role")
+				if email == "" || !cmd.Flags().Changed("roles") {
+					fmt.Fprintln(os.Stderr, "Error: --internal requires --email and --roles")
 					return command.Handled(2)
 				}
 				f := api.InternalUserForm{
 					DisplayName:  dn,
 					Email:        openapi_types.Email(email),
-					Role:         api.InternalUserFormRole(role),
+					Roles:        accountRoles[api.InternalUserFormRoles](roles),
 					CreationMode: api.InternalUserFormCreationModeSENDACTIVATIONEMAIL,
 				}
 				return runWriteURL(cmd, "normatik users create", "User created.", func(d *command.Deps) ([]byte, *client.APIError) {
 					return d.Client.CreateInternalUser(cmd.Context(), f)
-				}, func(body []byte) string { return weburl.AdminUser(responseID(body)) }, "id", "displayName", "email", "role", "status", "activationEmailExpiresAt")
+				}, func(body []byte) string { return weburl.AdminUser(responseID(body)) }, "id", "displayName", "email", "roles", "status", "activationEmailExpiresAt")
 			}
 			f := api.ExternalUserForm{DisplayName: dn}
 			if email != "" {
@@ -327,14 +339,14 @@ func addUsersWrites(c *cobra.Command) {
 	}
 	create.Flags().StringVar(&dn, "display-name", "", "display name (required)")
 	create.Flags().StringVar(&email, "email", "", "email address (required with --internal)")
-	create.Flags().BoolVar(&internal, "internal", false, "create an internal user with a role (PENDING; requests the activation email)")
+	create.Flags().BoolVar(&internal, "internal", false, "create an internal user with account roles (PENDING; requests the activation email)")
 	create.Flags().BoolVar(&external, "external", false, "create an external user (default)")
-	create.Flags().StringVar(&role, "role", "", "role for --internal: USER|ADMIN (required with --internal)")
+	create.Flags().StringVar(&roles, "roles", "", "complete list of direct account roles for --internal: SITE_ADMIN,SYS_ADMIN; --roles '' for none (required with --internal)")
 	_ = create.MarkFlagRequired("display-name")
 	create.MarkFlagsMutuallyExclusive("internal", "external")
 	command.URLFlag(create)
 
-	var udn, uemail, urole string
+	var udn, uemail, uroles string
 	var setPassword bool
 	update := &cobra.Command{
 		Use: "update <id>", Short: "Update a user (admin)", Args: cobra.ExactArgs(1),
@@ -343,7 +355,7 @@ func addUsersWrites(c *cobra.Command) {
 			if perr != nil {
 				return command.Handled(2)
 			}
-			f := api.UserForm{DisplayName: udn, Email: openapi_types.Email(uemail), Role: api.UserFormRole(urole)}
+			f := api.UserForm{DisplayName: udn, Email: openapi_types.Email(uemail), Roles: accountRoles[api.UserFormRoles](uroles)}
 			if setPassword {
 				// NORMATIK-12: the secret is read via a hidden prompt or bounded stdin,
 				// never from argv (no shell history / ps / CI-tracing exposure).
@@ -356,16 +368,16 @@ func addUsersWrites(c *cobra.Command) {
 			}
 			return runWriteURL(cmd, "normatik users update", "User updated.", func(d *command.Deps) ([]byte, *client.APIError) {
 				return d.Client.UpdateUser(cmd.Context(), id, f)
-			}, func([]byte) string { return weburl.AdminUser(id) }, "id", "displayName", "email", "role")
+			}, func([]byte) string { return weburl.AdminUser(id) }, "id", "displayName", "email", "roles")
 		},
 	}
 	update.Flags().StringVar(&udn, "display-name", "", "display name (required)")
 	update.Flags().StringVar(&uemail, "email", "", "email address (required)")
-	update.Flags().StringVar(&urole, "role", "", "role (required): USER|ADMIN")
+	update.Flags().StringVar(&uroles, "roles", "", "complete list of direct account roles (required): SITE_ADMIN,SYS_ADMIN; --roles '' removes all direct roles (roles via groups stay)")
 	update.Flags().BoolVar(&setPassword, "set-password", false, "set a new password; read from a hidden prompt or piped stdin, never from argv")
 	_ = update.MarkFlagRequired("display-name")
 	_ = update.MarkFlagRequired("email")
-	_ = update.MarkFlagRequired("role")
+	_ = update.MarkFlagRequired("roles")
 	command.URLFlag(update)
 
 	// Delete points at the bare list route (mapping table): the detail page
@@ -444,22 +456,22 @@ func addUsersWrites(c *cobra.Command) {
 // ---- groups ----
 
 func addGroupsWrites(c *cobra.Command) {
-	bindGroup := func(cmd *cobra.Command, name, desc, role string) api.UserGroupForm {
+	bindGroup := func(cmd *cobra.Command, name, desc, roles string) api.UserGroupForm {
 		f := api.UserGroupForm{Name: name}
 		if cmd.Flags().Changed("description") {
 			f.Description = strPtr(desc)
 		}
-		if cmd.Flags().Changed("role") {
-			r := api.UserGroupFormRole(role)
-			f.Role = &r
+		if cmd.Flags().Changed("roles") {
+			list := accountRoles[api.UserGroupFormRoles](roles)
+			f.Roles = &list
 		}
 		return f
 	}
-	var cn, cdesc, crole string
+	var cn, cdesc, croles string
 	create := &cobra.Command{
 		Use: "create", Short: "Create a group",
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			f := bindGroup(cmd, cn, cdesc, crole)
+			f := bindGroup(cmd, cn, cdesc, croles)
 			return runWriteURL(cmd, "normatik groups create", "Group created.", func(d *command.Deps) ([]byte, *client.APIError) {
 				return d.Client.CreateGroup(cmd.Context(), f)
 			}, func(body []byte) string { return weburl.AdminGroup(responseID(body)) }, "id", "name")
@@ -467,11 +479,11 @@ func addGroupsWrites(c *cobra.Command) {
 	}
 	create.Flags().StringVar(&cn, "name", "", "group name (required)")
 	create.Flags().StringVar(&cdesc, "description", "", "description")
-	create.Flags().StringVar(&crole, "role", "", "user role assignment")
+	create.Flags().StringVar(&croles, "roles", "", "complete list of account roles the group grants: SITE_ADMIN,SYS_ADMIN; --roles '' removes them all; omit to keep them")
 	_ = create.MarkFlagRequired("name")
 	command.URLFlag(create)
 
-	var un, udesc, urole string
+	var un, udesc, uroles string
 	update := &cobra.Command{
 		Use: "update <id>", Short: "Update a group", Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -479,7 +491,7 @@ func addGroupsWrites(c *cobra.Command) {
 			if perr != nil {
 				return command.Handled(2)
 			}
-			f := bindGroup(cmd, un, udesc, urole)
+			f := bindGroup(cmd, un, udesc, uroles)
 			return runWriteURL(cmd, "normatik groups update", "Group updated.", func(d *command.Deps) ([]byte, *client.APIError) {
 				return d.Client.UpdateGroup(cmd.Context(), id, f)
 			}, func([]byte) string { return weburl.AdminGroup(id) }, "id", "name")
@@ -487,7 +499,7 @@ func addGroupsWrites(c *cobra.Command) {
 	}
 	update.Flags().StringVar(&un, "name", "", "group name (required)")
 	update.Flags().StringVar(&udesc, "description", "", "description")
-	update.Flags().StringVar(&urole, "role", "", "user role assignment")
+	update.Flags().StringVar(&uroles, "roles", "", "complete list of account roles the group grants: SITE_ADMIN,SYS_ADMIN; --roles '' removes them all; omit to keep them")
 	_ = update.MarkFlagRequired("name")
 	command.URLFlag(update)
 
@@ -684,7 +696,9 @@ func addDomainEnumsWrites(c *cobra.Command) {
 	update := &cobra.Command{
 		Use:   "update <id>",
 		Short: "Update a domain enum (-f form.json)",
-		Args:  cobra.ExactArgs(1),
+		Long: "Update a domain enum (-f form.json).\n" +
+			"Values without inactive keep their flag. Include version (from get -o json) to reject the update if the enumeration changed since.",
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, perr := command.ParseID(args[0])
 			if perr != nil {
@@ -712,35 +726,35 @@ func addDomainEnumsWrites(c *cobra.Command) {
 // ---- workflow-roles ----
 
 func addWorkflowRolesWrites(c *cobra.Command) {
-	var role, space string
+	var roles []string
+	var space string
 	mk := func(use, short, invocation, success string, fn func(*command.Deps, context.Context, int64, string, api.WorkflowRoleForm) ([]byte, *client.APIError)) *cobra.Command {
 		cmd := &cobra.Command{Use: use, Short: short, Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
 			id, perr := command.ParseID(args[0])
 			if perr != nil {
 				return command.Handled(2)
 			}
-			f := api.WorkflowRoleForm{}
-			// Backend semantics (WorkflowRoleForm.workflowRole is nullable — null means
-			// remove the role, and Jackson treats an absent field as null): an empty
-			// flag value must OMIT the field entirely, because the enum rejects "" with
-			// 400 INVALID_REQUEST. So `--workflow-role ""` serializes {} → unassign.
-			if cmd.Flags().Changed("workflow-role") && role != "" {
-				wr := api.WorkflowRoleFormWorkflowRole(role)
-				f.WorkflowRole = &wr
+			// WorkflowRoleForm.roles is the complete set of the subject in this space; an
+			// empty array removes all roles, so the field is always sent (never null).
+			f := api.WorkflowRoleForm{Roles: []api.WorkflowRoleFormRoles{}}
+			for _, role := range roles {
+				if role = strings.ToUpper(strings.TrimSpace(role)); role != "" {
+					f.Roles = append(f.Roles, api.WorkflowRoleFormRoles(role))
+				}
 			}
 			return runWriteURL(cmd, invocation, success, func(d *command.Deps) ([]byte, *client.APIError) { return fn(d, cmd.Context(), id, space, f) },
 				func([]byte) string { return weburl.AdminWorkflowRoles() })
 		}}
-		cmd.Flags().StringVar(&role, "workflow-role", "", "workflow role (empty = unassign)")
+		cmd.Flags().StringSliceVar(&roles, "roles", nil, "complete list of direct roles in the space: REVIEWER,PUBLISHER,SPACE_ADMIN; --roles '' removes all direct roles (roles via groups stay)")
 		cmd.Flags().StringVar(&space, "space", "", "space key the role applies to (required while Spaces is enabled; otherwise the default space)")
 		command.URLFlag(cmd)
 		return cmd
 	}
-	setUser := mk("set-user <userId>", "Set the workflow role of a user", "normatik workflow-roles set-user", "Workflow role set.",
+	setUser := mk("set-user <userId>", "Set the roles of a user in a space (replaces the complete set)", "normatik workflow-roles set-user", "Roles set.",
 		func(d *command.Deps, ctx context.Context, id int64, space string, f api.WorkflowRoleForm) ([]byte, *client.APIError) {
 			return d.Client.SetUserWorkflowRole(ctx, id, space, f)
 		})
-	setGroup := mk("set-group <groupId>", "Set the workflow role of a group", "normatik workflow-roles set-group", "Workflow role set.",
+	setGroup := mk("set-group <groupId>", "Set the roles of a group in a space (replaces the complete set)", "normatik workflow-roles set-group", "Roles set.",
 		func(d *command.Deps, ctx context.Context, id int64, space string, f api.WorkflowRoleForm) ([]byte, *client.APIError) {
 			return d.Client.SetGroupWorkflowRole(ctx, id, space, f)
 		})

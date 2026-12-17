@@ -15,18 +15,22 @@ import (
 // decodeDomainEnumForm is the type-specific decode for DomainEnumForm.
 // It does not go through loadForm[T]: sortOrder is a Go int32, so a missing
 // field would become 0. autoSort fills 0..n-1 in file order and skips the
-// presence check.
+// presence check. version is read explicitly: without it in the raw struct a
+// version from `get -o json` would silently drop and the update would not be
+// version-aware (NORM-438). inactive comes along with each value.
 func decodeDomainEnumForm(data []byte, autoSort bool) (api.DomainEnumForm, error) {
 	var raw struct {
-		Name   string            `json:"name"`
-		Values []json.RawMessage `json:"values"`
+		Name    string            `json:"name"`
+		Values  []json.RawMessage `json:"values"`
+		Version *int64            `json:"version,omitempty"`
 	}
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return api.DomainEnumForm{}, err
 	}
 	form := api.DomainEnumForm{
-		Name:   raw.Name,
-		Values: make([]api.DomainEnumValueForm, 0, len(raw.Values)),
+		Name:    raw.Name,
+		Values:  make([]api.DomainEnumValueForm, 0, len(raw.Values)),
+		Version: raw.Version,
 	}
 	for i, rawVal := range raw.Values {
 		var keys map[string]json.RawMessage

@@ -18,6 +18,7 @@ var (
 	inlinePageRe      = regexp.MustCompile(`:pagelink(?:\[([^\]]*)\])?\{([^}]*)\}`)
 	inlineJiraAssetRe = regexp.MustCompile(`:jira-asset\{([^}]*)\}`)
 	inlineJiraIssueRe = regexp.MustCompile(`:jira-issue\{([^}]*)\}`)
+	inlineAssetRe     = regexp.MustCompile(`:asset\{([^}]*)\}`)
 	inlineCodeRe      = regexp.MustCompile("`([^`\n]+)`")
 	strikeRe          = regexp.MustCompile(`~~([^~]+)~~`)
 	// The {…} attribute block is optional: ":color[label]" without attrs must
@@ -53,6 +54,37 @@ func restoreEscapes(s string, escaped []string) string {
 		s = strings.Replace(s, "\x01"+strconv.Itoa(i)+"\x01", ch, 1)
 	}
 	return s
+}
+
+// replaceDirectives replaces each match of re through repl, except where the
+// server sees no inline directive (DirectiveInlineParser, NORM-320 D-MAC-122):
+// a colon escaped by an odd run of backslashes, or a colon right after a colon
+// ("::name" in running text). Those stay text; stashEscapes later drops the
+// escaping backslash.
+func replaceDirectives(s string, re *regexp.Regexp, repl func(m []string) string) string {
+	var b strings.Builder
+	last := 0
+	for _, loc := range re.FindAllStringSubmatchIndex(s, -1) {
+		start := loc[0]
+		backslashes := 0
+		for i := start - 1; i >= 0 && s[i] == '\\'; i-- {
+			backslashes++
+		}
+		if backslashes%2 == 1 || (start > 0 && s[start-1] == ':') {
+			continue
+		}
+		m := make([]string, len(loc)/2)
+		for g := range m {
+			if loc[2*g] >= 0 {
+				m[g] = s[loc[2*g]:loc[2*g+1]]
+			}
+		}
+		b.WriteString(s[last:start])
+		b.WriteString(repl(m))
+		last = loc[1]
+	}
+	b.WriteString(s[last:])
+	return b.String()
 }
 
 // replaceUnderscoreEmphasis rewrites each _x_ span through wrap. It loops
@@ -98,6 +130,17 @@ func renderInline(s string, idx *macroIndex) string {
 		a := parseAttrs(inlineJiraIssueRe.FindStringSubmatch(tok)[1])
 		return idx.jiraIssueInline(a)
 	})
+	// :asset gives finished server text (assetInline): it stays behind \x02
+	// placeholders through the link, emphasis and escape passes, so a name like
+	// "*x*" or "a\:b" is shown as the server gives it. A \x02 already in the
+	// text is neutralized first (as terminalLine does), so no placeholder can
+	// be forged.
+	s = strings.ReplaceAll(s, "\x02", "�")
+	var assets []string
+	s = replaceDirectives(s, inlineAssetRe, func(m []string) string {
+		assets = append(assets, idx.assetInline(parseAttrs(m[1])))
+		return "\x02" + strconv.Itoa(len(assets)-1) + "\x02"
+	})
 	s = mdLinkRe.ReplaceAllString(s, "$1 ($2)")
 	// :color must resolve before the emphasis passes so its ANSI output sits
 	// INSIDE the emphasis span — canonical nesting per StrikeMacroDataResolver
@@ -130,6 +173,9 @@ func renderInline(s string, idx *macroIndex) string {
 		return "\x1b[9m" + inner + "\x1b[29m"
 	})
 	s = restoreEscapes(s, escaped)
+	for i, asset := range assets {
+		s = strings.Replace(s, "\x02"+strconv.Itoa(i)+"\x02", asset, 1)
+	}
 	// Unknown inline :name sequences stay literal (same norm as the UI).
 	codeStyle := lipgloss.NewStyle().Faint(true)
 	for i, span := range codeSpans {
